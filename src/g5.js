@@ -1,0 +1,163 @@
+
+/* ================= 修行系統:轉職 / 流派 / 附魔 / 祖靈 / 副本 ================= */
+const DGB={k:'dg',id:9001,role:'dungeon'};
+const DG={on:false,id:'',tier:1,wave:0,t:0,idle:0},DGC={id:'yako',tier:1};
+const emax=e=>ET[e.t].hp*(e.sc==='dg'?DG_HM[DGC.tier]||1:1);
+function trainInit(){me.adv=me.adv||'';me.awk=me.awk||0;me.school=me.school||'';me.ench=me.ench||{e:'',lv:0};me.spr=me.spr||{sel:'',lv:{}};me.dgc=me.dgc||{yako:0,oni:0,nue:0};me.rage=me.rage||0}
+function addMods(m,src,k=1){for(const q in src)m[q]=(m[q]||0)+src[q]*k}
+function trainMods(m){trainInit();
+ const a=(ADV[me.cls]||[]).find(x=>x.id===me.adv);if(a)addMods(m,a.m,me.awk?2:1);
+ const s=(SCHOOL[me.cls]||[]).find(x=>x.id===me.school);if(s)addMods(m,s.m);
+ for(const p of SPIRIT){const l=me.spr.lv[p.id]|0;if(l&&SPI_OK(p.id,me))addMods(m,p.m,l)}}
+const advOf=()=>(ADV[me.cls]||[]).find(x=>x.id===me.adv);
+const titleOf=()=>{const a=advOf();return a?(me.awk?'覺醒・':'')+a.n:''};
+function doAdv(id){trainInit();if(me.lv<ADV_LV)return toast('需要 Lv.'+ADV_LV);if(me.adv)return;if(me.gold<ADV_COST)return toast('金幣不足('+ADV_COST+'G)');me.gold-=ADV_COST;me.adv=id;recalc();const a=advOf();toast('轉職成功!成為「'+a.n+'」',true);gs.flash=.4;shake(8);vPillar(me.x,me.y,PALX.gold,1.2);vRing(me.x,me.y,90,PALX.gold,.7);dirty()}
+function doAwk(){if(!me.adv||me.awk)return;if(me.lv<AWK_LV)return toast('需要 Lv.'+AWK_LV);if(me.gold<AWK_COST)return toast('金幣不足('+AWK_COST+'G)');me.gold-=AWK_COST;me.awk=1;recalc();toast('覺醒!「'+advOf().n+'」的力量加倍',true);gs.flash=.5;shake(10);vPillar(me.x,me.y,PALX.shadow,1.4);dirty()}
+function doSchool(id){trainInit();if(me.lv<SCH_LV)return toast('需要 Lv.'+SCH_LV);if(me.school===id)return;const c=me.school?SCH_COST:0;if(me.gold<c)return toast('金幣不足('+c+'G)');me.gold-=c;me.school=id;recalc();toast('修習「'+SCHOOL[me.cls].find(x=>x.id===id).n+'」',true);dirty()}
+function doEnch(id){trainInit();const e=me.ench;if(e.e&&e.e!==id){if(me.gold<200)return toast('改附魔需 200G');me.gold-=200;e.e=id;e.lv=Math.max(1,e.lv-1);toast('武器改附魔「'+ENCH.find(x=>x.id===id).n+'」');dirty();return}
+ if(!e.e){e.e=id;e.lv=0}if(e.lv>=5)return toast('已達最高等級');const c=ENCH_COST[e.lv+1];if(me.gold<c)return toast('金幣不足('+c+'G)');me.gold-=c;e.lv++;toast('附魔「'+ENCH.find(x=>x.id===id).n+'」提升至 Lv.'+e.lv,true);vRing(me.x,me.y,50,PALT(e.lv>=4?4:3),.4);dirty()}
+function doSpi(id){trainInit();if(!SPI_OK(id,me))return;const l=me.spr.lv[id]|0;if(l>=SPI_MAX)return toast('已達最高等級');if(me.gold<SPI_COST(l+1))return toast('金幣不足');me.gold-=SPI_COST(l+1);me.spr.lv[id]=l+1;if(!me.spr.sel)me.spr.sel=id;recalc();toast('祖靈提升至 Lv.'+(l+1));dirty()}
+function selSpi(id){if(SPI_OK(id,me)){me.spr.sel=id;dirty()}}
+/* ---- 附魔效果(於 hitE 呼叫) ---- */
+function enchHit(e,d,o){if(o.wf)o=wfxHit(e,o);const en=me.ench;if(!en||!en.lv)return o;const L=en.lv,r=Math.random();o=Object.assign({},o);
+ if(en.e==='fire'){o.hc=['#fff0a0','#ff8a2a','#b02a10'];if(r<.2+.1*L&&!o.burn)o.burn={d:Math.max(2,atkNow()*.07*L),t:3}}
+ else if(en.e==='ice'){o.hc=['#ffffff','#9ae0ff'];if(r<.25+.1*L&&!o.slow)o.slow=1.2+.2*L}
+ else if(en.e==='thunder'){o.hc=['#ffffff','#ffec7a'];if(r<.04+.03*L&&!o.stun)o.stun=.5;if(r<.12+.04*L){let b=null,bd=170;for(const q of vis())if(q!==e&&!q.dead){const dd=dist(q.x,q.y,e.x,e.y);if(dd<bd){bd=dd;b=q}}if(b&&!enchHit.busy){enchHit.busy=1;vZap(e.x,e.y-8,b.x,b.y-8);hitE(b,.4+.1*L,{hc:o.hc});enchHit.busy=0}}}
+ else if(en.e==='blood'){o.hc=['#ffd0d0','#e04a5a'];if(!me.dead)me.hp=Math.min(me.mhp,me.hp+d*.012*L)}
+ return o}
+const enchMul=()=>me.ench&&me.ench.lv?1+.06*me.ench.lv:1;
+/* ---- 祖靈 ---- */
+function addRage(n){trainInit();if(me.rage<100){me.rage=Math.min(100,me.rage+n);if(me.rage>=100)toast('祖靈之怒已滿!按 F 喚出祖靈',true)}}
+function summonSpirit(){trainInit();if(me.dead||gs.mode!=='play')return;const id=me.spr.sel;if(!id||!SPI_OK(id,me))return toast('尚未選擇祖靈(修行→祖靈)');if(me.rage<100)return toast('祖靈之怒未滿('+Math.floor(me.rage)+'%)');
+ const sp=SPIRIT.find(s=>s.id===id),L=me.spr.lv[id]|0||1,pal={sanada:PALX.fire,hattori:PALX.shadow,abe:PALX.ice,yoshitsune:PALX.jade||PALX.sam,takeda:PALX.gold}[id]||PALX.gold;
+ me.rage=0;me.ghost={id,t:7,m:7,c:sp.c};gs.flash=.25;shake(6);slowmo(.35,.9);cine(1.1);vRays(me.x,me.y,200,pal,.9,22);vShock(me.x,me.y,180,pal,.6);toast('祖靈降臨!「'+sp.n+'」',true);vPillar(me.x,me.y,pal,1);vRing(me.x,me.y,110,pal,.6);
+ const E=vis().filter(e=>!e.dead),mu=1+.15*L;
+ if(id==='sanada'){const a=me.face>0?0:Math.PI;for(let i=1;i<=9;i++){const x=me.x+Math.cos(a)*i*40,y=me.y+Math.sin(a)*i*40;lateDo(i*.04,()=>{vRing(x,y,34,pal,.3);burst(x,y,['#ff8a2a','#fff0a0'],6,90)})}
+  for(const e of E){const dx=e.x-me.x,dy=e.y-me.y,fw=dx*Math.cos(a)+dy*Math.sin(a),sd=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(fw>-30&&fw<400&&sd<e.r+46)hitE(e,5.5*mu,{kb:260,stun:.6,hc:pal})}}
+ else if(id==='hattori'){for(const e of E)if(dist(e.x,e.y,me.x,me.y)<240){for(let k=0;k<3;k++)lateDo(k*.14,()=>{if(!e.dead){hitE(e,1.5*mu,{stun:.7,hc:pal});vSlash(e.x,e.y-8,Math.random()*6.28,36,pal,2.3,.18)}})}}
+ else if(id==='abe'){const t=E.filter(e=>dist(e.x,e.y,me.x,me.y)<340).sort((a,b)=>dist(a.x,a.y,me.x,me.y)-dist(b.x,b.y,me.x,me.y)).slice(0,8);t.forEach((e,i)=>lateDo(i*.1,()=>{if(!e.dead){vBolt(e.x,e.y);hitE(e,3.8*mu,{stun:.5,hc:pal})}}))}
+ else if(id==='yoshitsune'){for(let i=0;i<6;i++)lateDo(i*.08,()=>vSlash(me.x,me.y-6,i*1.05,90+i*8,pal,2.6,.22));for(let k=0;k<3;k++)lateDo(k*.2,()=>{for(const e of vis())if(!e.dead&&dist(e.x,e.y,me.x,me.y)<150)hitE(e,1.6*mu,{kb:70,hc:pal})});me.buff.spd=Math.max(me.buff.spd||0,8)}
+ else if(id==='takeda'){me.buff.atk=Math.max(me.buff.atk||0,10);me.hp=Math.min(me.mhp,me.hp+me.mhp*(.25+.03*L));float(me.x,me.y-40,'風林火山!','#ffd34d',true);for(const e of E)if(dist(e.x,e.y,me.x,me.y)<200)hitE(e,2.5*mu,{kb:120,hc:pal})}
+ dirty()}
+function updSpirit(dt){if(me.ghost){me.ghost.t-=dt;if(me.ghost.t<=0)me.ghost=null}}
+/* ---- 副本 ---- */
+function dgOpen(id,tier){const d=DUNGEON.find(x=>x.id===id);if(!d)return;trainInit();if(me.sc!=='w')return toast('請先回到外面');if(me.lv<d.lv[tier-1])return toast('需要 Lv.'+d.lv[tier-1]);if(tier>1&&(me.dgc[id]|0)<tier-1)return toast('需先通關上一個難度');
+ if(me.dead)return;me.ret={x:me.x,y:me.y};me.riding=0;const s=scn('dg');me.sc='dg';cur=s;me.x=s.spawn.x;me.y=s.spawn.y;gs.fade=.35;closeUI();toast(d.n+'「'+DG_TN[tier]+'」',true);DGC.id=id;DGC.tier=tier;send('dg',{id,tier})}
+function dgLeave(){const r=me.ret||{x:56*T,y:47*T};me.sc='w';cur=WORLD;const f=freeNear(r.x,r.y,9,WORLD);me.x=f[0];me.y=f[1];gs.fade=.35}
+NH.dg=(d)=>{DGC.id=d.id;DGC.tier=d.tier;if(isHost&&!DG.on){DG.on=true;DG.id=d.id;DG.tier=d.tier;DG.wave=0;DG.t=2.2;DG.idle=0;for(const e of enemies.slice())if(e.sc==='dg')removeEnemy(e)}};
+function dgSpawn(t,boss){const s=scn('dg'),D=DUNGEON.find(x=>x.id===DG.id);let x,y,n=0;do{x=(boss?s.W/2:rnd(2,s.W-2))*T;y=(boss?4.2:rnd(4,s.H-2))*T;n++}while(n<40&&(hitsSolid(x,y,14,s)||targetsIn('dg').some(p=>dist(p.x,p.y,x,y)<(boss?60:130))));
+ const e=mkEnemy(nextId++,t,x,y,ET[t].hp*DG_HM[DG.tier]);e.sc='dg';e.hx=x;e.hy=y;e.dm=DG_DM[DG.tier];if(boss){e.mc=2.2}return e}
+function dgStep(dt){if(!DG.on)return;const ts=targetsIn('dg');
+ if(!ts.length){DG.idle+=dt;if(DG.idle>4){for(const e of enemies.slice())if(e.sc==='dg')removeEnemy(e);DG.on=false}return}DG.idle=0;
+ if(DG.t>0){DG.t-=dt;return}const D=DUNGEON.find(x=>x.id===DG.id),alive=enemies.filter(e=>e.sc==='dg');
+ if(DG.wave>=3){if(!alive.some(e=>ET[e.t].boss)){for(const e of alive)removeEnemy(e);DG.on=false}return}
+ if(alive.length)return;DG.wave++;
+ if(DG.wave<3){const n=5+DG.wave*2+DG.tier;for(let i=0;i<n;i++)dgSpawn(D.mon[i%D.mon.length]);send('say',{n:'第 '+DG.wave+' 波',t:'魑魅魍魎湧來!'});DG.t=.5}
+ else{dgSpawn(D.boss,1);for(let i=0;i<3+DG.tier;i++)dgSpawn(D.mon[i%D.mon.length]);send('say',{n:ET[D.boss].n,t:'闖入者……葬身此地吧!'});DG.t=.5}}
+function dgReward(t){trainInit();const id=DGC.id,tier=DGC.tier;const D=DUNGEON.find(x=>x.id===id);const first=(me.dgc[id]|0)<tier;if(first)me.dgc[id]=tier;
+ const g=Math.round(ET[t].g*(1+tier*.8));addGold(g);toast('副本通關!'+D.n+'「'+DG_TN[tier]+'」'+(first?'(首次通關獎勵)':''),true);
+ if(first){addItem('gem_rev',1);me.sp++;toast('獲得:紫玉 ×1、技能點 +1')}else{addItem(['gem_hp','gem_atk','gem_inv'][tier-1],1)}
+ if(SPI_OK('takeda',me)&&!me.spr.lv.takeda){me.spr.lv.takeda=1;toast('祖靈「武田信玄」回應了你的呼喚!',true)}
+ for(const p of SPIRIT)if(SPI_OK(p.id,me)&&!(me.spr.lv[p.id]|0)){me.spr.lv[p.id]=1;if(!me.spr.sel)me.spr.sel=p.id}
+ lateDo(4,()=>{if(me.sc==='dg')dgLeave()})}
+/* ---- 修行選單 ---- */
+function renderTrain(box){trainInit();const C=UI.chip=UI.chip||'adv',wrap=el('div','trw'),bar=el('div','chips');
+ for(const[k,n]of[['adv','轉職'],['school','流派'],['ench','附魔'],['spi','祖靈'],['dg','副本']]){const b=el('button','chip'+(C===k?' on':''),n);b.onclick=()=>{UI.chip=k;renderUI()};bar.appendChild(b)}
+ wrap.appendChild(bar);const body=el('div','trb');wrap.appendChild(body);
+ const mods=m=>Object.keys(m).map(k=>(MODN[k]||k)+' +'+(PCT.has(k)?Math.round(m[k]*100)+'%':m[k])).join('  ');
+ const card=(h,sub,desc,btn,on,col)=>{const c=el('div','tcard'+(on?' on':''));if(col)c.style.borderColor=col;c.appendChild(el('b','',h));if(sub)c.appendChild(el('div','sm',sub));c.appendChild(el('p','',desc));if(btn)c.appendChild(btn);body.appendChild(c);return c};
+ const mkb=(t,f,dis)=>{const b=el('button','btn sm',t);b.disabled=!!dis;b.onclick=()=>{f();renderUI()};return b};
+ if(C==='adv'){body.appendChild(el('p','sm','Lv.'+ADV_LV+' 可轉職(二選一,一次 '+ADV_COST+'G);Lv.'+AWK_LV+' 可覺醒('+AWK_COST+'G),轉職加成翻倍。目前:'+(titleOf()||'無')));
+  for(const a of ADV[me.cls])card(a.n,mods(a.m),a.d,me.adv?null:mkb('轉職('+ADV_COST+'G)',()=>doAdv(a.id),me.lv<ADV_LV||me.gold<ADV_COST),me.adv===a.id,a.c);
+  if(me.adv)card('覺醒','Lv.'+AWK_LV+'・'+AWK_COST+'G','轉職加成翻倍。'+(me.awk?'(已覺醒)':''),me.awk?null:mkb('覺醒',doAwk,me.lv<AWK_LV||me.gold<AWK_COST),!!me.awk,'#ffd34d')}
+ else if(C==='school'){body.appendChild(el('p','sm','Lv.'+SCH_LV+' 解鎖。首次免費,更換流派每次 '+SCH_COST+'G。'));
+  for(const s of SCHOOL[me.cls])card(s.n,mods(s.m),s.d,me.school===s.id?null:mkb(me.school?'更換('+SCH_COST+'G)':'修習',()=>doSchool(s.id),me.lv<SCH_LV||(me.school&&me.gold<SCH_COST)),me.school===s.id)}
+ else if(C==='ench'){const e=me.ench;body.appendChild(el('p','sm','為武器附魔,每級提升傷害 6% 並強化屬性效果(最高 5 級)。目前:'+(e.e?ENCH.find(x=>x.id===e.e).n+' Lv.'+e.lv:'無')));
+  for(const q of ENCH){const cur_=e.e===q.id,lv=cur_?e.lv:0,nx=cur_||!e.e?(lv<5?'升級 '+ENCH_COST[lv+1]+'G':'已滿級'):'改附魔 200G';card(q.n+'屬性'+(cur_?' Lv.'+lv:''),'',q.d,mkb(nx,()=>doEnch(q.id),cur_&&lv>=5),cur_,q.c)}}
+ else if(C==='spi'){body.appendChild(el('p','sm','解鎖祖靈後可升級(每級被動加成)。攻擊與擊殺累積「祖靈之怒」,滿後按 F(手機:「靈」鈕)喚出已選祖靈的奧義。怒氣:'+Math.floor(me.rage)+'%'));
+  for(const p of SPIRIT){const ok=SPI_OK(p.id,me),l=me.spr.lv[p.id]|0,b=el('div');
+   if(ok){b.appendChild(mkb(l?(l>=SPI_MAX?'已滿級':'升級 '+SPI_COST(l+1)+'G'):'契約 '+SPI_COST(1)+'G',()=>doSpi(p.id),l>=SPI_MAX));if(l){b.appendChild(document.createTextNode(' '));b.appendChild(mkb(me.spr.sel===p.id?'出戰中':'出戰',()=>selSpi(p.id),me.spr.sel===p.id))}}
+   card(p.n+(l?' Lv.'+l:''),ok?mods(p.m)+'(每級)':'解鎖條件:'+p.need,p.d,ok?b:null,me.spr.sel===p.id,p.c)}}
+ else{body.appendChild(el('p','sm','進入專屬副本:三波怪物後迎戰首領。難度越高,首領越強,獎勵越多。首次通關獲得紫玉與技能點。'));
+  for(const d of DUNGEON){const row=el('div');for(let t=1;t<=3;t++){const lock=me.lv<d.lv[t-1]||(t>1&&(me.dgc[d.id]|0)<t-1),b=mkb(DG_TN[t]+' Lv.'+d.lv[t-1]+((me.dgc[d.id]|0)>=t?' ✓':''),()=>dgOpen(d.id,t),lock);row.appendChild(b);row.appendChild(document.createTextNode(' '))}
+   card(d.n,'首領:'+ET[d.boss].n,d.d,row,false)}}
+ box.appendChild(wrap)}
+
+/* ================= 特效・動作大幅強化 ================= */
+const clsPal=()=>me.cls==='mage'?PALX.thunder:me.cls==='ninja'?PALX.shadow:PALX.sam;
+const enchPal=()=>{const e=me.ench&&me.ench.lv?me.ench.e:'';return e==='fire'?PALX.fire:e==='ice'?PALX.ice:e==='thunder'?PALX.thunder:e==='blood'?['#ffd0d0','#e04a5a','#8a1a2a']:null};
+const vRays=(x,y,r,pal,t=.5,n=12)=>vfx.push({k:'rays',x,y,r,pal,t,m:t,n,a0:Math.random()*6.28});
+const vShock=(x,y,r,pal,t=.4)=>vfx.push({k:'shock',x,y,r,pal,t,m:t});
+/* 閃避翻滾(Shift / 「閃」鈕) */
+function dodge(){if(gs.mode!=='play'||me.dead||me.riding||me.sc==='ui'||(me.dCd||0)>0||me.lock>0)return;
+ const vx=me.dx||me.face||1,vy=me.dx===undefined&&!me.dy?0:(me.dy||0);me.dCd=.9;me.ifr=Math.max(me.ifr,.35);me.ifrMax=.35;me.lun={t:.2,vx:vx*560,vy:vy*560};if(vx)me.face=vx>0?1:-1;
+ me.ga=.4;vRing(me.x,me.y,46,clsPal(),.3);for(let i=0;i<10;i++)parts.push({x:me.x,y:me.y,vx:rnd(-60,60)-vx*80,vy:rnd(-50,10)-vy*80,t:.5,m:.5,c:pick(['#d8c8a0','#b8a880','#fff']),g:0,s:Math.random()<.4?3:2});shake(1.5)}
+/* 擊殺爆裂 */
+function deathFx(d,t){const pal=enchPal()||(t.boss?PALX.gold:PALX.shadow),big=!!t.boss,x=d.x,y=d.y-(t.r||10)*.5;
+ vShock(x,y,big?150:44,pal,big?.7:.35);vRays(x,y,big?170:55,pal,big?.8:.4,big?18:10);burst(x,y,pal,big?60:16,big?280:150,-20);vfx.push({k:'spark',x,y,a:Math.random()*6,t:.3,m:.3,big:1});
+ if(big){slowmo(.22,1.3);cine(1.3);gs.hs=Math.max(gs.hs,.18);shake(14);for(let i=0;i<5;i++)lateDo(i*.12,()=>{xcut(x+rnd(-30,30),y+rnd(-30,10),PALX.gold);vShock(x+rnd(-40,40),y+rnd(-30,30),80,PALX.fire,.4);burst(x+rnd(-30,30),y+rnd(-20,20),['#ffd34d','#fff'],18,200,-30)})}
+ else if(Math.random()<.4)gs.hs=Math.max(gs.hs,.035)}
+/* 元素附魔光環(每幀) */
+function updFx(dt){if(me.dCd>0)me.dCd-=dt;const p=enchPal();
+ if(p&&!me.dead&&me.ench.lv){me.eT=(me.eT||0)-dt;if(me.eT<=0){me.eT=.12-.012*me.ench.lv;const e=me.ench.e,a=Math.random()*6.28;
+  parts.push({x:me.x+Math.cos(a)*10,y:me.y-6,vx:Math.cos(a)*10,vy:e==='fire'?rnd(-60,-30):e==='ice'?rnd(-14,-4):e==='blood'?rnd(10,30):rnd(-40,-10),t:.5,m:.5,c:pick(p),g:0,s:Math.random()<.35?2:1});
+  if(e==='thunder'&&Math.random()<.1*me.ench.lv)vZap(me.x+rnd(-14,14),me.y-26,me.x+rnd(-18,18),me.y+2)}}
+ if(me.moving&&!me.riding&&me.sc!=='x'){me.fT=(me.fT||0)-dt;if(me.fT<=0){me.fT=.2;parts.push({x:me.x-me.face*3,y:me.y,vx:rnd(-8,8),vy:rnd(-10,-2),t:.35,m:.35,c:me.sc==='w'?'#b8a880':'#d8c8a8',g:0,s:1})}}
+ if(me.cmbN>0){me.cmbT-=dt;if(me.cmbT<=0)me.cmbN=0}}
+/* 連擊計數 */
+function bumpCombo(){me.cmbN=(me.cmbN|0)+1;me.cmbT=2.2;me.cmbPop=.25;if(me.cmbN%25===0){toast(me.cmbN+' 連擊!');vRays(me.x,me.y,70,clsPal(),.4,10);gs.flash=Math.max(gs.flash,.08)}}
+
+/* ================= 代碼兌換 ================= */
+const REDEEM={NANIWA1M:{g:1000000,t:'獲得 1,000,000 金幣!'}};
+function openCode(){if(gs.mode!=='play')return;gs.mode='ui';$('codeBox').style.display='flex';$('codeIn').value='';$('codeMsg').textContent='';setTimeout(()=>$('codeIn').focus(),30)}
+function closeCode(){if($('codeBox').style.display==='none')return;$('codeBox').style.display='none';if(gs.mode==='ui'&&$('ui').style.display!=='flex'&&$('dlg').style.display!=='block')gs.mode='play'}
+function redeem(){const v=$('codeIn').value.trim().toUpperCase().replace(/\s/g,''),c=REDEEM[v],m=$('codeMsg');me.codes=me.codes||{};
+ if(!v){m.textContent='請輸入代碼';return}if(!c){m.textContent='代碼無效';return}if(me.codes[v]){m.textContent='此代碼已經使用過了';return}
+ me.codes[v]=1;if(c.g)addGold(c.g,true);m.textContent=c.t;toast(c.t,true);vRays(me.x,me.y,120,PALX.gold,.8,18);burst(me.x,me.y-12,['#ffd34d','#fff6c0'],30,160,-40);dirty();saveNow();setTimeout(closeCode,1400)}
+
+/* ================= 武器專屬特效 ================= */
+const WPAL={pink:['#fff0f8','#ff9ad0','#b84a8a'],bflame:['#e0f4ff','#4aa0ff','#1a2a9a'],blood:['#ffd0d0','#e04a5a','#8a1a2a'],crim:['#fff0e0','#ff4a4a','#7a0a1a'],vthun:['#ffffff','#d89aff','#6a2ab0'],cryst:['#f0e0ff','#a06aff','#5a2aa0'],phx:['#fff6c0','#ff7a4a','#c02a2a'],plain:['#ffffff','#e0e8f0','#8a98a8']};
+const WFXT=[{pal:WPAL.plain},{pal:WPAL.pink},{pal:WPAL.bflame},{pal:WPAL.blood},{pal:WPAL.crim},{pal:WPAL.vthun},{pal:WPAL.cryst},{pal:WPAL.phx}];
+const wfx=()=>WFXT[Math.min(7,me.eq.w|0)];
+const FXI={};for(const k in FXS){const i=new Image();i.src=FXS[k].u;FXI[k]=i}
+function spFx(n,x,y,a,w,t,fy){vfx.push({k:'sp',n,x,y,a,w,t:t||.3,m:t||.3,fy:!!fy})}
+const WSP=[null,['bf','bf','bf'],['islash','cres','crys'],['claw_K','claw_K','claw_K'],['rect_R','rect_R','burst_R'],['p7','p7','burst'],['crys_G','crys_G','beam'],['cres_R','cres_R','beam_R']];
+function wfxSp(cm,px,py,a,r,fin){const t=Math.min(7,me.eq.w|0),s=WSP[t];if(!s)return;const n=s[cm],ca=Math.cos(a),sa=Math.sin(a),big=/^(beam|bf)/.test(n)?1.25:/^claw/.test(n)?.5:.95,d=n.startsWith('claw')?.62:.55;
+ spFx(n,px+ca*r*d,py+sa*r*d,a,r*big*(fin?1.25:1),fin?.4:.3,cm===1);if(t>=6&&fin)spFx('burst',px+ca*r*.3,py,a,r*.9,.4);if(t===1&&fin)spFx('bf',px,py,a+3.14,r*1.25,.4)}
+function wfxAtk(cm,px,py,a,r,fin){wfxSp(cm,px,py,a,r,fin);const t=Math.min(7,me.eq.w|0),p=WFXT[t].pal,ca=Math.cos(a),sa=Math.sin(a);
+ if(t===0){burst(px+ca*r*.6,py+sa*r*.6,['#fff','#c8d0d8'],4,70);return}
+ if(t===1){for(let i=0;i<10;i++)lateDo(i*.015,()=>parts.push({x:px+ca*(20+i*8),y:py+sa*(20+i*8),vx:rnd(-40,40),vy:rnd(-50,-10),t:.8,m:.8,c:pick(p),g:20,s:2}));return}
+ if(t===2){for(let i=0;i<12;i++)lateDo(i*.012,()=>parts.push({x:px+ca*(16+i*7)+rnd(-6,6),y:py+sa*(16+i*7)+rnd(-6,6),vx:rnd(-12,12),vy:rnd(-70,-30),t:.9,m:.9,c:pick(p),g:-30,s:2}));vShock(px+ca*40,py+4,40,p,.25);return}
+ if(t===3){for(let i=0;i<14;i++)parts.push({x:px+ca*(24+i*6)+rnd(-8,8),y:py+sa*(24+i*6)+rnd(-8,8),vx:rnd(-30,30),vy:rnd(-30,10),t:.7,m:.7,c:pick(p),g:160,s:2});return}
+ if(t===4){xcut(px+ca*(r*.6),py+sa*(r*.6),p);vShock(px,py+6,r*.9,p,.3);shake(2);return}
+ if(t===5){let b=null,bd=r*2;for(const q of vis())if(!q.dead){const dd=dist(q.x,q.y,px,py);if(dd<bd&&dd>20){bd=dd;b=q}}if(b)vZap(px,py,b.x,b.y-8);for(let i=0;i<2;i++)vZap(px+ca*10,py+sa*10,px+ca*r*1.2+rnd(-24,24),py+sa*r*1.2+rnd(-24,24));return}
+ if(t===6){vRays(px+ca*50,py+sa*50,r*.9,p,.3,10);for(let i=0;i<8;i++)parts.push({x:px+ca*(20+i*12),y:py+sa*(20+i*12),vx:Math.cos(a+rnd(-1,1))*90,vy:Math.sin(a+rnd(-1,1))*90,t:.5,m:.5,c:pick(p),g:0,s:2});return}
+ if(t===7){vRing(px,py+6,r*.8,p,.35);for(let i=0;i<14;i++){const aa=Math.random()*6.28;parts.push({x:px+Math.cos(aa)*r*.7,y:py+Math.sin(aa)*r*.5,vx:0,vy:-rnd(40,90),t:.8,m:.8,c:pick(p),g:-20,s:2})}}}
+function wfxHit(e,o){const t=Math.min(7,me.eq.w|0),r=Math.random();o=Object.assign({},o);o.hc=o.hc||WFXT[t].pal;
+ if(t===2&&r<.25&&!o.slow)o.slow=1.2;
+ else if(t===3&&r<.3&&!o.burn)o.burn={d:Math.max(2,atkNow()*.06),t:3};
+ else if(t===4&&r<.12&&!o.stun)o.stun=.45;
+ else if(t===5&&r<.25&&!enchHit.busy){let b=null,bd=170;for(const q of vis())if(q!==e&&!q.dead){const dd=dist(q.x,q.y,e.x,e.y);if(dd<bd){bd=dd;b=q}}if(b){enchHit.busy=1;vZap(e.x,e.y-8,b.x,b.y-8);hitE(b,.5,{hc:WPAL.vthun});enchHit.busy=0}}
+ else if(t===6&&r<.18&&!o.stun)o.stun=.35;
+ else if(t===7&&r<.3&&!o.burn)o.burn={d:Math.max(2,atkNow()*.08),t:3};
+ return o}
+function wfxShoot(x,y,a){const t=Math.min(7,me.eq.w|0);if(t<1)return;const p=WFXT[t].pal;burst(x,y,p,3+t,80+t*8);if(t>=3)vShock(x,y,20+t*3,p,.2)}
+
+/* ================= 技能裝備(最多4個)與增益 ================= */
+const SKBUF={
+ iai:{crit:6},whirl:{def:6},fudo:{def:8,regen:8},wave:{atk:6},amat:{atk:10,spd:10},ryu:{atk:12,rate:12},rai:{spd:8,rate:8},batto:{crit:10,atk:10},
+ kage:{spd:5},kunai:{rate:5},clone:{atk:6},smoke:{def:6,spd:6},chidori:{crit:6},fuma:{atk:8},kage2:{spd:8,crit:8},ansatsu:{crit:10},
+ thunder:{rate:5},fireball:{atk:5},shiki:{regen:6},ice:{def:6},meteor:{atk:8},raijin:{spd:8,rate:8},hinotori:{regen:10,atk:10},kekkai:{def:8,regen:8}};
+const BUFN={atk:['攻擊 +40%','#ff8a6a'],spd:['速度 +35%','#6ae0a8'],def:['防禦 +60%','#9ad0ff'],rate:['攻速 +30%','#ffe066'],crit:['暴擊 +22%','#fff6c0'],regen:['回復 3%/秒','#7aff9a']};
+const buffText=id=>{const b=SKBUF[id];return b?Object.keys(b).map(k=>BUFN[k][0]+'('+b[k]+'秒)').join('、'):''};
+function skBuff(id,rk){const b=SKBUF[id];if(!b)return;let tx=[],c='#fff';for(const k in b){const d=b[k]+(rk-1);me.buff[k]=Math.max(me.buff[k]>0?me.buff[k]:0,d);tx.push(BUFN[k][0].split(' ')[0]);c=BUFN[k][1]}float(me.x,me.y-46,tx.join('/')+'↑',c,true)}
+function fixLoadout(){const a=TREE[me.cls].filter(n=>n.kind==='a'&&me.learned[n.id]).map(n=>n.id);
+ let l=Array.isArray(me.loadout)?me.loadout.filter((id,i,s)=>a.includes(id)&&s.indexOf(id)===i):a.slice();me.loadout=l.slice(0,4)}
+function toggleEquip(id){fixLoadout();const i=me.loadout.indexOf(id);
+ if(i>=0){me.loadout.splice(i,1);UI.msg='已卸下「'+SK[id].n+'」'}
+ else if(me.loadout.length>=4){UI.msg='最多只能攜帶 4 個技能,請先卸下一個'}
+ else{me.loadout.push(id);UI.msg='已裝備「'+SK[id].n+'」'}
+ dirty();renderHot();if(window.__ui)window.__ui.refresh()}
+function updBuffBar(){let b=document.getElementById('bufbar');if(!b){b=document.createElement('div');b.id='bufbar';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:84px;display:flex;gap:5px;z-index:20;pointer-events:none;font:12px sans-serif';document.body.appendChild(b)}
+ const on=gs.mode!=='title'&&gs.mode!=='ui',a=[];if(on)for(const k in BUFN){if(me.buff[k]>0&&BUFN[k])a.push(k+Math.ceil(me.buff[k]))}const key=a.join();if(b._k===key)return;b._k=key;b.innerHTML='';
+ for(const s of a){const k=s.replace(/\d+$/,''),d=document.createElement('span');d.textContent=BUFN[k][0].split(' ')[0]+' '+s.slice(k.length);d.style.cssText='background:rgba(10,8,24,.78);border:1px solid '+BUFN[k][1]+';color:'+BUFN[k][1]+';padding:1px 6px;border-radius:9px';b.appendChild(d)}}
