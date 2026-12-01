@@ -120,9 +120,9 @@ const WPAL={pink:['#fff0f8','#ff9ad0','#b84a8a'],bflame:['#e0f4ff','#4aa0ff','#1
 const WFXT=[{pal:WPAL.plain},{pal:WPAL.pink},{pal:WPAL.bflame},{pal:WPAL.blood},{pal:WPAL.crim},{pal:WPAL.vthun},{pal:WPAL.cryst},{pal:WPAL.phx}];
 const wfx=()=>WFXT[Math.min(7,me.eq.w|0)];
 const FXI={};for(const k in FXS){const i=new Image();i.src=FXS[k].u;FXI[k]=i}
-function spFx(n,x,y,a,w,t,fy){vfx.push({k:'sp',n,x,y,a,w,t:t||.3,m:t||.3,fy:!!fy})}
-const WSP=[null,['bf','bf','bf'],['islash','cres','crys'],['claw_K','claw_K','claw_K'],['rect_R','rect_R','burst_R'],['p7','p7','burst'],['crys_G','crys_G','beam'],['cres_R','cres_R','beam_R']];
-function wfxSp(cm,px,py,a,r,fin){const t=Math.min(7,me.eq.w|0),s=WSP[t];if(!s)return;const n=s[cm],ca=Math.cos(a),sa=Math.sin(a),big=/^(beam|bf)/.test(n)?1.25:/^claw/.test(n)?.5:.95,d=n.startsWith('claw')?.62:.55;
+function spFx(n,x,y,a,w,t,fy,fl){vfx.push({k:'sp',n,x,y,a,w,t:t||.3,m:t||.3,fy:!!fy,fl:!!fl})}
+const WSP=[null,['bf','bf','bf'],['islash','cres','crys'],['claw_K','claw_K','claw_K'],['rect_R','rect_R','burst_R'],['ringA','ringD','ringC'],['crys_G','crys_G','beam'],['cres_R','cres_R','beam_R']];
+function wfxSp(cm,px,py,a,r,fin){const t=Math.min(7,me.eq.w|0),s=WSP[t];if(!s)return;const n=s[cm];if(n.startsWith('ring')){spFx(n,px,py-4,0,r*(fin?1.5:1.2),fin?.5:.38,false,Math.cos(a)<0);return}const ca=Math.cos(a),sa=Math.sin(a),big=/^(beam|bf)/.test(n)?1.25:/^claw/.test(n)?.5:.95,d=n.startsWith('claw')?.62:.55;
  spFx(n,px+ca*r*d,py+sa*r*d,a,r*big*(fin?1.25:1),fin?.4:.3,cm===1);if(t>=6&&fin)spFx('burst',px+ca*r*.3,py,a,r*.9,.4);if(t===1&&fin)spFx('bf',px,py,a+3.14,r*1.25,.4)}
 function wfxAtk(cm,px,py,a,r,fin){wfxSp(cm,px,py,a,r,fin);const t=Math.min(7,me.eq.w|0),p=WFXT[t].pal,ca=Math.cos(a),sa=Math.sin(a);
  if(t===0){burst(px+ca*r*.6,py+sa*r*.6,['#fff','#c8d0d8'],4,70);return}
@@ -130,7 +130,7 @@ function wfxAtk(cm,px,py,a,r,fin){wfxSp(cm,px,py,a,r,fin);const t=Math.min(7,me.
  if(t===2){for(let i=0;i<12;i++)lateDo(i*.012,()=>parts.push({x:px+ca*(16+i*7)+rnd(-6,6),y:py+sa*(16+i*7)+rnd(-6,6),vx:rnd(-12,12),vy:rnd(-70,-30),t:.9,m:.9,c:pick(p),g:-30,s:2}));vShock(px+ca*40,py+4,40,p,.25);return}
  if(t===3){for(let i=0;i<14;i++)parts.push({x:px+ca*(24+i*6)+rnd(-8,8),y:py+sa*(24+i*6)+rnd(-8,8),vx:rnd(-30,30),vy:rnd(-30,10),t:.7,m:.7,c:pick(p),g:160,s:2});return}
  if(t===4){xcut(px+ca*(r*.6),py+sa*(r*.6),p);vShock(px,py+6,r*.9,p,.3);shake(2);return}
- if(t===5){let b=null,bd=r*2;for(const q of vis())if(!q.dead){const dd=dist(q.x,q.y,px,py);if(dd<bd&&dd>20){bd=dd;b=q}}if(b)vZap(px,py,b.x,b.y-8);for(let i=0;i<2;i++)vZap(px+ca*10,py+sa*10,px+ca*r*1.2+rnd(-24,24),py+sa*r*1.2+rnd(-24,24));return}
+ if(t===5){for(let i=0;i<12;i++){const aa=Math.random()*6.28;parts.push({x:px+Math.cos(aa)*r*.8,y:py+Math.sin(aa)*r*.5,vx:Math.cos(aa)*40,vy:Math.sin(aa)*30-20,t:.5,m:.5,c:pick(p),g:0,s:2})}return}
  if(t===6){vRays(px+ca*50,py+sa*50,r*.9,p,.3,10);for(let i=0;i<8;i++)parts.push({x:px+ca*(20+i*12),y:py+sa*(20+i*12),vx:Math.cos(a+rnd(-1,1))*90,vy:Math.sin(a+rnd(-1,1))*90,t:.5,m:.5,c:pick(p),g:0,s:2});return}
  if(t===7){vRing(px,py+6,r*.8,p,.35);for(let i=0;i<14;i++){const aa=Math.random()*6.28;parts.push({x:px+Math.cos(aa)*r*.7,y:py+Math.sin(aa)*r*.5,vx:0,vy:-rnd(40,90),t:.8,m:.8,c:pick(p),g:-20,s:2})}}}
 function wfxHit(e,o){const t=Math.min(7,me.eq.w|0),r=Math.random();o=Object.assign({},o);o.hc=o.hc||WFXT[t].pal;
@@ -150,7 +150,12 @@ const SKBUF={
  thunder:{rate:5},fireball:{atk:5},shiki:{regen:6},ice:{def:6},meteor:{atk:8},raijin:{spd:8,rate:8},hinotori:{regen:10,atk:10},kekkai:{def:8,regen:8}};
 const BUFN={atk:['攻擊 +40%','#ff8a6a'],spd:['速度 +35%','#6ae0a8'],def:['防禦 +60%','#9ad0ff'],rate:['攻速 +30%','#ffe066'],crit:['暴擊 +22%','#fff6c0'],regen:['回復 3%/秒','#7aff9a']};
 const buffText=id=>{const b=SKBUF[id];return b?Object.keys(b).map(k=>BUFN[k][0]+'('+b[k]+'秒)').join('、'):''};
-function skBuff(id,rk){const b=SKBUF[id];if(!b)return;let tx=[],c='#fff';for(const k in b){const d=b[k]+(rk-1);me.buff[k]=Math.max(me.buff[k]>0?me.buff[k]:0,d);tx.push(BUFN[k][0].split(' ')[0]);c=BUFN[k][1]}float(me.x,me.y-46,tx.join('/')+'↑',c,true)}
+const SKFX={iai:['spear',1.25,.55,1],whirl:['ringD',1,0,0],fudo:['ringC_B',1,0,0],wave:['ringA',1.1,.4,1],amat:['star',1.2,0,0],ryu:['spear_K',1.4,.6,1],rai:['spear_B',1.3,.6,1],batto:['ringA_K',1.3,.3,1],
+ kage:['spear_B',1,.5,1],kunai:['spear',.8,.5,1],clone:['ringC_B',.8,0,0],smoke:['ringD_B',1,0,0],chidori:['spear_B',1.3,.6,1],fuma:['ringA',1.2,.3,1],kage2:['ringD_B',1.1,0,0],ansatsu:['spear_K',1.3,.6,1],
+ thunder:['star',1,.3,1],fireball:['star_K',1,.5,1],shiki:['ringC',.9,0,0],ice:['spear_B',1.1,.5,1],meteor:['star_K',1.5,0,0],raijin:['ringD_B',1.2,0,0],hinotori:['ringA_K',1.4,0,0],kekkai:['ringC_B',1.2,0,0]};
+function skFxSpawn(id){const f=SKFX[id];if(!f)return;const a=me.aim!==undefined?me.aim:(me.face>=0?0:Math.PI),r=100;
+ if(f[3])spFx(f[0],me.x+Math.cos(a)*r*f[2],me.y-8+Math.sin(a)*r*f[2],a,r*f[1]*1.1,.5);else spFx(f[0],me.x,me.y-6,0,r*f[1]*1.15,.55)}
+function skBuff(id,rk){skFxSpawn(id);const b=SKBUF[id];if(!b)return;let tx=[],c='#fff';for(const k in b){const d=b[k]+(rk-1);me.buff[k]=Math.max(me.buff[k]>0?me.buff[k]:0,d);tx.push(BUFN[k][0].split(' ')[0]);c=BUFN[k][1]}float(me.x,me.y-46,tx.join('/')+'↑',c,true)}
 function fixLoadout(){const a=TREE[me.cls].filter(n=>n.kind==='a'&&me.learned[n.id]).map(n=>n.id);
  let l=Array.isArray(me.loadout)?me.loadout.filter((id,i,s)=>a.includes(id)&&s.indexOf(id)===i):a.slice();me.loadout=l.slice(0,4)}
 function toggleEquip(id){fixLoadout();const i=me.loadout.indexOf(id);

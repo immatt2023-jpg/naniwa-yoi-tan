@@ -134,6 +134,8 @@ const SPI_MAX=5,SPI_COST=lv=>300*lv;
 const SPI_OK=(id,me)=>({sanada:()=>me.bd[0],hattori:()=>me.bd[1],abe:()=>me.bd[2],yoshitsune:()=>me.bd[3],takeda:()=>['yako','oni','nue'].every(k=>(me.dgc&&me.dgc[k]|0)>0)})[id]();
 const DUNGEON=[{id:'yako',n:'百鬼夜行・無緣塚地下',d:'幽靈、烏天狗、河童成群出沒,最深處是餓者髑髏。',mon:[0,1,2],boss:5,lv:[5,14,26]},
  {id:'oni',n:'鬼之巢・大江山洞窟',d:'小鬼與河童的巢穴,盤踞著酒吞童子。',mon:[3,2,1],boss:6,lv:[10,20,30]},
- {id:'nue',n:'雷獸研究所・地下層',d:'失控的實驗體不斷湧出,深處有鵺。',mon:[4,3],boss:7,lv:[15,25,35]}];
+ {id:'nue',n:'雷獸研究所・地下層',d:'失控的實驗體不斷湧出,深處有鵺。',mon:[4,3],boss:7,lv:[15,25,35]},
+ {id:'kappa',n:'河童淵・水底洞穴',d:'河童與幽靈盤踞的水底洞窟,守著餓者髑髏。',mon:[2,0],boss:5,lv:[8,18,28]},
+ {id:'tengu',n:'烏天狗之嶺・雲上',d:'烏天狗與雷獸巡山,山頂有鵺坐鎮。',mon:[1,4],boss:7,lv:[12,22,32]}];
 const DG_HM=[0,1,1.8,3],DG_DM=[0,1,1.4,1.9],DG_TN=['','常','修羅','羅刹'];
 Object.assign(MODN,{});
