@@ -25,6 +25,7 @@ function drawActor(o){const p=SPR.person(o.spec),fl=o.face<0;shadowAt(o.x,o.y,10
  const riding=!!o.mt;let fr=frameOf(p,riding?{...o,mv:0}:o);const al=(o.ga||1)*(o.blink&&Math.floor(time*20)%2?.4:1);ctx.globalAlpha=al;
  const bx=riding?0:0;blit(fr,rx,ry+bx,p.ax,p.ay,fl);
  if(o.hurt>0){ctx.globalAlpha=.7;blit(SPR.white(fr),rx,ry,p.ax,p.ay,fl)}
+ if(o.hd&&GEAR[o.hd]&&!o.pose){ctx.globalAlpha=al;drawGear(o.hd,fr,p,rx,ry+bx,fl);ctx.globalAlpha=1}
  if(o.cls==='samurai'&&!o.noWpn&&!(o.atk>0)&&o.pose!=='draw'){const dd=fl?-1:1,sx=SX(rx)-dd*4,sy=SY(ry)-(riding?9:13);pline(sx,sy,sx-dd*15,sy-2,'#1b1424',3);pline(sx,sy-1,sx-dd*14,sy-3,'#2c2a52',1);pline(sx-dd*14,sy-2,sx-dd*17,sy-3,'#d4a72c',3);pline(sx-dd*3,sy,sx-dd*4,sy,'#c8b27a',3)}
  if(o.cls&&!o.noWpn){const w=SPR.weapon(o.cls,o.w|0),h=handOf(p,riding?{...o,mv:0}:o);if(h){const hx=(fl?p.w-h.x:h.x)-(fl?p.w-p.ax:p.ax)+rx,hy=h.y-p.ay+ry+(o.cls==='samurai'&&!(o.atk>0)&&!o.pose?3:0);
   let ang=o.cls==='samurai'?1.57+Math.sin(time*2.2)*.025:.3,kScale=1,aimd=0,mir=fl;if(o.pose==='draw'){ang=o.pp<.85?-1.5+Math.sin(time*70)*.04:1.5}else if(o.pose==='cast'){ang=o.cls==='mage'?-.5+Math.sin(o.pp*6)*.1:o.cls==='ninja'?-.9:.9-Math.sin(o.pp*3.14)*.5}else if(o.atk>0){const s=1-o.atk/(o.am||.3);if(o.cls==='samurai'){const q=samSweep(o.cmb|0,Math.min(1,Math.max(0,s)));ang=q.ang;kScale=q.k;if(o.aim!==undefined){aimd=1;mir=Math.cos(o.aim)<0;ang=o.aim+1.57+(mir?-1:1)*(q.ang-1.57)}}ang=o.cls==='samurai'?ang:o.cls==='ninja'?-.2+1.2*s:.1-.4*Math.sin(s*3.14)}else if(o.cls==='mage')ang=.12;
@@ -32,7 +33,7 @@ function drawActor(o){const p=SPR.person(o.spec),fl=o.face<0;shadowAt(o.x,o.y,10
  ctx.globalAlpha=1}
 function samSweep(c,s){const e=1-(1-s)*(1-s);let ph,k=1;if(c===1)ph=-.15-(Math.PI+.2)*e;else if(c===2){ph=-6.2832*e;k=1.18}else ph=3.4-(3.4+.2)*e;
  const dx=Math.cos(ph),dy=Math.sin(ph)*.62-.3,len=Math.hypot(dx,dy);return{ang:Math.atan2(dx,-dy),k:Math.max(.5,Math.min(1.1,len))*k}}
-const actorMe=()=>({aim:(me.atkT>0&&me.aim!==undefined)?me.aim:undefined,am:me.atkM||.3,pose:me.pose?me.pose.k:'',pp:me.pose?1-me.pose.t/me.pose.m:0,air:me.air?Math.sin((1-me.air.t/me.air.m)*Math.PI)*46:0,cmb:me.cmb|0,x:me.x,y:me.y,spec:personSpec(me),face:me.face,mv:me.moving,wk:me.wk,atk:me.atkT,cls:me.cls,w:me.eq.w|0,mt:me.riding&&me.sc==='w'?me.eq.m:'',blink:me.ifr>.05&&Math.floor(time*16)%2&&me.ifrMax<1,hurt:0,seed:0});
+const actorMe=()=>({hd:me.eq.h,aim:(me.atkT>0&&me.aim!==undefined)?me.aim:undefined,am:me.atkM||.3,pose:me.pose?me.pose.k:'',pp:me.pose?1-me.pose.t/me.pose.m:0,air:me.air?Math.sin((1-me.air.t/me.air.m)*Math.PI)*46:0,cmb:me.cmb|0,x:me.x,y:me.y,spec:personSpec(me),face:me.face,mv:me.moving,wk:me.wk,atk:me.atkT,cls:me.cls,w:me.eq.w|0,mt:me.riding&&me.sc==='w'?me.eq.m:'',blink:me.ifr>.05&&Math.floor(time*16)%2&&me.ifrMax<1,hurt:0,seed:0});
 const EGL=(x,y,r,c,a)=>{ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(SX(x),SY(y),r,r*.72,0,0,6.2832);ctx.fill()};
 function drawTels(){for(const q of tels){if(q.sc!==me.sc)continue;const p=Math.min(1,q.age/q.t),post=q.age>q.t,fl=post?Math.max(0,1-(q.age-q.t)/.3):0,pulse=.5+.5*Math.sin(time*26);
  ctx.save();
@@ -146,7 +147,7 @@ function drawScene(){tclear();
  for(const e of vis())if(e.x>CX-120&&e.x<CX+LW+120&&e.y>CY-120&&e.y<CY+LH+160)ents.push({y:e.y,f:()=>drawEnemy(e)});
  for(const r of remotes.values())if(r.sc===me.sc)ents.push({y:r.y,f:()=>drawRemote(r)});
  for(const a of allies)ents.push({y:a.y,f:()=>{if(a.k==='clone'){ctx.globalAlpha=.7;drawActor({x:a.x,y:a.y,spec:personSpec(me),face:a.face||1,mv:1,wk:time*8,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:0});ctx.globalAlpha=1}else{const im=SPR.crane(Math.floor(time*8)%2);ctx.drawImage(im,SX(a.x)-11,SY(a.y)-9+Math.round(Math.sin(time*6+a.ang)*2));ctx.globalAlpha=.3;disc(SX(a.x),SY(a.y),9,'#ffd34d');ctx.globalAlpha=1}}});
- if(me.eq.p&&PET[me.eq.p])ents.push({y:pet.y,f:()=>{const p=SPR.pet(me.eq.p);blit(p.frames[Math.floor(pet.fr)%2],pet.x,pet.y,p.ax,p.ay,pet.x>me.x?false:me.face<0)}});
+ if(me.eq.p&&PET[me.eq.p])ents.push({y:pet.y,f:()=>{const p=SPR.pet(me.eq.p);blit(p.frames[Math.floor(pet.fr)%2],pet.x,pet.y,p.ax,p.ay,(pet.fc||me.face)<0)}});
  if(me.ghost){const gh=me.ghost,gx=me.x-26*me.face,gy=me.y-4+Math.sin(time*3)*2;ents.push({y:gy+.3,f:()=>{ctx.globalAlpha=.25+.1*Math.sin(time*6);ctx.fillStyle=gh.c;ctx.beginPath();ctx.ellipse(SX(gx),SY(gy)-14,18,26,0,0,6.2832);ctx.fill();ctx.globalAlpha=Math.min(.6,gh.t);drawActor({x:gx,y:gy,spec:personSpec(me),face:me.face,mv:0,wk:0,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:0,ga:.6,seed:0});ctx.globalAlpha=1}})}
  if(me.ghosts)for(const g of me.ghosts)ents.push({y:g.y-.2,f:()=>{drawActor({x:g.x,y:g.y,spec:personSpec(me),face:g.f,mv:0,wk:0,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:1,mt:g.mt||'',ga:.32*g.t/.22,seed:0})}});
  if(!me.dead||me.dead>2.8)ents.push({y:me.y+.1,f:()=>{drawActor(actorMe());if(me.ga>0){ctx.globalAlpha=me.ga*.8;ctx.strokeStyle='#fff6c0';ctx.beginPath();ctx.ellipse(SX(me.x),SY(me.y)-14,16+(.4-me.ga)*30,20+(.4-me.ga)*30,0,0,6.2832);ctx.stroke();ctx.globalAlpha=1}
@@ -194,7 +195,7 @@ let hudT=0,lastHot='';
 const IUC={};
 function iu(key,c){if(!IUC[key])IUC[key]=c.toDataURL();return IUC[key]}
 function itemIcon(id){const it=ITEM[id];if(!it)return'';
- if(it.w)return iu('w'+id,SPR.iconWeapon(it.w[0],it.w[1]));if(it.mt)return iu('m'+id,SPR.mount(it.mt).frames[0]);if(it.pt)return iu('p'+id,SPR.pet(it.pt).frames[0]);
+ if(it.w)return iu('w'+id,SPR.iconWeapon(it.w[0],it.w[1]));if(it.mt)return iu('m'+id,SPR.mount(it.mt).frames[0]);if(it.pt)return iu('p'+id,SPR.pet(it.pt).frames[0]);if(it.h)return iu('h'+id,gearIcon(it.h));
  if(id.startsWith('gem_'))return iu('g'+id,SPR.gem(it.c));return iu('q'+id,SPR.iconItem(it.ic||'scroll'))}
 const skillIcon=id=>iu('s'+id,SPR.iconSkill(id));
 function imgEl(src,cls){const i=new Image();i.src=src;i.className=cls||'px';i.draggable=false;return i}
@@ -232,16 +233,16 @@ function detailBox(id,actions){const d=el('div','detail');if(!id){d.appendChild(
  const it=ITEM[id],t=el('div','dt');t.appendChild(imgEl(itemIcon(id),'px big'));const h=el('div');h.appendChild(el('b','rar'+rarOf(id),it.n));h.appendChild(el('div','sm',(it.p?'價格 '+it.p+' G':'')+(it.q?'任務物品':'')));t.appendChild(h);d.appendChild(t);d.appendChild(el('p','',it.d));
  if(it.w){const df=WATK[it.w[1]]-WATK[me.eq.w|0];d.appendChild(el('p','sm',df>0?'比目前武器 +'+df+' 攻擊':df<0?'比目前武器 '+df+' 攻擊':'目前裝備'))}
  for(const a of actions||[]){const b=el('button','btn'+(a.alt?' alt':''),a.t);b.disabled=!!a.dis;b.onclick=a.f;d.appendChild(b)}return d}
-function isEquipped(id){const it=ITEM[id];return it.w?me.eq.w===it.w[1]&&it.w[0]===me.cls:it.mt?me.eq.m===it.mt:it.pt?me.eq.p===it.pt:false}
+function isEquipped(id){const it=ITEM[id];return it.w?me.eq.w===it.w[1]&&it.w[0]===me.cls:it.mt?me.eq.m===it.mt:it.pt?me.eq.p===it.pt:it.h?me.eq.h===it.h:false}
 function renderBag(box){const wrap=el('div','bagw'),left=el('div','left');
  const eq=el('div','eqrow');const mk=(lab,id,sub)=>{const s=el('div','eq');s.appendChild(el('small','',lab));if(id){s.appendChild(imgEl(itemIcon(id)));s.appendChild(el('span','',ITEM[id].n))}else s.appendChild(el('span','dim','—'));if(id)s.onclick=()=>{UI.sel=id;renderUI()};return s};
  eq.appendChild(mk('武器',me.eq.w?'w_'+me.cls+'_'+me.eq.w:null));eq.appendChild(mk('坐騎',me.eq.m?'mt_'+me.eq.m:null));eq.appendChild(mk('寵物',me.eq.p?'pt_'+me.eq.p:null));left.appendChild(eq);
  const st_=el('div','stats');for(const[a,b]of statLines()){const r=el('div','');r.appendChild(el('span','',a));r.appendChild(el('b','',b));st_.appendChild(r)}left.appendChild(st_);
  const chips=el('div','chips');for(const[k,n]of[['all','全部'],['eq','裝備'],['use','消耗'],['q','任務']]){const c=el('button','chip'+(UI.flt===k?' on':''),n);c.onclick=()=>{UI.flt=k;renderUI()};chips.appendChild(c)}left.appendChild(chips);
- const grid=el('div','grid');const ids=Object.keys(me.bag).filter(id=>{const it=ITEM[id];if(!it)return false;return UI.flt==='all'||(UI.flt==='eq'&&(it.w||it.mt||it.pt))||(UI.flt==='q'&&it.q)||(UI.flt==='use'&&!it.w&&!it.mt&&!it.pt&&!it.q)}).sort();
- for(let i=0;i<Math.max(20,Math.ceil(ids.length/5)*5);i++){const id=ids[i],c=el('button','cell'+(id?' r'+rarOf(id):'')+(id&&UI.sel===id?' on':'')+(id&&isEquipped(id)?' eqd':''));if(id){tipOn(c,ITEM[id].n,ITEM[id].d);c.appendChild(imgEl(itemIcon(id)));if(!ITEM[id].w&&!ITEM[id].mt&&!ITEM[id].pt)c.appendChild(el('em','',me.bag[id]));c.onclick=()=>{UI.sel=id;renderUI()}}grid.appendChild(c)}
+ const grid=el('div','grid');const ids=Object.keys(me.bag).filter(id=>{const it=ITEM[id];if(!it)return false;return UI.flt==='all'||(UI.flt==='eq'&&(it.w||it.mt||it.pt||it.h))||(UI.flt==='q'&&it.q)||(UI.flt==='use'&&!it.w&&!it.mt&&!it.pt&&!it.h&&!it.q)}).sort();
+ for(let i=0;i<Math.max(20,Math.ceil(ids.length/5)*5);i++){const id=ids[i],c=el('button','cell'+(id?' r'+rarOf(id):'')+(id&&UI.sel===id?' on':'')+(id&&isEquipped(id)?' eqd':''));if(id){tipOn(c,ITEM[id].n,ITEM[id].d);c.appendChild(imgEl(itemIcon(id)));if(!ITEM[id].w&&!ITEM[id].mt&&!ITEM[id].pt&&!ITEM[id].h)c.appendChild(el('em','',me.bag[id]));c.onclick=()=>{UI.sel=id;renderUI()}}grid.appendChild(c)}
  left.appendChild(grid);wrap.appendChild(left);
- const id=UI.sel&&has(UI.sel)?UI.sel:null,act=[];if(id){const it=ITEM[id];if(it.q)act.push({t:'(任務物品)',dis:1,alt:1});else if(it.passive)act.push({t:'持有即自動發動',dis:1,alt:1});else act.push({t:it.w||it.mt||it.pt?(isEquipped(id)?'卸下':'裝備'):'使用',f:()=>{useItem(id);renderUI()}})}
+ const id=UI.sel&&has(UI.sel)?UI.sel:null,act=[];if(id){const it=ITEM[id];if(it.q)act.push({t:'(任務物品)',dis:1,alt:1});else if(it.passive)act.push({t:'持有即自動發動',dis:1,alt:1});else act.push({t:it.w||it.mt||it.pt||it.h?(isEquipped(id)?'卸下':'裝備'):'使用',f:()=>{useItem(id);renderUI()}})}
  wrap.appendChild(detailBox(id,act));box.appendChild(wrap)}
 function renderSkill(box){const wrap=el('div','skw'),L=el('div','tree'),CW=78,TW=CW*5;L.style.width=TW+'px';L.style.height=CW*6+'px';
  const nodes=TREE[me.cls],svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('width',TW);svg.setAttribute('height',CW*6);
@@ -258,11 +259,11 @@ function renderSkill(box){const wrap=el('div','skw'),L=el('div','tree'),CW=78,TW
   if(n.req)d.appendChild(el('p','sm','前置:'+nodeOf(n.req).n));
   const why=canLearn(n),b=el('button','btn',r?'升級('+n.cost+' 點)':'學習('+n.cost+' 點)');b.disabled=!!why;b.onclick=()=>learn(n.id);d.appendChild(b);if(why)d.appendChild(el('p','sm warn',why))}
  wrap.appendChild(d);box.appendChild(wrap)}
-function shopList(kind){if(kind==='gem')return GEMS;if(kind==='smith')return WN[me.cls].map((_,t)=>t).slice(1).map(t=>'w_'+me.cls+'_'+t);return[...Object.keys(MOUNT).map(k=>'mt_'+k),...Object.keys(PET).map(k=>'pt_'+k)]}
-function renderShop(box){const wrap=el('div','bagw'),left=el('div','left');if(UI.msg){const m=el('p','sm',UI.msg);m.style.cssText='color:#ffd34d;font-weight:bold';left.appendChild(m)}left.appendChild(el('p','sm',{gem:'寶玉:一次性的救命道具。',smith:'只列出你職業('+CLS[me.cls].n+')的武器,買了會自動裝備。',stable:'坐騎提升移動速度(按 R 上下馬);寵物提供被動加成。'}[UI.shop]));
- const grid=el('div','shoplist');for(const id of shopList(UI.shop)){const it=ITEM[id],own=(it.w||it.mt||it.pt)&&has(id),b=el('button','row'+(UI.sel===id?' on':'')+(own?' own':''));b.appendChild(imgEl(itemIcon(id)));b.appendChild(el('span','nm',it.n));b.appendChild(el('span','pr'+(!own&&me.gold<it.p?' no':''),own?'已擁有':it.p+' G'));tipOn(b,it.n,it.d);b.onclick=()=>{UI.sel=id;renderUI()};grid.appendChild(b)}
- left.appendChild(grid);if(UI.shop==='smith'){const ow=Object.keys(me.bag).filter(k=>ITEM[k]&&ITEM[k].w&&ITEM[k].w[0]===me.cls).map(k=>ITEM[k].n);const d=el('p','sm','背包內的武器:'+(ow.join('、')||'(無)')+'  ｜  金幣:'+me.gold);d.style.opacity='.8';left.appendChild(d)}wrap.appendChild(left);const id=UI.sel;const own=id&&(ITEM[id].w||ITEM[id].mt||ITEM[id].pt)&&has(id);
- const act=id?[{t:own?'已擁有':'購買 '+ITEM[id].p+'G',dis:own||me.gold<ITEM[id].p,f:()=>{try{buy(id)}catch(e){UI.msg='購買發生錯誤:'+e.message}renderUI()}}]:[];if(id&&!ITEM[id].w&&!ITEM[id].mt&&!ITEM[id].pt)act.push({t:'持有 '+(me.bag[id]|0),dis:1,alt:1});
+function shopList(kind){if(kind==='gem')return GEMS;if(kind==='gear')return Object.keys(GEAR).map(k=>'h_'+k);if(kind==='smith')return WN[me.cls].map((_,t)=>t).slice(1).filter(t=>t<=WSHOP).map(t=>'w_'+me.cls+'_'+t);return[...Object.keys(MOUNT).map(k=>'mt_'+k),...Object.keys(PET).map(k=>'pt_'+k)]}
+function renderShop(box){const wrap=el('div','bagw'),left=el('div','left');if(UI.msg){const m=el('p','sm',UI.msg);m.style.cssText='color:#ffd34d;font-weight:bold';left.appendChild(m)}left.appendChild(el('p','sm',{gem:'寶玉:一次性的救命道具。',smith:'販售基礎名刀,買了會自動裝備。雷切、朱雀丸與更高階的名刀只能從副本掉落取得。',gear:'頭部裝備:穿戴後有專屬動態特效,並提供額外能力。',stable:'坐騎提升移動速度(按 R 上下馬);寵物提供被動加成。'}[UI.shop]));
+ const grid=el('div','shoplist');for(const id of shopList(UI.shop)){const it=ITEM[id],own=(it.w||it.mt||it.pt||it.h)&&has(id),b=el('button','row'+(UI.sel===id?' on':'')+(own?' own':''));b.appendChild(imgEl(itemIcon(id)));b.appendChild(el('span','nm',it.n));b.appendChild(el('span','pr'+(!own&&me.gold<it.p?' no':''),own?'已擁有':it.p+' G'));tipOn(b,it.n,it.d);b.onclick=()=>{UI.sel=id;renderUI()};grid.appendChild(b)}
+ left.appendChild(grid);if(UI.shop==='smith'){const ow=Object.keys(me.bag).filter(k=>ITEM[k]&&ITEM[k].w&&ITEM[k].w[0]===me.cls).map(k=>ITEM[k].n);const d=el('p','sm','背包內的武器:'+(ow.join('、')||'(無)')+'  ｜  金幣:'+me.gold);d.style.opacity='.8';left.appendChild(d)}wrap.appendChild(left);const id=UI.sel;const own=id&&(ITEM[id].w||ITEM[id].mt||ITEM[id].pt||ITEM[id].h)&&has(id);
+ const act=id?[{t:own?'已擁有':'購買 '+ITEM[id].p+'G',dis:own||me.gold<ITEM[id].p,f:()=>{try{buy(id)}catch(e){UI.msg='購買發生錯誤:'+e.message}renderUI()}}]:[];if(id&&!ITEM[id].w&&!ITEM[id].mt&&!ITEM[id].pt&&!ITEM[id].h)act.push({t:'持有 '+(me.bag[id]|0),dis:1,alt:1});
  wrap.appendChild(detailBox(id,act));box.appendChild(wrap)}
 
 function renderMount(box){const wrap=el('div','bagw'),left=el('div','left');
@@ -292,7 +293,7 @@ function drawBigMap(cv){const c=cv.getContext('2d'),k=5;c.imageSmoothingEnabled=
  const lab=(s,x,y,col)=>{c.fillStyle='#000';c.fillText(s,x+1,y+1);c.fillStyle=col||'#fff';c.fillText(s,x,y)};
  for(const z of ZONES)lab(z.n,(z.x0+z.x1)/2*k,z.y0*k+12,'#f0e6d0');
  const kb=B.find(b=>b.k==='keep');if(kb)lab('天守閣',(kb.tx+kb.tw/2)*k,kb.ty*k-3,'#ffd34d');
- for(const b of B)if(b.role&&b.role!=='home'&&b.k!=='keep')lab(({tea:'茶',gem:'玉',smith:'鍛',stable:'馬',dojo:'道',office:'役'})[b.role]||'',(b.tx+b.tw/2)*k,b.ty*k+2,'#9ad8ff');
+ for(const b of B)if(b.role&&b.role!=='home'&&b.k!=='keep')lab(({tea:'茶',gem:'玉',smith:'鍛',stable:'馬',gear:'裝',dojo:'道',office:'役'})[b.role]||'',(b.tx+b.tw/2)*k,b.ty*k+2,'#9ad8ff');
  for(const n of npcs)if(n.main&&n.sc==='w'){c.fillStyle='#7ad0ff';c.fillRect(n.x/T*k-2,n.y/T*k-2,4,4)}
  for(const e of enemies)if(ET[e.t].boss&&e.sc==='w'){c.fillStyle='#ff3a3a';c.fillRect(e.x/T*k-4,e.y/T*k-4,8,8)}
  for(const r of remotes.values())if(r.sc==='w'){c.fillStyle='#6aff8a';c.fillRect(r.x/T*k-2,r.y/T*k-2,5,5)}
@@ -306,7 +307,7 @@ $('menuCode').onclick=()=>{openCode()};$('codeOk').onclick=redeem;$('codeX').onc
 let selCls='samurai',pendingSave=null;
 const sm=t=>{$('smsg').textContent=t||''};
 function showStep(s){for(const id of['stAuth','stSetup'])$(id).style.display=id===s?'block':'none'}
-function buildCls(){const row=$('clsRow');row.innerHTML='';for(const c of['samurai','ninja','mage']){const b=el('button','cls'+(selCls===c?' on':''));const cvs=document.createElement('canvas');cvs.width=32;cvs.height=40;cvs.className='px';{const cx=cvs.getContext('2d'),po=SPR.portrait;if(c==='samurai'&&po&&po.complete&&po.naturalWidth){cx.imageSmoothingEnabled=false;cx.drawImage(po,5,0,21,40)}else cx.drawImage(SPR.person(personSpec({cls:c})).idle[0],0,0)}b.appendChild(cvs);const d=el('div');d.appendChild(el('b','',CLS[c].n));d.appendChild(el('span','',CLS[c].d));b.appendChild(d);b.onclick=()=>{selCls=c;buildCls()};row.appendChild(b)}}
+function buildCls(){const row=$('clsRow');row.innerHTML='';for(const c of['samurai']){const b=el('button','cls'+(selCls===c?' on':''));const cvs=document.createElement('canvas');cvs.width=32;cvs.height=40;cvs.className='px';{const cx=cvs.getContext('2d'),po=SPR.portrait;if(c==='samurai'&&po&&po.complete&&po.naturalWidth){cx.imageSmoothingEnabled=false;cx.drawImage(po,5,0,21,40)}else cx.drawImage(SPR.person(personSpec({cls:c})).idle[0],0,0)}b.appendChild(cvs);const d=el('div');d.appendChild(el('b','',CLS[c].n));d.appendChild(el('span','',CLS[c].d));b.appendChild(d);b.onclick=()=>{selCls=c;buildCls()};row.appendChild(b)}}
 function afterAuth(){showStep('stSetup');pendingSave=acct.save||null;$('who').textContent=acct.name;
  if(pendingSave){$('newChar').style.display='none';$('saveInfo').style.display='block';$('saveInfo').textContent='歡迎回來,'+pendingSave.name+' ・ '+CLS[pendingSave.cls].n+' Lv.'+pendingSave.lv+' ・ 金 '+pendingSave.gold}
  else{$('newChar').style.display='block';$('saveInfo').style.display='none';$('pname').value=acct.name;buildCls()}

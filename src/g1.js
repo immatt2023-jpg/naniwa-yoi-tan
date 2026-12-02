@@ -55,7 +55,7 @@ function addB(tx,ty,tw,th,k,c){const b={x:tx*T,y:ty*T,w:tw*T,h:th*T,ch:Math.min(
 addB(49,19,14,9,'keep');addB(41,18,6,5,'hall','#6d4a35');addB(65,18,6,5,'hall','#6d4a35');
 addB(50,37,3,3,'tower');addB(60,37,3,3,'tower');addB(66,32,3,3,'shrine');
 addB(40,57,6,4,'house','#8a3b2e').role='tea';addB(70,57,8,5,'hall','#5a4630').role='dojo';addB(64,45,8,4,'hall','#6d4a35').role='office';
-addB(66,68,5,4,'house','#5b4a3d').role='smith';addB(44,68,5,4,'house','#3f6a5a');
+addB(66,68,5,4,'house','#5b4a3d').role='smith';addB(44,68,5,4,'house','#3f6a5a').role='gear';
 addB(14,64,6,4,'shrine');addB(92,58,10,5,'lab');addB(22,28,4,3,'shrine');
 for(const[x,y]of[[36,79],[44,80],[66,79],[72,81]])addB(x,y,4,3,'house','#6b5a3e');
 const reserved=[[54,44,59,86],[50,44,63,52],[28,52,84,55],[28,64,84,67],[28,74,84,77],[28,12,36,52],[77,12,82,52]];
@@ -68,7 +68,7 @@ for(const y0 of[46,57,68]){for(let x0=29;x0<82;x0+=6){
  addB(x0,y0,5,4,'house',pick(['#6d4a35','#5b4a3d','#7a5a3a','#4d5a45','#6b4a4a'],rng))}}
 function nearestB(tx,ty){let b0=null,bd=1e9;for(const b of B)if(b.k==='house'&&!b.role){const d=dist(b.tx,b.ty,tx,ty);if(d<bd){bd=d;b0=b}}return b0}
 nearestB(47,56).role='gem';nearestB(36,70).role='stable';
-const SIGN={tea:'茶',smith:'鍛',gem:'玉',stable:'馬',dojo:'道',office:'役'};
+const SIGN={tea:'茶',smith:'鍛',gem:'玉',stable:'馬',gear:'裝',dojo:'道',office:'役'};
 for(const b of B){if(['house','hall','shrine'].includes(b.k)&&!(b.k==='shrine'&&b.tw>=6)){b.enter=true;if(b.k==='shrine'&&!b.role)b.role='home';if(!b.role)b.role='home'}}
 for(const b of B)if(b.k==='keep'){b.enter=true;b.role='tenshu'}
 for(const b of B)if(b.enter){b.door={x:b.x+b.w/2,y:b.y+b.h+10}}
@@ -176,7 +176,7 @@ function mkBuilding(b){const key=b.k;
   const nw=Math.max(1,Math.floor(b.w/54));for(let i=0;i<b.w/32;i++){const wx=ox+8+i*32;if(Math.abs(wx-(ox+b.w/2))<14)continue;if(wx+18>ox+b.w-4)continue;RR(wx,wy+9,18,12,'#5a3a26');RR(wx+1,wy+10,16,10,'#f0d890');RR(wx+8,wy+10,1,10,'#5a3a26');RR(wx+1,wy+15,16,1,'#5a3a26')}
   if(b.k==='hall')RR(ox,wy+4,b.w,3,'#a8352a')}
  const dx=ox+b.w/2-9;RR(dx-2,wy+8,22,wallH-11,'#3a2418');RR(dx,wy+10,18,wallH-13,'#8a6038');RR(dx+8,wy+10,2,wallH-13,'#3a2418');for(let y=wy+13;y<bot-4;y+=4)RR(dx,y,18,1,'#6a4828');RR(dx+4,wy+20,2,2,'#d4a72c');RR(dx+12,wy+20,2,2,'#d4a72c');
- if(b.role&&SIGN[b.role]){const nc={tea:'#3a7a4a',smith:'#4a4a5a',gem:'#6a3d9a',stable:'#8a5a2a',dojo:'#2a3a6a',office:'#7a2a2a'}[b.role];RR(dx-4,wy+3,26,8,nc);RR(dx-4,wy+3,26,1,lit(nc,.3));RR(dx-4,wy+10,26,1,drk(nc,.3));for(let i=0;i<5;i++)RR(dx-3+i*5,wy+11,4,6,mix(nc,'#fff',.1));
+ if(b.role&&SIGN[b.role]){const nc={tea:'#3a7a4a',smith:'#4a4a5a',gem:'#6a3d9a',stable:'#8a5a2a',gear:'#6a2a6a',dojo:'#2a3a6a',office:'#7a2a2a'}[b.role];RR(dx-4,wy+3,26,8,nc);RR(dx-4,wy+3,26,1,lit(nc,.3));RR(dx-4,wy+10,26,1,drk(nc,.3));for(let i=0;i<5;i++)RR(dx-3+i*5,wy+11,4,6,mix(nc,'#fff',.1));
   x.font='bold 9px "DotGothic16","Noto Sans TC",sans-serif';x.textAlign='center';x.fillStyle='#fff6d0';x.fillText(SIGN[b.role],dx+9,wy+10);
   RR(ox+b.w-14,wy+10,2,14,'#5a3a26');ell(ox+b.w-13,wy+27,4,5,'#d83a30');RR(ox+b.w-14,wy+22,2,3,'#d4a72c')}
  roofShape(ox,wy-roofH+4,b.w,roofH,rc,over,Math.floor(b.w*.2));
@@ -231,9 +231,9 @@ const INT={};
 const LORE=['日記:「今天又有三輛黑車駛向後山。車上的人,沒有一個是自願的。」','告示:「勞役徵召令——凡十五至五十歲男丁,須赴御藥園服役。違者以通妖論處。」','舊書:「不老之藥,需以百人之魂為引。」……後面的字被人用墨塗掉了。','家書:「阿爹,我在藥園很好,有飯吃。別來找我。」(字跡顫抖,像在被人看著寫)','帳簿:「甲三百二十一,耗。甲三百二十二,耗。甲三百二十三,成。」','神籤:「大凶。凡事小心,莫信身邊的燈。」','孩子的塗鴉:一個大大的骷髏,旁邊歪歪扭扭寫著「別怕,爸爸去打它了」。','傳單:「無緣塚之歌,誰會唱?找『歌者』。」'];
 const RES=[['老婆婆','今天的柴火夠燒一整夜了。','最近總夢見一首歌……是從塚那邊傳來的。','我兒子去藥園,說三個月就回來,已經兩年了。'],['少年','我長大要當武士!','我偷偷去過城牆邊,看見有人在埋東西。','噓,別告訴我娘我跑出去了。'],['學者','此地妖氣的來源,絕非自然。','我在研究結界的符文,可它們全是反著寫的。','書中記載鵺之傳說,與近日怪事何其相似。'],['寡婦','家裡只剩我一個人了。','官差說他是「自願」去的。','這茶,是丈夫最愛的味道。'],['行腳商','我走過許多國,浪華的氣味最怪。','藥味。到處都是藥味。','我賣的護身符,今年賣得特別好。'],['浪人','借個地方躲雨,別介意。','朝廷的刀,和山賊的刀,有時候是同一把。','你的刀不錯。別拿它對著不該砍的人。']];
 function buildInterior(b){const id=b.k==='keep'?'ten':b.k==='dg'?'dg':'i'+b.id;if(INT[id])return INT[id];
- const r=mulberry(b.id*977+13),type=b.role||'home',[w,h]={home:[11,8],tea:[12,9],gem:[13,9],smith:[13,9],stable:[15,9],dojo:[14,10],office:[12,9],tenshu:[17,13],dungeon:[19,13]}[type];
+ const r=mulberry(b.id*977+13),type=b.role||'home',[w,h]={home:[11,8],tea:[12,9],gem:[13,9],smith:[13,9],stable:[15,9],gear:[13,9],dojo:[14,10],office:[12,9],tenshu:[17,13],dungeon:[19,13]}[type];
  const s={id,W:w,H:h,tm:new Uint8Array(w*h),B:[],props:[],ints:[],type,bi:b.id,npcs:[],name:{home:'民宅',tea:'茶屋「鶴屋」',gem:'寶玉屋',smith:'鍛冶屋',stable:'坐騎・靈獸屋',dojo:'道場',office:'町奉行所',tenshu:'天守閣・最上層',dungeon:'副本'}[type]};
- const shop=['gem','smith','stable','tenshu','dungeon'].includes(type),fl=shop?IWOOD:IFLOOR;fill(0,0,w,h,fl,s);fill(0,0,w,2,IWALL,s);fill(0,0,1,h,IWALL,s);fill(w-1,0,w,h,IWALL,s);
+ const shop=['gem','smith','stable','gear','tenshu','dungeon'].includes(type),fl=shop?IWOOD:IFLOOR;fill(0,0,w,h,fl,s);fill(0,0,w,2,IWALL,s);fill(0,0,1,h,IWALL,s);fill(w-1,0,w,h,IWALL,s);
  const cxT=w>>1;s.tm[(h-1)*w+cxT]=IDOOR;
  const put=(k,tx,ty,solid=true)=>{const x=tx*T+16,y=(ty+1)*T-2;s.props.push({k,x,y});if(solid)s.B.push({x:x-15,y:y-11,w:30,h:11})};
  const npc=(o,tx,ty)=>{s.npcs.push({...o,tx,ty})};
@@ -247,6 +247,7 @@ function buildInterior(b){const id=b.k==='keep'?'ten':b.k==='dg'?'dg':'i'+b.id;i
   for(let i=3;i<w-3;i++)put('desk',i,4);
   if(type==='gem'){for(let i=2;i<w-2;i+=2)put('shelf',i,2);put('jar',1,3);put('jar',w-2,3);put('lamp',1,h-3);put('plant',w-2,h-3);npc({id:'takeko',name:'玉屋のお竹',role:'寶玉商',look:{robe:'#6a3d9a',hat:'ornament',female:true,pat:'dots',robe2:'#e8d0ff'},shop:'gem',main:1},cxT,3)}
   else if(type==='smith'){put('forge',2,2);put('anvil',w-4,2);put('weaponrack',4,2);put('weaponrack',w-6,2);put('crate',w-2,3);put('lamp',1,h-3);npc({id:'kunimitsu',name:'國光',role:'鍛冶師',look:{robe:'#5a4030',hat:'headband',pat:'check',robe2:'#8a6a4a'},shop:'smith',main:1},cxT,3)}
+  else if(type==='gear'){put('banner',2,2);put('banner',w-3,2);put('crate',1,3);put('crate',w-2,3);put('plant',w-2,h-3);put('lamp',1,h-3);put('weaponrack',5,2);put('weaponrack',w-7,2);npc({id:'gensai',name:'装束師・玄齋',role:'裝備商',look:{robe:'#4a2a5a',hat:'headband',pat:'check',robe2:'#a58ac0'},shop:'gear',main:1},cxT,3)}
   else if(type==='stable'){for(let i=2;i<w-2;i+=3)put('hay',i,2,false);put('crate',1,3);put('banner',w-3,2);put('plant',w-2,h-3);put('lamp',1,h-3);npc({id:'gonzo',name:'馬喰の源三',role:'坐騎・寵物商',look:{robe:'#6a5a3a',hat:'headband',pat:'stripe',robe2:'#c8b27a'},shop:'stable',main:1},cxT,3);s.stalls=true}
   else if(type==='tea'){put('kotatsu',2,6);put('kotatsu',w-4,6);put('stall',cxT-2,2,false);put('plant',1,h-3);put('lamp',w-2,h-3);npc({id:'chaya',name:'茶屋の主人',role:'茶屋',look:{robe:'#3a7a4a',hat:'headband',pat:'stripe',robe2:'#d8f0d0'},heal:1},cxT,3)}
   else if(type==='dojo'){put('weaponrack',3,2);put('weaponrack',w-5,2);put('banner',cxT,2);npc({id:'dojoman',name:'師範代',role:'道場',look:{robe:'#3a4a3a',hat:'topknot',pat:'check',robe2:'#8a9a7a'}},cxT,3);npc({id:'trainee1',name:'門下生',role:'弟子',look:{robe:'#d8d0c0',hat:'topknot',robe2:'#4a5a8a'},wander:1},4,6);npc({id:'trainee2',name:'門下生',role:'弟子',look:{robe:'#d8d0c0',hat:'topknot',robe2:'#4a5a8a'},wander:1},w-5,7);s.ints.push({k:'note',x:2*T+16,y:4*T,text:'道場訓:「刀為守護,非為服從。」——創派師範'});s.props.push({k:'note',x:2*T+16,y:5*T-2})}

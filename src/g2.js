@@ -11,9 +11,11 @@ const ET=[
  {n:'酒吞童子',hp:2400,sp:74,dmg:26,r:40,xp:650,g:620,boss:1,z:3,sl:{r:145,dmg:38,cd:4.5},mv:['slam','charge','barrage','leap']},
  {n:'實驗體零號・鵺',hp:3700,sp:88,dmg:30,r:42,xp:1100,g:1000,boss:1,z:4,sl:{r:175,dmg:44,cd:4},mv:['charge','barrage','rain','nova','leap']},
  {n:'鬼化關白・鷹司宗房',hp:7200,sp:84,dmg:34,r:38,xp:2400,g:2200,boss:1,sl:{r:170,dmg:46,cd:4},mv:['slam','charge','barrage','rain','summon','leap','nova']}];
+for(const E of ET)if(E.boss){E.hp*=5;E.dmg*=3;E.sp*=2;if(E.sl)E.sl.dmg*=3}
 const ezone=t=>t<5?t:ET[t].z;const KEEPSC='ten';
-const WN={samurai:['無名刀','備前長船','青江名刀','村正・紅','童子切安綱','妖刀・紫電','雷切・紫晶','朱雀丸'],ninja:['苦無','影之忍刀','風魔手裏劍','月影','夜叉丸'],mage:['御幣','檜扇杖','翡翠錫杖','水晶法杖','日輪法杖']};
-const WATK=[0,8,18,32,55,80,115,160],WP=[0,300,900,2600,6500,11000,18000,30000];
+const WN={samurai:['無名刀','備前長船','青江名刀','村正・紅','童子切安綱','妖刀・紫電','雷切・紫晶','朱雀丸','櫻吹雪','緋炎・羅刹','黃金・天照','氷華・雪走'],ninja:['苦無','影之忍刀','風魔手裏劍','月影','夜叉丸'],mage:['御幣','檜扇杖','翡翠錫杖','水晶法杖','日輪法杖']};
+const WATK=[0,8,18,32,55,80,115,160,205,255,310,370],WP=[0,300,900,2600,6500,11000,18000,30000,45000,60000,80000,100000].map(v=>Math.round(v*2.5));
+const WDG={6:'nue',7:'yako',8:'yako',9:'oni',10:'tengu',11:'kappa'},WSHOP=5;
 const GEMS=['gem_hp','gem_atk','gem_spd','gem_inv','gem_rev','gem_nuke','gem_xp'];
 const ITEM={
  gem_hp:{n:'紅玉',d:'立刻回復 60% 生命。',c:'#d83a3a',p:80},gem_atk:{n:'蒼玉',d:'60 秒內攻擊力 +40%。',c:'#3a8aff',p:140},gem_spd:{n:'翠玉',d:'60 秒內移動速度 +35%。',c:'#3ad87a',p:110},
@@ -21,9 +23,12 @@ const ITEM={
  gem_nuke:{n:'白玉',d:'對附近所有敵人造成 8 倍攻擊的傷害。',c:'#f4f4f4',p:240},gem_xp:{n:'黑玉',d:'120 秒內獲得經驗加倍。',c:'#5a5470',p:180},
  flower:{n:'彼岸花',d:'任務物品:盛開在亡者之地的紅花。',q:1,ic:'flower'},tea:{n:'茶包',d:'任務物品:要送給宮本師範的新茶。',q:1,ic:'tea'},lostcat:{n:'小橘(貓)',d:'任務物品:走失的小貓。',q:1,ic:'cat'},
  herb:{n:'藥草包',d:'任務物品:要送去鴫野村的藥。',q:1,ic:'herb'},key:{n:'研究所鑰匙',d:'任務物品:通往皇家秘密研究所。',q:1,ic:'key'},bonetag:{n:'烙印骨片',d:'任務物品:骨上刻著御藥園的火烙編號。',q:1,ic:'bone'}};
-for(const c in WN)for(let t=1;t<WN[c].length;t++)ITEM['w_'+c+'_'+t]={n:WN[c][t],d:'武器(+'+WATK[t]+' 攻擊力)。僅限'+CLS[c].n+'裝備。',w:[c,t],p:WP[t]};
+for(const c in WN)for(let t=1;t<WN[c].length;t++)ITEM['w_'+c+'_'+t]={n:WN[c][t],d:'武器(+'+WATK[t]+' 攻擊力)。僅限'+CLS[c].n+'裝備。'+(c==='samurai'&&WDG[t]?'【副本限定掉落】':''),w:[c,t],p:WP[t]};
 const MOUNT={horse:{n:'駿馬',d:'騎乘時移動速度 +35%。',s:.35,p:500},deer:{n:'神鹿',d:'騎乘時移動速度 +45%。',s:.45,p:1500},wolf:{n:'蒼狼',d:'騎乘時移動 +55%,攻擊 +8%。',s:.55,p:2500,m:{dmg:.08}},tiger:{n:'白虎',d:'騎乘時移動 +65%,攻擊 +10%。',s:.65,p:5000,m:{dmg:.1}},dragon:{n:'雲龍',d:'騎乘時移動 +90%,攻擊 +12%。',s:.9,p:12000,m:{dmg:.12}}};
 const PET={fox:{n:'狐',d:'暴擊率 +5%。',p:200,m:{crit:.05}},cat:{n:'招財貓',d:'金幣獲得 +25%。',p:350,m:{gold:.25}},crow:{n:'烏鴉',d:'經驗獲得 +15%。',p:400,m:{xp:.15}},wisp:{n:'鬼火',d:'每秒回復 2 點生命。',p:600,m:{regen:2}},kappa:{n:'小河童',d:'防禦 +5。',p:800,m:{def:5}},tanuki:{n:'狸貓',d:'攻擊力 +12%。',p:1000,m:{dmg:.12}}};
+for(const k in MOUNT)MOUNT[k].p=Math.round(MOUNT[k].p*2.5);for(const k in PET)PET[k].p=Math.round(PET[k].p*2.5);
+const GEAR={hat:{n:'黑金笠',d:'旅人的黑金斗笠,微風中輕輕搖曳。防禦 +3、移動速度 +3%。',p:1500,m:{def:3,spd:.03}},fox:{n:'白狐面具',d:'繪著金紋的狐面,閃著點點金光。防禦 +4、暴擊率 +6%。',p:2500,m:{def:4,crit:.06}},pur:{n:'紫電影武盔',d:'暗紫鎧盔,紫電在紋路間流竄。防禦 +8、攻擊力 +6%。',p:4000,m:{def:8,dmg:.06}},blu:{n:'蒼穹銀盔',d:'鑲嵌蒼藍寶玉的銀盔,寶玉會呼吸般發光。防禦 +10、最大生命 +80。',p:6000,m:{def:10,hp:80}},oni:{n:'羅刹鬼盔',d:'血紅雙角的鬼盔,雙眼燃著餘燼。攻擊力 +12%、防禦 +6、吸血 +3%。',p:9000,m:{dmg:.12,def:6,life:.03}},crn:{n:'氷晶霜冠',d:'冰晶王冠,周身飄著細雪。防禦 +12、最大生命 +120、技能冷卻 -10%。',p:14000,m:{def:12,hp:120,cdr:.1}}};
+for(const k in GEAR)ITEM['h_'+k]={n:GEAR[k].n,d:GEAR[k].d,h:k,p:GEAR[k].p};
 for(const k in MOUNT)ITEM['mt_'+k]={n:MOUNT[k].n,d:MOUNT[k].d,mt:k,p:MOUNT[k].p};
 for(const k in PET)ITEM['pt_'+k]={n:PET[k].n,d:PET[k].d,pt:k,p:PET[k].p};
 
