@@ -3,6 +3,7 @@
 const DGB={k:'dg',id:9001,role:'dungeon'};
 const DG={on:false,id:'',tier:1,wave:0,t:0,idle:0},DGC={id:'yako',tier:1};
 const emax=e=>ET[e.t].hp*(e.sc==='dg'?DG_HM[DGC.tier]||1:1);
+Object.defineProperty(me,'ench',{configurable:true,get(){const w=me.eq?me.eq.w|0:0;me.wen=me.wen||{};return me.wen[w]||(me.wen[w]={e:'',lv:0})},set(v){const w=me.eq?me.eq.w|0:0;me.wen=me.wen||{};if(v)me.wen[w]=v}});
 function trainInit(){me.adv=me.adv||'';me.awk=me.awk||0;me.school=me.school||'';me.ench=me.ench||{e:'',lv:0};me.spr=me.spr||{sel:'',lv:{}};me.dgc=me.dgc||{yako:0,oni:0,nue:0};me.rage=me.rage||0}
 function addMods(m,src,k=1){for(const q in src)m[q]=(m[q]||0)+src[q]*k}
 function trainMods(m){trainInit();
@@ -73,7 +74,7 @@ function renderTrain(box){trainInit();const C=UI.chip=UI.chip||'adv',wrap=el('di
   if(me.adv)card('覺醒','Lv.'+AWK_LV+'・'+AWK_COST+'G','轉職加成翻倍。'+(me.awk?'(已覺醒)':''),me.awk?null:mkb('覺醒',doAwk,me.lv<AWK_LV||me.gold<AWK_COST),!!me.awk,'#ffd34d')}
  else if(C==='school'){body.appendChild(el('p','sm','Lv.'+SCH_LV+' 解鎖。首次免費,更換流派每次 '+SCH_COST+'G。'));
   for(const s of SCHOOL[me.cls])card(s.n,mods(s.m),s.d,me.school===s.id?null:mkb(me.school?'更換('+SCH_COST+'G)':'修習',()=>doSchool(s.id),me.lv<SCH_LV||(me.school&&me.gold<SCH_COST)),me.school===s.id)}
- else if(C==='ench'){const e=me.ench;body.appendChild(el('p','sm','為武器附魔,每級提升傷害 6% 並強化屬性效果(最高 5 級)。目前:'+(e.e?ENCH.find(x=>x.id===e.e).n+' Lv.'+e.lv:'無')));
+ else if(C==='ench'){const e=me.ench;body.appendChild(el('p','sm','每把武器各自附魔,每級提升傷害 6% 並強化屬性效果(最高 5 級)。目前武器「'+(WN.samurai[me.eq.w|0]||'')+'」:'+(e.e?ENCH.find(x=>x.id===e.e).n+' Lv.'+e.lv:'無')));
   for(const q of ENCH){const cur_=e.e===q.id,lv=cur_?e.lv:0,nx=cur_||!e.e?(lv<5?'升級 '+ENCH_COST[lv+1]+'G':'已滿級'):'改附魔 200G';card(q.n+'屬性'+(cur_?' Lv.'+lv:''),'',q.d,mkb(nx,()=>doEnch(q.id),cur_&&lv>=5),cur_,q.c)}}
  else if(C==='spi'){body.appendChild(el('p','sm','解鎖祖靈後可升級(每級被動加成)。攻擊與擊殺累積「祖靈之怒」,滿後按 F(手機:「靈」鈕)喚出已選祖靈的奧義。怒氣:'+Math.floor(me.rage)+'%'));
   for(const p of SPIRIT){const ok=SPI_OK(p.id,me),l=me.spr.lv[p.id]|0,b=el('div');
@@ -124,7 +125,7 @@ const wfx=()=>WFXT[Math.min(WFXT.length-1,me.eq.w|0)];
 const FXI={};for(const k in FXS){const i=new Image();i.src=FXS[k].u;FXI[k]=i}
 function spFx(n,x,y,a,w,t,fy,fl){vfx.push({k:'sp',n,x,y,a,w,t:t||.3,m:t||.3,fy:!!fy,fl:!!fl})}
 const RINGF={1:'cres2_P',2:'cres2',3:'ring2_K',4:'cres2_K',6:'ring2',7:'ring2_Y',8:'cres2_P',9:'ring2_K',10:'ring2_Y',11:'cres2'};
-const WSP=[null,['bf','bf','bf'],['islash','cres','crys'],['claw_K','claw_K','claw_K'],['rect_R','rect_R','burst_R'],['ringA','ringD','ringC'],['crys_G','crys_G','beam'],['cres_R','cres_R','beam_R'],['bf','spike_P','spike_P'],['spike_K','spike_K','spike_K'],['spike_Y','spike_Y','spike_Y'],['islash','spike','spike']];
+const WSP=[null,['bf','n_cresC','bf'],['islash','n_cresB','n_crossF'],['claw_K','n_smokeD','claw_K'],['rect_R','n_lightE','n_crossF'],['ringA','n_cresA','ringC'],['n_iceS','n_iceS','n_boltQ'],['n_fireR','cres_R','n_streakG'],['n_purH','n_purX','spike_P'],['n_purT','n_darkU','spike_K'],['n_whiteZ','n_whiteAF','n_boltQ'],['n_iceY','n_blueAE','n_crossF']];
 function wfxSp(cm,px,py,a,r,fin){const t=Math.min(11,me.eq.w|0),s=WSP[t];if(!s)return;if(fin&&RINGF[t])spFx(RINGF[t],px,py-2,0,r*1.45,.55,false,Math.cos(a)<0);const n=s[cm];if(n.startsWith('ring')){spFx(n,px,py-4,0,r*(fin?1.5:1.2),fin?.5:.38,false,Math.cos(a)<0);return}const ca=Math.cos(a),sa=Math.sin(a),big=/^spike/.test(n)?1.05:/^(beam|bf)/.test(n)?1.25:/^claw/.test(n)?.5:.95,d=n.startsWith('claw')?.62:.55;
  spFx(n,px+ca*r*d,py+sa*r*d,a,r*big*(fin?1.25:1),fin?.4:.3,cm===1);if(t>=6&&fin)spFx('burst',px+ca*r*.3,py,a,r*.9,.4);if(t===1&&fin)spFx('bf',px,py,a+3.14,r*1.25,.4)}
 function wfxAtk(cm,px,py,a,r,fin){wfxSp(cm,px,py,a,r,fin);const t=Math.min(11,me.eq.w|0),p=(WFXT[t]||WFXT[7]).pal,ca=Math.cos(a),sa=Math.sin(a);
@@ -160,6 +161,7 @@ const buffText=id=>{const b=SKBUF[id];return b?Object.keys(b).map(k=>BUFN[k][0]+
 const SKFX={iai:['spear',1.25,.55,1],whirl:['ringD',1,0,0],fudo:['ringC_B',1,0,0],wave:['ringA',1.1,.4,1],amat:['star',1.2,0,0],ryu:['spear_K',1.4,.6,1],rai:['spear_B',1.3,.6,1],batto:['ringA_K',1.3,.3,1],
  kage:['spear_B',1,.5,1],kunai:['spear',.8,.5,1],clone:['ringC_B',.8,0,0],smoke:['ringD_B',1,0,0],chidori:['spear_B',1.3,.6,1],fuma:['ringA',1.2,.3,1],kage2:['ringD_B',1.1,0,0],ansatsu:['spear_K',1.3,.6,1],
  thunder:['star',1,.3,1],fireball:['star_K',1,.5,1],shiki:['ringC',.9,0,0],ice:['spear_B',1.1,.5,1],meteor:['star_K',1.5,0,0],raijin:['ringD_B',1.2,0,0],hinotori:['ringA_K',1.4,0,0],kekkai:['ringC_B',1.2,0,0]};
+Object.assign(SKFX,{whirl:['n_ringK',1,0,0],fudo:['n_domeAA',1.1,0,0],wave:['n_cresA',1.3,.45,1],iai:['n_streakG',1.5,.6,1],batto:['n_whiteZ',1.3,.4,1],rai:['n_boltQ',1.4,.6,1],ryu:['n_iceS',1.4,.6,1],amat:['n_flareW',1.3,0,0],thunder:['n_boltQ',1.2,.5,1],meteor:['n_impactAB',1.5,0,0],kekkai:['n_ringO',1.2,0,0],raijin:['n_tornJ',1.1,0,0],hinotori:['n_fireR',1.5,.5,1],ice:['n_iceY',1.2,.5,1],fireball:['n_fireR',1.1,.5,1]});
 function skFxSpawn(id){const f=SKFX[id];if(!f)return;const a=me.aim!==undefined?me.aim:(me.face>=0?0:Math.PI),r=100;
  if(f[3])spFx(f[0],me.x+Math.cos(a)*r*f[2],me.y-8+Math.sin(a)*r*f[2],a,r*f[1]*1.1,.5);else spFx(f[0],me.x,me.y-6,0,r*f[1]*1.15,.55)}
 function skBuff(id,rk){skFxSpawn(id);const b=SKBUF[id];if(!b)return;let tx=[],c='#fff';for(const k in b){const d=b[k]+(rk-1);me.buff[k]=Math.max(me.buff[k]>0?me.buff[k]:0,d);tx.push(BUFN[k][0].split(' ')[0]);c=BUFN[k][1]}float(me.x,me.y-46,tx.join('/')+'↑',c,true)}
@@ -179,12 +181,11 @@ const GEARI={};for(const k in GEARS){const i=new Image();i.src=GEARS[k].u;GEARI[
 function gearIcon(k){const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d'),g=GEARS[k],i=GEARI[k];x.imageSmoothingEnabled=false;
  const draw=()=>{x.clearRect(0,0,24,24);const f=Math.min(22/g.w,22/g.h),w=Math.round(g.w*f),h=Math.round(g.h*f);x.drawImage(i,(24-w)>>1,(24-h)>>1,w,h)};if(i.complete&&i.naturalWidth)draw();else i.addEventListener('load',()=>{draw();for(const kk in IUC)if(kk[0]==='h')delete IUC[kk]});return c}
 const TOPC=new WeakMap();
-function topOf(fr){let t=TOPC.get(fr);if(t)return t;t={y:3,cx:fr.width/2};try{const d=fr.getContext('2d').getImageData(0,0,fr.width,fr.height).data;let y0=-1,xs=0,n=0;for(let y=0;y<fr.height&&y0<0;y++)for(let x=0;x<fr.width;x++)if(d[(y*fr.width+x)*4+3]>60){if(y0<0)y0=y}
-  if(y0>=0){for(let y=y0;y<y0+4;y++)for(let x=0;x<fr.width;x++)if(d[(y*fr.width+x)*4+3]>60){xs+=x;n++}t={y:y0,cx:n?xs/n:fr.width/2}}}catch(e){}TOPC.set(fr,t);return t}
+function topOf(fr){let t=TOPC.get(fr);if(t)return t;t={y:6,cx:fr.width/2};try{const d=fr.getContext('2d').getImageData(0,0,fr.width,fr.height).data;for(let y=0;y<fr.height;y++){let a=-1,z=-1;for(let x=0;x<fr.width;x++)if(d[(y*fr.width+x)*4+3]>60){if(a<0)a=x;z=x}if(a>=0&&z-a>=7){t={y,cx:(a+z)/2+.5};break}}}catch(e){}TOPC.set(fr,t);return t}
 function glowAt(x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore()}
 function star4(x,y,s,c,a){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.fillStyle=c;ctx.fillRect(x-s,y,s*2+1,1);ctx.fillRect(x,y-s,1,s*2+1);ctx.restore()}
 function drawGear(k,fr,p,rx,ry,fl){const g=GEARS[k],im=GEARI[k];if(!g||!im||!im.complete||!im.naturalWidth)return;const tp=topOf(fr),hx=rx+(fl?-1:1)*(tp.cx-p.ax),hy=ry-p.ay+tp.y,sx=Math.round(SX(hx)),sy=Math.round(SY(hy));
- const off={helm:10,mask:-3,hat:9,crown:8}[g.m],yy=g.m==='mask'?sy-off:sy+off-g.h,t=time;
+ const off=0,yy=sy+4-Math.round(g.h/2),t=time;
  let sway=0;if(k==='hat')sway=Math.sin(t*1.7)*.07;
  const cx=sx,cy=yy+g.h/2;
  // 背景光暈(在裝備後面)
@@ -205,3 +206,8 @@ function drawGear(k,fr,p,rx,ry,fl){const g=GEARS[k],im=GEARI[k];if(!g||!im||!im.
   if(Math.random()<.14)parts.push({x:hx+rnd(-6,6),y:hy+4,vx:rnd(-8,8),vy:rnd(-46,-22),t:.6,m:.6,c:Math.random()<.5?'#ff7a2a':'#ffd070',g:-20,s:1})}
  else if(k==='crn'){if(Math.random()<.1)parts.push({x:hx+rnd(-10,10),y:hy-2,vx:rnd(-6,6),vy:rnd(8,20),t:.9,m:.9,c:Math.random()<.5?'#e8f6ff':'#9ad0ff',g:0,s:1});
   star4(cx+Math.round(Math.sin(t*2)*g.w*.4),Math.round(yy+3),1,'#fff',.5+.5*Math.sin(t*4.5))}}
+
+let _HP=null;function HEROP(){if(_HP)return _HP;if(typeof HEROD==='undefined')return null;if(!HEROP.im){HEROP.im={};HEROP.n=0;HEROP.t=0;for(const k in HEROD.f)HEROD.f[k].forEach((u,i)=>{HEROP.t++;const im=new Image();im.onload=()=>{HEROP.n++};im.src=u;HEROP.im[k+i]=im})}
+ if(HEROP.n<HEROP.t)return null;const p={w:HEROD.w,h:HEROD.h,ax:HEROD.ax,ay:HEROD.ay,idle:[],walk:[],atk:[],ride:[],hand:{idle:[],walk:[],atk:[],ride:[]}};
+ for(const k of['idle','walk','atk','ride'])HEROD.f[k].forEach((u,i)=>{const c=document.createElement('canvas');c.width=HEROD.w;c.height=HEROD.h;c.getContext('2d').drawImage(HEROP.im[k+i],0,0);p[k].push(c);const h=HEROD.hand[k][i],f=HEROD.fc[k][i];p.hand[k].push({x:h[0],y:h[1]});TOPC.set(c,{y:f[1]-4,cx:f[0]})});
+ _HP=p;return p}

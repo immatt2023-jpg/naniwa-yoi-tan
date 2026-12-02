@@ -1,7 +1,7 @@
 
 /* ================= 資料表 ================= */
 const CLS={
- samurai:{n:'武士',d:'近戰弧斬、生命防禦高。起手技「居合斬」。',hp:150,atk:20,def:8,spd:150,rate:.8,hpP:22,atkP:2.6,defP:1.6,robe:'#2b3b72'},
+ samurai:{n:'武士',d:'近戰弧斬、生命防禦高。起手技「居合斬」。',hp:150,atk:20,def:8,spd:150,rate:.42,hpP:22,atkP:2.6,defP:1.6,robe:'#2b3b72'},
  ninja:{n:'忍者',d:'身法最快,連射手裏劍。起手技「影遁」。',hp:110,atk:13,def:5,spd:190,rate:.55,hpP:17,atkP:1.8,defP:1.1,robe:'#23212c'},
  mage:{n:'術士',d:'追蹤符咒、範圍術法。起手技「雷鳴結界」。',hp:100,atk:17,def:4,spd:150,rate:.95,hpP:16,atkP:2.4,defP:1.0,robe:'#efe8d8'}};
 const ET=[

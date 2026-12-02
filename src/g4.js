@@ -15,25 +15,25 @@ function arcPx(x,y,a0,a1,r,pal,th,al){ctx.globalAlpha=al;const n=Math.max(6,Math
  for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,ca=Math.cos(a),sa=Math.sin(a)*.8,e=Math.sin(i/n*Math.PI),tt=Math.max(1,Math.round(th*e));
   for(let k=0;k<3;k++){const rr=r-th/2+k*th/3;ctx.fillStyle=pal[k===1?0:k===0?2:1];ctx.fillRect(Math.round(SX(x)+ca*rr),Math.round(SY(y)+sa*rr),Math.max(1,Math.ceil(tt/3)+1),Math.max(1,Math.ceil(tt/3)+1))}}
  ctx.globalAlpha=1}
-const atkI=a=>Math.max(0,Math.min(2,Math.floor((1-a/.3)*3)|0));
-const frameOf=(p,o)=>o.atk>0?p.atk[atkI(o.atk)]:o.mv?p.walk[Math.floor(o.wk)%4]:p.idle[Math.floor(time*2+(o.seed||0))%2];
-const handOf=(p,o)=>o.atk>0?p.hand.atk[atkI(o.atk)]:o.mv?p.hand.walk[Math.floor(o.wk)%4]:p.hand.idle[Math.floor(time*2+(o.seed||0))%2];
-function drawActor(o){const p=SPR.person(o.spec),fl=o.face<0;shadowAt(o.x,o.y,10);
+const atkI=(a,m)=>Math.max(0,Math.min(2,Math.floor((1-a/(m||.3))*3)|0));
+const frameOf=(p,o)=>o.rdI!=null&&p.ride&&!(o.atk>0)?p.ride[o.rdI]:o.atk>0?p.atk[atkI(o.atk,o.am)]:o.mv?p.walk[Math.floor(o.wk)%4]:p.idle[Math.floor(time*2+(o.seed||0))%2];
+const handOf=(p,o)=>o.rdI!=null&&p.hand.ride&&!(o.atk>0)?p.hand.ride[o.rdI]:o.atk>0?p.hand.atk[atkI(o.atk,o.am)]:o.mv?p.hand.walk[Math.floor(o.wk)%4]:p.hand.idle[Math.floor(time*2+(o.seed||0))%2];
+function drawActor(o){const hero=o.hero&&HEROP(),p=hero||SPR.person(o.spec),fl=o.face<0;shadowAt(o.x,o.y,10);
  if(o.pose){const pf=o.pose==='draw'?(o.pp<.85?.29:.15):.29;o={...o,atk:pf}}
  let rx=o.x+(o.atk>0&&!o.mt?(o.face<0?-2:2):0)-(o.pose==='draw'&&o.pp<.85?(o.face<0?-2:2):0),ry=o.y-(o.air||0)-(o.pose==='cast'&&o.cls==='mage'?Math.sin(o.pp*3.14)*3:0)+(o.pose==='draw'&&o.pp<.85?1:0);
  if(o.mt&&MOUNT[o.mt]){const m=SPR.mount(o.mt),fi=o.mv?Math.floor(o.wk*.7)%4:Math.floor(time*2)%2*0;blit(m.frames[fi],o.x,o.y,m.ax,m.ay,fl);rx=o.x-m.ax+(fl?m.w-m.seatX:m.seatX);ry=o.y-m.ay+m.seatY+2}
- const riding=!!o.mt;let fr=frameOf(p,riding?{...o,mv:0}:o);const al=(o.ga||1)*(o.blink&&Math.floor(time*20)%2?.4:1);ctx.globalAlpha=al;
+ const riding=!!o.mt;const ro=riding?{...o,mv:0,rdI:hero?(o.mv?Math.floor(o.wk*.7)%4:Math.floor(time*2)%2*2):null}:o;let fr=frameOf(p,ro);const al=(o.ga||1)*(o.blink&&Math.floor(time*20)%2?.4:1);ctx.globalAlpha=al;
  const bx=riding?0:0;blit(fr,rx,ry+bx,p.ax,p.ay,fl);
  if(o.hurt>0){ctx.globalAlpha=.7;blit(SPR.white(fr),rx,ry,p.ax,p.ay,fl)}
  if(o.hd&&GEAR[o.hd]&&!o.pose){ctx.globalAlpha=al;drawGear(o.hd,fr,p,rx,ry+bx,fl);ctx.globalAlpha=1}
- if(o.cls==='samurai'&&!o.noWpn&&!(o.atk>0)&&o.pose!=='draw'){const dd=fl?-1:1,sx=SX(rx)-dd*4,sy=SY(ry)-(riding?9:13);pline(sx,sy,sx-dd*15,sy-2,'#1b1424',3);pline(sx,sy-1,sx-dd*14,sy-3,'#2c2a52',1);pline(sx-dd*14,sy-2,sx-dd*17,sy-3,'#d4a72c',3);pline(sx-dd*3,sy,sx-dd*4,sy,'#c8b27a',3)}
- if(o.cls&&!o.noWpn){const w=SPR.weapon(o.cls,o.w|0),h=handOf(p,riding?{...o,mv:0}:o);if(h){const hx=(fl?p.w-h.x:h.x)-(fl?p.w-p.ax:p.ax)+rx,hy=h.y-p.ay+ry+(o.cls==='samurai'&&!(o.atk>0)&&!o.pose?3:0);
+ if(!hero&&o.cls==='samurai'&&!o.noWpn&&!(o.atk>0)&&o.pose!=='draw'){const dd=fl?-1:1,sx=SX(rx)-dd*4,sy=SY(ry)-(riding?9:13);pline(sx,sy,sx-dd*15,sy-2,'#1b1424',3);pline(sx,sy-1,sx-dd*14,sy-3,'#2c2a52',1);pline(sx-dd*14,sy-2,sx-dd*17,sy-3,'#d4a72c',3);pline(sx-dd*3,sy,sx-dd*4,sy,'#c8b27a',3)}
+ if(o.cls&&!o.noWpn){const w=SPR.weapon(o.cls,o.w|0),h=handOf(p,ro);if(h){const hx=(fl?p.w-h.x:h.x)-(fl?p.w-p.ax:p.ax)+rx,hy=h.y-p.ay+ry+(o.cls==='samurai'&&!(o.atk>0)&&!o.pose?3:0);
   let ang=o.cls==='samurai'?1.57+Math.sin(time*2.2)*.025:.3,kScale=1,aimd=0,mir=fl;if(o.pose==='draw'){ang=o.pp<.85?-1.5+Math.sin(time*70)*.04:1.5}else if(o.pose==='cast'){ang=o.cls==='mage'?-.5+Math.sin(o.pp*6)*.1:o.cls==='ninja'?-.9:.9-Math.sin(o.pp*3.14)*.5}else if(o.atk>0){const s=1-o.atk/(o.am||.3);if(o.cls==='samurai'){const q=samSweep(o.cmb|0,Math.min(1,Math.max(0,s)));ang=q.ang;kScale=q.k;if(o.aim!==undefined){aimd=1;mir=Math.cos(o.aim)<0;ang=o.aim+1.57+(mir?-1:1)*(q.ang-1.57)}}ang=o.cls==='samurai'?ang:o.cls==='ninja'?-.2+1.2*s:.1-.4*Math.sin(s*3.14)}else if(o.cls==='mage')ang=.12;
   if(fl&&!aimd)ang=-ang;ctx.save();ctx.translate(SX(hx),SY(hy));ctx.rotate(ang);if(mir)ctx.scale(-1,1);if(kScale!==1)ctx.scale(1,kScale);ctx.drawImage(w.c,mir?-(w.w-w.gx):-w.gx,-(o.cls==='samurai'&&!o.pose&&!(o.atk>0)?Math.round(w.h*.66):w.gy));ctx.restore()}}
  ctx.globalAlpha=1}
 function samSweep(c,s){const e=1-(1-s)*(1-s);let ph,k=1;if(c===1)ph=-.15-(Math.PI+.2)*e;else if(c===2){ph=-6.2832*e;k=1.18}else ph=3.4-(3.4+.2)*e;
  const dx=Math.cos(ph),dy=Math.sin(ph)*.62-.3,len=Math.hypot(dx,dy);return{ang:Math.atan2(dx,-dy),k:Math.max(.5,Math.min(1.1,len))*k}}
-const actorMe=()=>({hd:me.eq.h,aim:(me.atkT>0&&me.aim!==undefined)?me.aim:undefined,am:me.atkM||.3,pose:me.pose?me.pose.k:'',pp:me.pose?1-me.pose.t/me.pose.m:0,air:me.air?Math.sin((1-me.air.t/me.air.m)*Math.PI)*46:0,cmb:me.cmb|0,x:me.x,y:me.y,spec:personSpec(me),face:me.face,mv:me.moving,wk:me.wk,atk:me.atkT,cls:me.cls,w:me.eq.w|0,mt:me.riding&&me.sc==='w'?me.eq.m:'',blink:me.ifr>.05&&Math.floor(time*16)%2&&me.ifrMax<1,hurt:0,seed:0});
+const actorMe=()=>({hero:1,hd:me.eq.h,aim:(me.atkT>0&&me.aim!==undefined)?me.aim:undefined,am:me.atkM||.3,pose:me.pose?me.pose.k:'',pp:me.pose?1-me.pose.t/me.pose.m:0,air:me.air?Math.sin((1-me.air.t/me.air.m)*Math.PI)*46:0,cmb:me.cmb|0,x:me.x,y:me.y,spec:personSpec(me),face:me.face,mv:me.moving,wk:me.wk,atk:me.atkT,cls:me.cls,w:me.eq.w|0,mt:me.riding&&me.sc==='w'?me.eq.m:'',blink:me.ifr>.05&&Math.floor(time*16)%2&&me.ifrMax<1,hurt:0,seed:0});
 const EGL=(x,y,r,c,a)=>{ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(SX(x),SY(y),r,r*.72,0,0,6.2832);ctx.fill()};
 function drawTels(){for(const q of tels){if(q.sc!==me.sc)continue;const p=Math.min(1,q.age/q.t),post=q.age>q.t,fl=post?Math.max(0,1-(q.age-q.t)/.3):0,pulse=.5+.5*Math.sin(time*26);
  ctx.save();
@@ -346,6 +346,10 @@ cv.addEventListener('pointerdown',e=>{if(gs.mode==='dialog'){advance();return}if
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse')keys.atkBtn=0});
 $('dlg').addEventListener('pointerdown',e=>{if(e.target.classList.contains('choice'))return;e.preventDefault();advance()});
 if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)document.body.classList.add('touch');
+(function(){const lock=()=>{try{const e=document.documentElement;const p=(!document.fullscreenElement&&e.requestFullscreen)?e.requestFullscreen():Promise.resolve();Promise.resolve(p).catch(()=>{}).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}})}catch(_){}};
+const b=document.getElementById('rotFs');if(b)b.onclick=lock;
+if(document.body.classList.contains('touch'))addEventListener('pointerdown',function f(){lock();removeEventListener('pointerdown',f)},{once:true});
+try{addEventListener('orientationchange',()=>setTimeout(()=>{try{resize()}catch(_){}},250))}catch(_){}})();
 {const joy=$('joy'),k=$('joyk');let id=null;const set=e=>{const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joyV.x=dx;joyV.y=dy;k.style.transform='translate('+dx*34+'px,'+dy*34+'px)'};
  joy.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;joy.setPointerCapture(id);set(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===id)set(e)});
  const up=e=>{if(e.pointerId===id){id=null;joyV.x=joyV.y=0;k.style.transform=''}};joy.addEventListener('pointerup',up);joy.addEventListener('pointercancel',up);
