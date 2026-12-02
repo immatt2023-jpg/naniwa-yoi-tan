@@ -387,7 +387,7 @@ const NH={
  kill:(d)=>{const e=eById.get(d.i);if(e)removeEnemy(e);addRage(5);deathFx(d,ET[d.t]);const t=ET[d.t];gain(t.xp);addGold(t.g*(1+st.gold),true);
   burst(d.x,d.y,t.boss?PALX.gold:['#c9b8ff','#fff'],t.boss?40:10,t.boss?230:100);if(t.boss){shake(10);gs.flash=.3}
   if(!t.boss){me.sk=me.sk||{};me.sk[d.t]=(me.sk[d.t]|0)+1}
-  if(t.boss&&d.dg){toast(t.n+' 被討伐!',true);shake(10);gs.flash=.3;dgReward(d.t);dirty()}else if(t.boss){me.bd[d.t-5]=true;toast(t.n+' 被討伐!',true);addGold(t.g*.5,true);syncQuest();if(d.t===8&&me.sc==='ten'){tels.length=0;eps.length=0;lateDo(2.6,()=>{if(me.sc==='ten'&&gs.mode==='play')openEnding()})}}dirty()},
+  if(t.boss){addItem('bsoul');toast('獲得「妖王之魂」',false)}if(t.boss&&d.dg){toast(t.n+' 被討伐!',true);shake(10);gs.flash=.3;dgReward(d.t);dirty()}else if(t.boss){me.bd[d.t-5]=true;toast(t.n+' 被討伐!',true);addGold(t.g*.5,true);syncQuest();if(d.t===8&&me.sc==='ten'){tels.length=0;eps.length=0;lateDo(2.6,()=>{if(me.sc==='ten'&&gs.mode==='play')openEnding()})}}dirty()},
  tel:(d)=>{tels.push(Object.assign({age:0,fired:0},d))},
  ep:(d)=>{for(const a of d.a)eps.push({x:d.x,y:d.y,vx:Math.cos(a)*d.s,vy:Math.sin(a)*d.s,life:d.l,d:d.d,sc:d.sc,r:7})},
  say:(d)=>{toast(d.n+':'+d.t,true);shake(6)},
@@ -436,7 +436,7 @@ function scriptFor(n){
  // 2. 主線
  const Q=QUEST[me.q],isMain=Q&&Q.npc===n.id;
  // 3. 支線委託人
- for(const id in SQ){const q=SQ[id];if(q.g!==n.id)continue;const s=sqState(id);
+ for(const id in SQ){const q=SQ[id];if(q.g!==n.id)continue;if(q.after&&sqState(q.after)<3)continue;const s=sqState(id);
   if(isMain&&s===0)break;
   if(s===0)return{lines:q.offer,opts:[{t:'好,交給我。',lines:['拜託你了。'+q.hint],act:()=>{me.sq[id]=1;if(q.give)addItem(q.give.item,q.give.n);me.sk={};toast('接下委託:'+q.n,true);updQuest()}},{t:'現在沒空。',lines:['……沒關係,等你有空再說。']}]};
   if(s===1){let ok=false;if(q.need)ok=has(q.need.item,q.need.n);else if(q.kill)ok=(me.sk&&me.sk[q.kill.t]|0)>=q.kill.n;
@@ -447,6 +447,7 @@ function scriptFor(n){
  let lines=n.d[me.q]||n.d.def||['……'],opts=[];
  const mc=MC[n.id];if(mc)for(let i=0;i<mc.length;i++){const[t,r,eff]=mc[i];opts.push({t,lines:[r],act:()=>{const key='mc:'+n.id+':'+i;if(eff&&!me.chOpen[key]){me.chOpen[key]=1;applyEff(eff)}else if(eff&&eff.heal)applyEff({heal:1})}})}
  if(n.shop)opts.unshift({t:'看看商品。',act:()=>openShop(n.shop,n)});
+ if(n.shop==='smith'){const own=has('w_samurai_12')||(me.eq.w|0)===12;opts.push({t:'【合成】幽冥・紫煙丸',lines:own?['這把刀你已經有了。']:['要合成「幽冥・紫煙丸」,需要:妖王之魂 ×4(討伐 Boss 掉落)、彼岸花 ×15(野外採集)、30000G。','你目前有:妖王之魂 '+(me.bag.bsoul|0)+'、彼岸花 '+(me.bag.flower|0)+'、'+Math.floor(me.gold)+'G。'],act:()=>{if(own)return;if(!has('bsoul',4)||!has('flower',15)||me.gold<30000){toast('素材或金幣不足',true);return}takeItem('bsoul',4);takeItem('flower',15);me.gold-=30000;addItem('w_samurai_12');burst(me.x,me.y-10,['#d89aff','#fff','#6a2ab0'],26,140);toast('合成成功:幽冥・紫煙丸!',true);dirty()}})}
  if(!n.main&&!n.shop&&!mc){const rl=n.role;opts=[{t:'最近有什麼消息?',lines:[pick(CHAT)]},{t:'你覺得朝廷怎麼樣?',lines:[pick(['……這種話,在城裡別亂說。','朝廷?我只想平平安安過日子。','你問這個,是想害我嗎?','嗯……有些事,不知道比較好。'])]},{t:'告辭。',lines:['保重。']}]}
  else if(opts.length)opts.push({t:'告辭。',lines:['保重。']});
  return{lines,opts:opts.length?opts:null,main:isMain,n}}

@@ -29,7 +29,7 @@ function drawActor(o){const hero=o.hero&&HEROP(),p=hero||SPR.person(o.spec),fl=o
  if(!hero&&o.cls==='samurai'&&!o.noWpn&&!(o.atk>0)&&o.pose!=='draw'){const dd=fl?-1:1,sx=SX(rx)-dd*4,sy=SY(ry)-(riding?9:13);pline(sx,sy,sx-dd*15,sy-2,'#1b1424',3);pline(sx,sy-1,sx-dd*14,sy-3,'#2c2a52',1);pline(sx-dd*14,sy-2,sx-dd*17,sy-3,'#d4a72c',3);pline(sx-dd*3,sy,sx-dd*4,sy,'#c8b27a',3)}
  if(o.cls&&!o.noWpn){const w=SPR.weapon(o.cls,o.w|0),h=handOf(p,ro);if(h){const hx=(fl?p.w-h.x:h.x)-(fl?p.w-p.ax:p.ax)+rx,hy=h.y-p.ay+ry+(o.cls==='samurai'&&!(o.atk>0)&&!o.pose?3:0);
   let ang=o.cls==='samurai'?1.57+Math.sin(time*2.2)*.025:.3,kScale=1,aimd=0,mir=fl;if(o.pose==='draw'){ang=o.pp<.85?-1.5+Math.sin(time*70)*.04:1.5}else if(o.pose==='cast'){ang=o.cls==='mage'?-.5+Math.sin(o.pp*6)*.1:o.cls==='ninja'?-.9:.9-Math.sin(o.pp*3.14)*.5}else if(o.atk>0){const s=1-o.atk/(o.am||.3);if(o.cls==='samurai'){const q=samSweep(o.cmb|0,Math.min(1,Math.max(0,s)));ang=q.ang;kScale=q.k;if(o.aim!==undefined){aimd=1;mir=Math.cos(o.aim)<0;ang=o.aim+1.57+(mir?-1:1)*(q.ang-1.57)}}ang=o.cls==='samurai'?ang:o.cls==='ninja'?-.2+1.2*s:.1-.4*Math.sin(s*3.14)}else if(o.cls==='mage')ang=.12;
-  if(fl&&!aimd)ang=-ang;ctx.save();ctx.translate(SX(hx),SY(hy));ctx.rotate(ang);if(mir)ctx.scale(-1,1);if(kScale!==1)ctx.scale(1,kScale);ctx.drawImage(w.c,mir?-(w.w-w.gx):-w.gx,-(o.cls==='samurai'&&!o.pose&&!(o.atk>0)?Math.round(w.h*.66):w.gy));ctx.restore()}}
+  if(fl&&!aimd)ang=-ang;ctx.save();ctx.translate(SX(hx),SY(hy));ctx.rotate(ang);if(mir)ctx.scale(-1,1);if(kScale!==1)ctx.scale(1,kScale);ctx.drawImage(w.fr?w.fr[[0,1,2,1][Math.floor(time*7)%4]]:w.c,mir?-(w.w-w.gx):-w.gx,-(o.cls==='samurai'&&!o.pose&&!(o.atk>0)?Math.round(w.h*.66):w.gy));ctx.restore()}}
  ctx.globalAlpha=1}
 function samSweep(c,s){const e=1-(1-s)*(1-s);let ph,k=1;if(c===1)ph=-.15-(Math.PI+.2)*e;else if(c===2){ph=-6.2832*e;k=1.18}else ph=3.4-(3.4+.2)*e;
  const dx=Math.cos(ph),dy=Math.sin(ph)*.62-.3,len=Math.hypot(dx,dy);return{ang:Math.atan2(dx,-dy),k:Math.max(.5,Math.min(1.1,len))*k}}
@@ -72,7 +72,7 @@ function drawEnemy(e){const E=ET[e.t],s=SPR.enemy(e.t),fl=e.fx<0,fr=s.frames[Mat
  if(E.boss&&e.ph>1){ctx.globalAlpha=.16+.1*Math.sin(time*8);ctx.fillStyle=e.ph>2?'#ff2a2a':'#ff8a2a';ctx.beginPath();ctx.ellipse(SX(e.x),SY(e.y)-e.r*.5,e.r*1.05,e.r*1.25,0,0,6.2832);ctx.fill();ctx.globalAlpha=1}}
 function drawNpc(n){const sp=n.look,p=SPR.person(sp),fl=n.dir<0,fr=n.mv?p.walk[Math.floor(n.wk)%4]:p.idle[Math.floor(time*1.6+n.x)%2];
  shadowAt(n.x,n.y,9);blit(fr,n.x,n.y,p.ax,p.ay,fl);
- const q=QUEST[me.q];let mark=null;if(q.npc===n.id)mark='!';else for(const id in SQ){if(SQ[id].g===n.id&&sqState(id)===0)mark='?';else if((SQ[id].g===n.id&&(sqState(id)===2||(sqState(id)===1&&SQ[id].need&&has(SQ[id].need.item,SQ[id].need.n))))||(SQ[id].to===n.id&&sqState(id)===1&&has(SQ[id].give.item)))mark='!'}
+ const q=QUEST[me.q];let mark=null;if(q.npc===n.id)mark='!';else for(const id in SQ){if(SQ[id].g===n.id&&sqState(id)===0&&!(SQ[id].after&&sqState(SQ[id].after)<3))mark='?';else if((SQ[id].g===n.id&&(sqState(id)===2||(sqState(id)===1&&SQ[id].need&&has(SQ[id].need.item,SQ[id].need.n))))||(SQ[id].to===n.id&&sqState(id)===1&&has(SQ[id].give.item)))mark='!'}
  const d=dist(n.x,n.y,me.x,me.y);
  if(mark){const by=SY(n.y)-p.ay-6+Math.round(Math.sin(time*5)*2);txt(mark,SX(n.x),by,mark==='!'?'#ffd34d':'#7ad0ff',F14)}
  else if(n.shop){const ic=SPR.iconItem(n.shop==='gem'?'coin':n.shop==='smith'?'potion':'package');ctx.drawImage(ic,SX(n.x)-9,SY(n.y)-p.ay-16+Math.round(Math.sin(time*4)*1))}
@@ -81,8 +81,10 @@ function drawRemote(r){const spec=personSpec(r);drawActor({x:r.x,y:r.y,spec,face
 function drawProp(o,k){const p=SPR.prop(k);blit(p.c,o.x,o.y,p.ax,p.ay)}
 
 /* ---- 特效繪製 ---- */
-function drawVfx(v){const p=1-v.t/v.m,a=Math.max(0,v.t/v.m);
- if(v.k==='sp'){const im=FXI[v.n],d=FXS[v.n];if(!im||!im.complete||!im.naturalWidth)return;const w=v.w*(.8+.35*Math.min(1,p*2.2)),h=w*d.h/d.w;ctx.save();ctx.globalAlpha=Math.min(1,a*1.6);ctx.translate(SX(v.x),SY(v.y));ctx.rotate(v.a-d.b);if(v.fy)ctx.scale(1,-1);if(v.fl)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return}
+let PXT=null;function drawVfx(v){const p=1-v.t/v.m,a=Math.max(0,v.t/v.m);
+ if(v.k==='sp'){const im=FXI[v.n],d=FXS[v.n];if(!im||!im.complete||!im.naturalWidth)return;const K=p<.5?0:(p-.5)/.5,w=v.w*(.8+.35*Math.min(1,p*2.2))*(1-K*.78),h=w*d.h/d.w;ctx.save();ctx.globalAlpha=1;ctx.translate(SX(v.x),SY(v.y));ctx.rotate(v.a-d.b);if(v.fy)ctx.scale(1,-1);if(v.fl)ctx.scale(-1,1);
+  if(K<=0){ctx.drawImage(im,-w/2,-h/2,w,h)}else{const pw=Math.max(3,Math.round(w/3)),ph=Math.max(2,Math.round(h/3)),c=PXT||(PXT=document.createElement('canvas'));c.width=pw;c.height=ph;const g=c.getContext('2d');g.drawImage(im,0,0,pw,ph);const id=g.getImageData(0,0,pw,ph),dd=id.data;for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){const q=(y*pw+x)*4;if(dd[q+3]){dd[q+3]=dd[q+3]>70?255:0;if(((x*73856093^y*19349663^(v.x|0))>>>0)%100<K*K*120)dd[q+3]=0}}g.putImageData(id,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,-pw*1.5,-ph*1.5,pw*3,ph*3)}
+  ctx.restore();return}
  if(v.k==='iline'){const x1=SX(v.x),y1=SY(v.y),x2=SX(v.x2),y2=SY(v.y2),w=Math.max(1,Math.round(7*a));ctx.globalAlpha=Math.min(1,a*1.5);ctx.lineCap='butt';
   ctx.strokeStyle='#ffd34d';ctx.lineWidth=w+2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.globalAlpha=1;return}
  if(v.k==='xcut'){const L=18*(.5+p),x=SX(v.x),y=SY(v.y);ctx.globalAlpha=a;ctx.lineWidth=2;for(const s of[1,-1]){ctx.strokeStyle=v.pal[1];ctx.beginPath();ctx.moveTo(x-L,y-L*s);ctx.lineTo(x+L,y+L*s);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-L,y-L*s);ctx.lineTo(x+L,y+L*s);ctx.stroke();ctx.lineWidth=2}ctx.globalAlpha=1;return}

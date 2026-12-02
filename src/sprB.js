@@ -149,6 +149,7 @@ function gem(col){return memo('G'+col,()=>{const[c,x]=mk(18,18);X=x;const W=[0,4
  R(7,4,2,1,'#fff');R(6,5,1,2,'#fff');R(5,7,8,1,lit(col,.25));finish(c);return c})}
 function iconItem(kind){return memo('II'+kind,()=>{const[c,x]=mk(18,18);X=x;
  switch(kind){
+ case 'soul':sh(4,5,10,9,'#5a2aa0');R(6,3,6,3,'#a06aff');R(7,6,4,4,'#d89aff');R(8,7,2,2,'#fff');P(5,13,'#a06aff');P(12,12,'#a06aff');break;
  case 'flower':for(let i=0;i<6;i++){const a=i*1.05;ln(9,9,9+Math.cos(a)*5,8+Math.sin(a)*4,'#d83a3a',1)}R(8,9,2,6,'#3a7a3a');P(9,8,'#ffd34d');break;
  case 'package':sh(3,6,12,9,'#c8a060');R(3,10,12,1,'#8a6a30');R(8,6,2,9,'#b3282d');R(6,4,6,2,'#b3282d');break;
  case 'scroll':sh(4,4,10,11,'#efe3c4');R(3,4,2,11,'#c8a868');R(13,4,2,11,'#c8a868');R(6,7,6,1,'#6a5a4a');R(6,10,5,1,'#6a5a4a');break;

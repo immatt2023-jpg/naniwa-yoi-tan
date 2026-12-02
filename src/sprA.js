@@ -1,7 +1,7 @@
 /* ===== SPR: procedural pixel-art library (all sprites face RIGHT) ===== */
 const SPR=(()=>{
 const cache=new Map(),wmW=new WeakMap(),wmF=new WeakMap();
-const CW={};let PORT=null;try{for(const t of[0,1,2,3,4,5,6,7,8,9,10,11]){const a=ASSETS[t];if(!a)continue;const im=new Image(),ic=new Image(),o={im,ic,a,ok:false};im.onload=()=>{o.ok=true;for(const k of[...cache.keys()])if(/^I?Wsamurai/.test(k))cache.delete(k);try{for(const k in IUC)delete IUC[k]}catch(e){}};im.src=a.hand;ic.src=a.icon;CW[t]=o}PORT=new Image();PORT.src=ASSETS.por}catch(e){}
+const CW={};let PORT=null;try{for(const t of[0,1,2,3,4,5,6,7,8,9,10,11,12,13]){const a=ASSETS[t];if(!a)continue;const frs=a.fr||[a.hand],ims=frs.map(()=>new Image()),ic=new Image(),o={im:ims[0],ims,ic,a,ok:false};let n=0;ims.forEach((im,k)=>{im.onload=()=>{if(++n===ims.length){o.ok=true;for(const k of[...cache.keys()])if(/^I?Wsamurai/.test(k))cache.delete(k);try{for(const k in IUC)delete IUC[k]}catch(e){}}};im.src=frs[k]});ic.src=a.icon;CW[t]=o}PORT=new Image();PORT.src=ASSETS.por}catch(e){}
 let X;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;return[c,x]};
 const R=(x,y,w,h,c)=>{if(w<=0||h<=0)return;X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -102,7 +102,7 @@ function drawPerson(s,p,fi,kind){
 const WT={samurai:[['#a9adb8','#6a5a3a'],['#d4dcec','#b8903a'],['#8fc4ee','#e3c25a'],['#ff7a6a','#7a1f2a'],['#ffe27a','#fff0a0']],
  ninja:[['#8a8d98','#3a2a2a'],['#aab4c4','#b3282d'],['#8fd0b8','#3a6a5a'],['#9a8ae8','#4a3a7a'],['#c07aff','#2a1a4a']],
  mage:[['#8a6a3a','#d8d0c0'],['#6ad0a0','#d8f0e0'],['#9ad8ff','#e8f6ff'],['#ffd46a','#fff0b0'],['#ffe27a','#fff6d0']]};
-function weapon(cls,tier){return memo('W'+cls+tier,()=>{if(cls==='samurai'&&CW[tier]&&CW[tier].ok){const o=CW[tier],[c,x]=mk(o.a.hw,o.a.hh);x.drawImage(o.im,0,0);return{c,w:o.a.hw,h:o.a.hh,gx:o.a.gx,gy:o.a.gy}}const[c,x]=mk(16,38);X=x;const[A,B]=WT[cls][Math.min(4,tier)],g=tier>=3;
+function weapon(cls,tier){return memo('W'+cls+tier,()=>{if(cls==='samurai'&&CW[tier]&&CW[tier].ok){const o=CW[tier],[c,x]=mk(o.a.hw,o.a.hh);x.drawImage(o.im,0,0);const fr=o.ims.length>1?o.ims.map(im=>{const[c2,x2]=mk(o.a.hw,o.a.hh);x2.drawImage(im,0,0);return c2}):null;return{c,fr,w:o.a.hw,h:o.a.hh,gx:o.a.gx,gy:o.a.gy}}const[c,x]=mk(16,38);X=x;const[A,B]=WT[cls][Math.min(4,tier)],g=tier>=3;
  if(cls==='samurai'){const gl=tier===3?'#ff3a2a':'#ffd34d';  R(7,2,3,25,A);R(7,2,1,25,lit(A,.55));R(9,2,1,25,drk(A,.3));R(8,1,1,1,lit(A,.6));R(8,2,1,1,A);if(tier>=1)R(8,6,1,18,lit(A,.8));if(tier>=3)for(let i=4;i<24;i+=5)P(8,i,gl);
   R(4,27,9,2,B);R(4,27,9,1,lit(B,.4));R(5,29,7,1,drk(B,.3));R(7,30,3,7,'#232a52');for(let i=31;i<37;i+=2)R(7,i,3,1,'#c8b27a');R(7,36,3,1,B)}
  else if(cls==='ninja'){  R(7,5,2,22,A);R(7,5,1,22,lit(A,.55));R(8,4,1,1,lit(A,.5));R(9,7,1,18,drk(A,.3));R(5,27,6,2,'#2a2a36');R(5,27,6,1,'#4a4a58');R(7,29,2,7,'#2a2a36');for(let i=30;i<36;i+=2)R(7,i,2,1,B);R(6,36,4,1,B);ln(7,36,6,37,B)}
