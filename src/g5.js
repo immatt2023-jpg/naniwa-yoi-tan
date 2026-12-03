@@ -124,7 +124,7 @@ const WFXT=[{pal:WPAL.plain},{pal:WPAL.pink},{pal:WPAL.bflame},{pal:WPAL.blood},
 const wfx=()=>WFXT[Math.min(WFXT.length-1,me.eq.w|0)];
 const FXI={};for(const k in FXS){const i=new Image();i.src=FXS[k].u;FXI[k]=i}
 function spFx(n,x,y,a,w,t,fy,fl){vfx.push({k:'sp',n,x,y,a,w,t:t||.3,m:t||.3,fy:!!fy,fl:!!fl})}
-const RINGF={1:'cres2_P',2:'cres2',3:'ring2_K',4:'cres2_K',6:'ring2',7:'ring2_Y',8:'cres2_P',9:'ring2_K',10:'ring2_Y',11:'cres2',12:'cres2_P',13:'ring2_K'};
+const RINGF={1:'cres2_P',2:'cres2',3:'ring2_K',4:'cres2_K',6:'ring2',7:'ring2_Y',8:'cres2_P',9:'ring2_K',10:'ring2_Y',11:'cres2',12:'cres2_P',13:'ring2'};
 const WSP=[null,['bf','n_cresC','bf'],['islash','n_cresB','n_crossF'],['claw_K','n_smokeD','claw_K'],['rect_R','n_lightE','n_crossF'],['ringA','n_cresA','ringC'],['n_iceS','n_iceS','n_boltQ'],['n_fireR','cres_R','n_streakG'],['n_purH','n_purX','spike_P'],['n_purT','n_darkU','spike_K'],['n_whiteZ','n_whiteAF','n_boltQ'],['n_iceY','n_blueAE','n_crossF'],['n_purH','n_purX','n_darkU'],['n_iceY','n_iceS','n_boltQ']];
 function wfxSp(cm,px,py,a,r,fin){const t=Math.min(13,me.eq.w|0),s=WSP[t];if(!s)return;if(fin&&RINGF[t])spFx(RINGF[t],px,py-2,0,r*1.45,.55,false,Math.cos(a)<0);const n=s[cm];if(n.startsWith('ring')){spFx(n,px,py-4,0,r*(fin?1.5:1.2),fin?.5:.38,false,Math.cos(a)<0);return}const ca=Math.cos(a),sa=Math.sin(a),big=/^spike/.test(n)?1.05:/^(beam|bf)/.test(n)?1.25:/^claw/.test(n)?.5:.95,d=n.startsWith('claw')?.62:.55;
  spFx(n,px+ca*r*d,py+sa*r*d,a,r*big*(fin?1.25:1),fin?.4:.3,cm===1);if(t>=6&&fin)spFx('burst',px+ca*r*.3,py,a,r*.9,.4);if(t===1&&fin)spFx('bf',px,py,a+3.14,r*1.25,.4)}

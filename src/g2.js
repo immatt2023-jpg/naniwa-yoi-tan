@@ -23,7 +23,7 @@ const ITEM={
  gem_nuke:{n:'白玉',d:'對附近所有敵人造成 8 倍攻擊的傷害。',c:'#f4f4f4',p:240},gem_xp:{n:'黑玉',d:'120 秒內獲得經驗加倍。',c:'#5a5470',p:180},
  bsoul:{n:'妖王之魂',d:'討伐 Boss 掉落的素材,可向鐵匠合成名刀。',ic:'soul'},yukiletter:{n:'雪音的書信',d:'任務物品:要送給宮本師範的信。',q:1,ic:'letter'},flower:{n:'彼岸花',d:'任務物品:盛開在亡者之地的紅花。',q:1,ic:'flower'},tea:{n:'茶包',d:'任務物品:要送給宮本師範的新茶。',q:1,ic:'tea'},lostcat:{n:'小橘(貓)',d:'任務物品:走失的小貓。',q:1,ic:'cat'},
  herb:{n:'藥草包',d:'任務物品:要送去鴫野村的藥。',q:1,ic:'herb'},key:{n:'研究所鑰匙',d:'任務物品:通往皇家秘密研究所。',q:1,ic:'key'},bonetag:{n:'烙印骨片',d:'任務物品:骨上刻著御藥園的火烙編號。',q:1,ic:'bone'}};
-for(const c in WN)for(let t=1;t<WN[c].length;t++)ITEM['w_'+c+'_'+t]={n:WN[c][t],d:'武器(+'+WATK[t]+' 攻擊力)。僅限'+CLS[c].n+'裝備。'+(c==='samurai'&&WDG[t]?'【副本限定掉落】':(c==='samurai'&&t===12?'【合成取得:妖王之魂 ×4 + 彼岸花 ×15,向鐵匠合成】':c==='samurai'&&t===13?'【特殊支線獎勵】':'')),w:[c,t],p:WP[t]};
+for(const c in WN)for(let t=1;t<WN[c].length;t++)ITEM['w_'+c+'_'+t]={n:WN[c][t],d:'武器(+'+WATK[t]+' 攻擊力)。僅限'+CLS[c].n+'裝備。'+(c==='samurai'&&WDG[t]?'【副本限定掉落】':(c==='samurai'&&t===12?'【合成取得:先通過鐵匠的「妖刀的試煉」(通關全副本修羅+主線,Lv.40),再用妖王之魂 ×4 + 彼岸花 ×25 + 80000G 合成】':c==='samurai'&&t===13?'【特殊支線獎勵】':'')),w:[c,t],p:WP[t]};
 const MOUNT={horse:{n:'駿馬',d:'騎乘時移動速度 +35%。',s:.35,p:500},deer:{n:'神鹿',d:'騎乘時移動速度 +45%。',s:.45,p:1500},wolf:{n:'蒼狼',d:'騎乘時移動 +55%,攻擊 +8%。',s:.55,p:2500,m:{dmg:.08}},tiger:{n:'白虎',d:'騎乘時移動 +65%,攻擊 +10%。',s:.65,p:5000,m:{dmg:.1}},dragon:{n:'雲龍',d:'騎乘時移動 +90%,攻擊 +12%。',s:.9,p:12000,m:{dmg:.12}}};
 const PET={fox:{n:'狐',d:'暴擊率 +5%。',p:200,m:{crit:.05}},cat:{n:'招財貓',d:'金幣獲得 +25%。',p:350,m:{gold:.25}},crow:{n:'烏鴉',d:'經驗獲得 +15%。',p:400,m:{xp:.15}},wisp:{n:'鬼火',d:'每秒回復 2 點生命。',p:600,m:{regen:2}},kappa:{n:'小河童',d:'防禦 +5。',p:800,m:{def:5}},tanuki:{n:'狸貓',d:'攻擊力 +12%。',p:1000,m:{dmg:.12}}};
 for(const k in MOUNT)MOUNT[k].p=Math.round(MOUNT[k].p*2.5);for(const k in PET)PET[k].p=Math.round(PET[k].p*2.5);
@@ -68,9 +68,10 @@ const SQ={
  herb:{n:'送藥到鴫野村',g:'genan',give:{item:'herb',n:1},to:'tasuke',offer:['我有一包藥草要送到南邊鴫野村農夫田助那裡,他的妻子病了。','可我走不開……你能替我跑一趟嗎?'],hint:'田助住在城下町南邊的鴫野村農地。',toLines:['是玄庵先生的藥!太好了,她有救了!(你交出了藥草包)'],done:['田助說妻子退燒了。你是個好人,這是診金,別嫌少。'],rw:{gold:230,xp:160}},
  kill:{n:'討伐小鬼',g:'togo',kill:{t:3,n:8},offer:['衛士,城外的小鬼越來越多了,夜裡常襲擊商隊。','幫忙清掉 8 隻小鬼吧(生玉荒社一帶),我們會重重謝你。'],hint:'小鬼棲息在生玉荒社。',done:['乾淨俐落!這是衛隊的謝禮。'],rw:{gold:280,xp:220,item:'gem_atk',n:1}}};
 Object.assign(SQ,{
- yuki1:{n:'雪音的祭花',g:'yuki',need:{item:'flower',n:8},offer:['……你看得見我?很少有人能看見。','我是為了尋找師傅留下的雙刀而來。在那之前,我想先替師傅祭上 8 朵彼岸花。','你能幫我嗎?(野外採彼岸花)'],hint:'彼岸花開在無緣塚、竹林與沼澤的地面。',done:['就是這種紅……師傅一定會高興。接下來,還有一件事想拜託你。'],rw:{gold:300,xp:300}},
+ yuki1:{n:'雪音的祭花',g:'yuki',lv:30,need:{item:'flower',n:15},offer:['……你看得見我?很少有人能看見。','我是為了尋找師傅留下的雙刀而來。在那之前,我想先替師傅祭上 15 朵彼岸花。','你能幫我嗎?(野外採彼岸花)'],hint:'彼岸花開在無緣塚、竹林與沼澤的地面。',done:['就是這種紅……師傅一定會高興。接下來,還有一件事想拜託你。'],rw:{gold:300,xp:300}},
  yuki2:{n:'雪音的書信',g:'yuki',after:'yuki1',give:{item:'yukiletter',n:1},to:'musashi',offer:['師傅留下一封信,收信人是道場的宮本師範。','請替我送去。他會知道該怎麼做。'],hint:'宮本師範在城下町東側,道場附近。',toLines:['這是……雪音的筆跡。原來那孩子還活著。(你交出了信)','替我轉告她:去討伐城外的妖王,證明她的刀心。'],done:['師範怎麼說?……要我討伐妖王?我明白了。'],rw:{gold:500,xp:500}},
- yuki3:{n:'雪音的試煉',g:'yuki',after:'yuki2',kill:{t:4,n:20},offer:['證明你的刀心吧:去討伐 20 隻城外的妖物。','做到之後,我會把師傅留下的那把刀交給你。'],hint:'妖物棲息在城外各處荒地,地圖上的任務標記會指路。',done:['你做到了……這把「蒼天・霜牙」,從今以後屬於你。'],rw:{gold:1000,xp:1000,item:'w_samurai_13',n:1}}});
+ yuki3:{n:'雪音的試煉',g:'yuki',after:'yuki2',kill:{t:4,n:60},offer:['證明你的刀心吧:去討伐 60 隻城外的妖物。','做完之後,還有最後一關。'],hint:'妖物棲息在城外各處荒地,地圖上的任務標記會指路。',done:['你做到了……這把「蒼天・霜牙」,從今以後屬於你。'],rw:{gold:1000,xp:1000}},
+ yuki4:{n:'雪音的最後託付',g:'yuki',after:'yuki3',lv:35,need:{item:'bsoul',n:2},offer:['最後一關:師傅的刀,只回應妖王的魂。','帶 2 枚「妖王之魂」給我(討伐 Boss 有機率掉落)。'],hint:'妖王之魂只會從 Boss 身上掉落,機率不高。',done:['……這是真正的妖王之魂。這把「蒼天・霜牙」,從今以後屬於你。'],rw:{gold:2000,xp:2000,item:'w_samurai_13',n:1}}});
 SQ.yuki1.hint2='';
 const sqOf=id=>SQ[id];
 
@@ -93,7 +94,7 @@ const MAIN=[
  {id:'oboro',name:'朧',role:'忍頭',at:[79,62],robe:'#1d1d26',hat:'hood',hair:'#000',female:1,d:{def:['影子不會說謊。城裡有十七個我們的人,昨夜少了三個。','要打聽消息,先學會閉嘴。']}},
  {id:'ooka',name:'大岡忠勝',role:'町奉行',at:[68,51],robe:'#4a3a2a',hat:'eboshi',hair:'#555',d:{def:['城下一切太平。……太平。'],7:['我什麼都沒看見,你也是。']}},
  {id:'musashi',name:'宮本辰之助',role:'道場師範',at:[74,63],robe:'#3a4a3a',hat:'topknot',hair:'#222',pat:'check',robe2:'#8a9a7a',d:{def:['武士的刀,是為了守護,不是為了服從。','我教出三百弟子,被徵走了一百二十個。']}},
- {id:'yuki',name:'旅の劍士・雪音',role:'神祕旅人',at:[19,72],robe:'#3a5a9a',hat:'ornament',hair:'#e8f0ff',female:1,pat:'stripe',robe2:'#b8d8ff',d:{def:['……你的刀,有風的味道。','我在找一把刀,一把能斬斷冰雪的刀。']}},
+ {id:'yuki',name:'旅の劍士・雪音',role:'神祕旅人',at:[19,72],robe:'#3a5a9a',hat:'ornament',hair:'#e8f0ff',female:1,pat:'stripe',robe2:'#b8d8ff',d:{def:['……你的刀,有風的味道。','我在找一把刀,一把能斬斷冰雪的刀。(需要等級 30 才能接受她的託付)']}},
  {id:'ume',name:'花匠お梅',role:'花匠',at:[36,60],robe:'#8a6aa0',hat:'ornament',hair:'#241a14',female:1,pat:'dots',robe2:'#f0d8f0',d:{def:['花是不會說謊的。','今年的彼岸花,開得特別紅……紅得不太對勁。']}},
  {id:'tama',name:'おたま',role:'孩童',at:[47,60],robe:'#d08a4a',hat:'topknot',hair:'#241a14',small:1,d:{def:['嗚……小橘……','娘說貓咪會自己回家,可是我好想牠。']}},
  {id:'tasuke',name:'田助',role:'農夫',at:[60,80],robe:'#6a7a4a',hat:'kasa',hair:'#444',d:{def:['稻子長得好,只是人手不夠。','我家那口子身體不好……']}},

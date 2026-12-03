@@ -72,7 +72,7 @@ function drawEnemy(e){const E=ET[e.t],s=SPR.enemy(e.t),fl=e.fx<0,fr=s.frames[Mat
  if(E.boss&&e.ph>1){ctx.globalAlpha=.16+.1*Math.sin(time*8);ctx.fillStyle=e.ph>2?'#ff2a2a':'#ff8a2a';ctx.beginPath();ctx.ellipse(SX(e.x),SY(e.y)-e.r*.5,e.r*1.05,e.r*1.25,0,0,6.2832);ctx.fill();ctx.globalAlpha=1}}
 function drawNpc(n){const sp=n.look,p=SPR.person(sp),fl=n.dir<0,fr=n.mv?p.walk[Math.floor(n.wk)%4]:p.idle[Math.floor(time*1.6+n.x)%2];
  shadowAt(n.x,n.y,9);blit(fr,n.x,n.y,p.ax,p.ay,fl);
- const q=QUEST[me.q];let mark=null;if(q.npc===n.id)mark='!';else for(const id in SQ){if(SQ[id].g===n.id&&sqState(id)===0&&!(SQ[id].after&&sqState(SQ[id].after)<3))mark='?';else if((SQ[id].g===n.id&&(sqState(id)===2||(sqState(id)===1&&SQ[id].need&&has(SQ[id].need.item,SQ[id].need.n))))||(SQ[id].to===n.id&&sqState(id)===1&&has(SQ[id].give.item)))mark='!'}
+ const q=QUEST[me.q];let mark=null;if(q.npc===n.id)mark='!';else for(const id in SQ){if(SQ[id].g===n.id&&sqState(id)===0&&!(SQ[id].after&&sqState(SQ[id].after)<3)&&!(SQ[id].lv&&me.lv<SQ[id].lv))mark='?';else if((SQ[id].g===n.id&&(sqState(id)===2||(sqState(id)===1&&SQ[id].need&&has(SQ[id].need.item,SQ[id].need.n))))||(SQ[id].to===n.id&&sqState(id)===1&&has(SQ[id].give.item)))mark='!'}
  const d=dist(n.x,n.y,me.x,me.y);
  if(mark){const by=SY(n.y)-p.ay-6+Math.round(Math.sin(time*5)*2);txt(mark,SX(n.x),by,mark==='!'?'#ffd34d':'#7ad0ff',F14)}
  else if(n.shop){const ic=SPR.iconItem(n.shop==='gem'?'coin':n.shop==='smith'?'potion':'package');ctx.drawImage(ic,SX(n.x)-9,SY(n.y)-p.ay-16+Math.round(Math.sin(time*4)*1))}
@@ -317,7 +317,7 @@ function afterAuth(){showStep('stSetup');pendingSave=acct.save||null;$('who').te
 async function begin(mode,code){const msg=$('smsg');
  if(acct&&pendingSave)applySave(pendingSave);else{const nm=($('pname').value||'無名').trim().slice(0,10)||'無名';newChar(nm,selCls)}
  if(mode!=='solo'){msg.textContent='連線中…';const c=mode==='new'?genCode():code.toUpperCase().trim();if(!c||c.length<4){msg.textContent='請輸入世界代碼';return}
-  const ok=await connect(c,mode==='new');if(!ok){msg.textContent='無法連線(需在分享頁面且已獲得互動權限);可先單人冒險。';return}
+  const ok=await connect(c,mode==='new');if(!ok){msg.textContent='無法連線(請確認網路可連到 PeerJS 服務、世界代碼雙方一致;在 Claude 分享頁面則需有互動權限);可先單人冒險。';return}
   $('codeTxt').textContent=c;$('code').style.display='flex';if(mode==='new')toast('世界代碼:'+c+'(分享給朋友)',true)}
  else{isHost=true;nr=null}
  gs.mode='play';$('start').style.display='none';for(const id of['hud','side','menu'])$(id).hidden=false;lastHot='';enemies.length=0;eById.clear();
