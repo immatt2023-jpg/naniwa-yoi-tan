@@ -94,7 +94,7 @@ function respec(){if(me.gold<300){toast('洗點需要 300 金幣');return}let ba
 const near=(x,y,r)=>{let b=null,bd=r;for(const e of vis()){const d=dist(e.x,e.y,x,y)-e.r;if(d<bd){bd=d;b=e}}return b};
 function send(tp,d){if(nr){nr.emit(tp,d).catch(()=>{})}else if(NH[tp])NH[tp](d,{isMe:true,peer:'me'})}
 function hitE(e,mult,o={}){
- let d=atkNow()*mult*rnd(.92,1.08)*enchMul();const crit=Math.random()<st.crit+(me.buff.crit>0?.22:0);if(crit)d*=1.8;d=Math.max(1,Math.round(d));
+ let d=atkNow()*mult*rnd(.92,1.08)*enchMul();const crit=(o.wf&&wForceCrit())||Math.random()<st.crit+(me.buff.crit>0?.22:0);if(crit)d*=1.8;if(o.wf)d*=wTraitMul(e,crit);d=Math.max(1,Math.round(d));
  if(!o.noRage)bumpCombo();if(!o.noRage)addRage(e.hp<=0?0:(ET[e.t].boss?1.5:2.5));o=enchHit(e,d,o);float(e.x+rnd(-8,8),e.y-e.r*1.7-6,(crit?'!':'')+d,crit?'#ffd34d':'#fff',crit);e.hurt=.12;
  if(st.life&&!me.dead)me.hp=Math.min(me.mhp,me.hp+d*st.life);if(crit){gs.hs=Math.max(gs.hs,.07);shake(2.5);vShock(e.x,e.y-e.r*.8,34,['#fff6c0','#ffd34d','#c8801a'],.25);burst(e.x,e.y-e.r,'#ffd34d',5,110)}
  let kx=0,ky=0;if(o.kb){const a=Math.atan2(e.y-(o.fy!=null?o.fy:me.y),e.x-(o.fx!=null?o.fx:me.x));kx=Math.cos(a)*o.kb;ky=Math.sin(a)*o.kb}
@@ -102,7 +102,7 @@ function hitE(e,mult,o={}){
  if(isHost)applyHit(e,d,{stun:o.stun,slow:o.slow,burn:o.burn,kx,ky});
  else{e.hp=Math.max(1,e.hp-d);hitBuf.push([e.id,d,o.stun||0,o.slow||0,o.burn?+o.burn.d.toFixed(1):0,o.burn?o.burn.t:0,Math.round(kx),Math.round(ky)])}}
 function applyHit(e,d,o){if(e.dead)return;e.hp-=d;e.hurt=.12;const B_=ET[e.t].boss;
- if(o){if(o.stun)e.stun=Math.max(e.stun||0,B_?Math.min(o.stun,.4):o.stun);if(o.slow)e.slow=Math.max(e.slow||0,o.slow);if(o.burn&&o.burn.d)e.burn={d:o.burn.d,t:o.burn.t};
+ if(o){if(o.stun)e.stun=Math.max(e.stun||0,B_?Math.min(o.stun,.4):o.stun);if(o.slow)e.slow=Math.max(e.slow||0,o.slow);if(o.burn&&o.burn.d)e.burn={d:o.burn.d,t:o.burn.t,c:o.burn.c};
   if(o.kx||o.ky){const k=B_?.08:1;e.kx=(e.kx||0)+o.kx*k*6;e.ky=(e.ky||0)+o.ky*k*6}}
  if(e.hp<=0){e.dead=1;removeEnemy(e);send('kill',{i:e.id,t:e.t,x:e.x|0,y:e.y|0,dg:e.sc==='dg'?1:0});const bz=B_&&e.sc==='w'&&ZONES[ET[e.t].z];if(bz)bz.bt=150;if(e.t===8&&e.sc==='ten')TB.cool=25}}
 function removeEnemy(e){const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);eById.delete(e.id)}
@@ -117,7 +117,7 @@ function autoAttack(dt){me.cdA-=dt;if(me.cdA>0||me.dead||me.spin)return;
  const a=tg?Math.atan2(tg.y-me.y,tg.x-me.x):aimAngle();me.aim=a;me.face=Math.cos(a)>=0?1:-1;me.cdA=st.rate/(me.buff.rate>0?1.3:1);swing();
  me.cmb=me.cmbT>0?((me.cmb|0)+1)%3:0;me.cmbT=.85;const fin=me.cmb===2;me.lun={vx:Math.cos(a)*(fin?250:150),vy:Math.sin(a)*(fin?250:150)*.8,t:fin?.2:.16};if(fin){gs.hs=Math.max(gs.hs,.07);shake(6);if(c==='samurai'){me.atkT=me.atkM=Math.max(.44,me.atkM);me.air={t:.3,m:.3};me.ifr=Math.max(me.ifr,.35)}}
  if(c==='samurai'){const r=98+me.lv*.5,cm=me.cmb,wp=wpal(),ep=enchPal();
-  for(const e of vis()){const dd=dist(me.x,me.y,e.x,e.y);if(dd>r*(fin?1.15:1)+e.r)continue;let df=Math.abs(Math.atan2(e.y-me.y,e.x-me.x)-a);df=Math.min(df,6.2832-df);if(fin||df<1.9||dd<e.r+16)hitE(e,fin?2.3:cm===1?1.15:1,{kb:fin?110:40,stun:fin?.3:0,hc:ep||undefined,wf:1})}
+  for(const e of vis()){const dd=dist(me.x,me.y,e.x,e.y);if(dd>r*(fin?1.15:1)+e.r)continue;let df=Math.abs(Math.atan2(e.y-me.y,e.x-me.x)-a);df=Math.min(df,6.2832-df);if(fin||df<1.9||dd<e.r+16)hitE(e,fin?2.3:cm===1?1.15:1,{kb:fin?110:40,stun:fin?.3:0,hc:ep||undefined,wf:1,cm,fin})}
   const px=me.x,py=me.y-10;
   if(cm===0){for(let i=0;i<3;i++)lateDo(i*.03,()=>vfx.push({k:'iline',x:px-Math.cos(a)*30,y:py-Math.sin(a)*30+i*5-5,x2:px+Math.cos(a)*(r+20),y2:py+Math.sin(a)*(r+20)+i*5-5,t:.12,m:.12}))}
   else if(cm===1){burst(px+Math.cos(a)*40,py+4,['#fff',wp[1]||'#fff'],5,90)}
@@ -347,7 +347,7 @@ function hostStep(dt){dgStep(dt);const tsW=worldTargets(),tsT=targetsIn('ten'),t
    if(z.bt<=0){z.bt=undefined;const e=mkEnemy(nextId++,z.boss.t,z.boss.x*T,z.boss.y*T,ET[z.boss.t].hp);e.hx=e.x;e.hy=e.y}}});
  for(const e of enemies.slice()){
   const E=ET[e.t],w=e.sc==='w',z=w?ZONES[ezone(e.t)]||ZONES[0]:null,ts=w?tsW:e.sc==='dg'?tsD:tsT,sS=scn(e.sc);e.hurt-=dt;e.hitCd-=dt;
-  if(e.burn){e.burn.t-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=1;applyHit(e,Math.round(e.burn.d),null);float(e.x,e.y-e.r*1.5,Math.round(e.burn.d),'#ff8a2a');if(e.dead)continue}if(e.burn.t<=0)e.burn=null}
+  if(e.burn){e.burn.t-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=1;applyHit(e,Math.round(e.burn.d),null);float(e.x,e.y-e.r*1.5,Math.round(e.burn.d),e.burn.c||'#ff8a2a');if(e.dead)continue}if(e.burn.t<=0)e.burn=null}
   e.stun=Math.max(0,(e.stun||0)-dt);e.slow=Math.max(0,(e.slow||0)-dt);
   let tg=null,bd=E.boss?(w?650:900):300;for(const p of ts){if(smokeOn(p)&&!E.boss)continue;const d=dist(p.x,p.y,e.x,e.y);if(d<bd){bd=d;tg=p}}
   let vx=0,vy=0,sp=E.sp*(e.slow>0?.45:1)*(e.sc==='dg'?1.25:1),dashing=false;

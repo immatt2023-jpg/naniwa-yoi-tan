@@ -66,7 +66,7 @@ function drawEnemy(e){const E=ET[e.t],s=SPR.enemy(e.t),fl=e.fx<0,fr=s.frames[Mat
  const lp=e.s===3,bob=e.dash>0?-3:0;ctx.globalAlpha=lp?.18:e.stun>0?.85:1;blit(fr,e.x,e.y+bob,s.ax,s.ay,fl);
  if(e.hurt>0){ctx.globalAlpha=.75;blit(SPR.white(fr),e.x,e.y+bob,s.ax,s.ay,fl)}
  if(e.slow>0){ctx.globalAlpha=.35;ctx.fillStyle='#8ad0ff';ctx.fillRect(SX(e.x)-6,SY(e.y)-e.r,12,e.r)}
- if(e.burn){ctx.globalAlpha=.8;ctx.fillStyle='#ff8a2a';ctx.fillRect(SX(e.x)-1+Math.round(Math.sin(time*20)*3),SY(e.y)-e.r*1.5,2,3)}
+ if(e.burn){ctx.globalAlpha=.8;ctx.fillStyle=e.burn.c||'#ff8a2a';ctx.fillRect(SX(e.x)-1+Math.round(Math.sin(time*20)*3),SY(e.y)-e.r*1.5,2,3)}
  ctx.globalAlpha=1;
  if(!E.boss&&e.hp<emax(e)){const w=Math.min(26,Math.max(16,e.r*1.6)),x=SX(e.x)-w/2,y=SY(e.y)-s.ay-3;ctx.fillStyle='#0a0710';ctx.fillRect(x-1,y-1,w+2,4);ctx.fillStyle='#5a1a1a';ctx.fillRect(x,y,w,2);ctx.fillStyle='#e04a3a';ctx.fillRect(x,y,Math.max(1,w*e.hp/emax(e)),2)}
  if(E.boss&&e.ph>1){ctx.globalAlpha=.16+.1*Math.sin(time*8);ctx.fillStyle=e.ph>2?'#ff2a2a':'#ff8a2a';ctx.beginPath();ctx.ellipse(SX(e.x),SY(e.y)-e.r*.5,e.r*1.05,e.r*1.25,0,0,6.2832);ctx.fill();ctx.globalAlpha=1}}

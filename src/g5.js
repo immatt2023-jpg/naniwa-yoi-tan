@@ -20,7 +20,7 @@ function doEnch(id){trainInit();const e=me.ench;if(e.e&&e.e!==id){if(me.gold<200
 function doSpi(id){trainInit();if(!SPI_OK(id,me))return;const l=me.spr.lv[id]|0;if(l>=SPI_MAX)return toast('已達最高等級');if(me.gold<SPI_COST(l+1))return toast('金幣不足');me.gold-=SPI_COST(l+1);me.spr.lv[id]=l+1;if(!me.spr.sel)me.spr.sel=id;recalc();toast('祖靈提升至 Lv.'+(l+1));dirty()}
 function selSpi(id){if(SPI_OK(id,me)){me.spr.sel=id;dirty()}}
 /* ---- 附魔效果(於 hitE 呼叫) ---- */
-function enchHit(e,d,o){if(o.wf)o=wfxHit(e,o);const en=me.ench;if(!en||!en.lv)return o;const L=en.lv,r=Math.random();o=Object.assign({},o);
+function enchHit(e,d,o){if(o.wf)o=wfxHit(e,o,d);const en=me.ench;if(!en||!en.lv)return o;const L=en.lv,r=Math.random();o=Object.assign({},o);
  if(en.e==='fire'){o.hc=['#fff0a0','#ff8a2a','#b02a10'];if(r<.2+.1*L&&!o.burn)o.burn={d:Math.max(2,atkNow()*.07*L),t:3}}
  else if(en.e==='ice'){o.hc=['#ffffff','#9ae0ff'];if(r<.25+.1*L&&!o.slow)o.slow=1.2+.2*L}
  else if(en.e==='thunder'){o.hc=['#ffffff','#ffec7a'];if(r<.04+.03*L&&!o.stun)o.stun=.5;if(r<.12+.04*L){let b=null,bd=170;for(const q of vis())if(q!==e&&!q.dead){const dd=dist(q.x,q.y,e.x,e.y);if(dd<bd){bd=dd;b=q}}if(b&&!enchHit.busy){enchHit.busy=1;vZap(e.x,e.y-8,b.x,b.y-8);hitE(b,.4+.1*L,{hc:o.hc});enchHit.busy=0}}}
@@ -137,19 +137,30 @@ function wfxAtk(cm,px,py,a,r,fin,tw){wfxSp(cm,px,py,a,r,fin,tw);const t=Math.min
  if(t===5){for(let i=0;i<12;i++){const aa=Math.random()*6.28;parts.push({x:px+Math.cos(aa)*r*.8,y:py+Math.sin(aa)*r*.5,vx:Math.cos(aa)*40,vy:Math.sin(aa)*30-20,t:.5,m:.5,c:pick(p),g:0,s:2})}return}
  if(t===6){vRays(px+ca*50,py+sa*50,r*.9,p,.3,10);for(let i=0;i<8;i++)parts.push({x:px+ca*(20+i*12),y:py+sa*(20+i*12),vx:Math.cos(a+rnd(-1,1))*90,vy:Math.sin(a+rnd(-1,1))*90,t:.5,m:.5,c:pick(p),g:0,s:2});return}
  if(t===7){for(let i=0;i<14;i++){const aa=Math.random()*6.28;parts.push({x:px+Math.cos(aa)*r*.7,y:py+Math.sin(aa)*r*.5,vx:0,vy:-rnd(40,90),t:.8,m:.8,c:pick(p),g:-20,s:2})}}}
-function wfxHit(e,o){const t=Math.min(13,me.eq.w|0),r=Math.random();o=Object.assign({},o);o.hc=o.hc||WFXT[t].pal;
- if(t===2&&r<.25&&!o.slow)o.slow=1.2;
- else if(t===3&&r<.3&&!o.burn)o.burn={d:Math.max(2,atkNow()*.06),t:3};
- else if(t===4&&r<.12&&!o.stun)o.stun=.45;
- else if(t===5&&r<.25&&!enchHit.busy){let b=null,bd=170;for(const q of vis())if(q!==e&&!q.dead){const dd=dist(q.x,q.y,e.x,e.y);if(dd<bd){bd=dd;b=q}}if(b){enchHit.busy=1;vZap(e.x,e.y-8,b.x,b.y-8);hitE(b,.5,{hc:WPAL.vthun});enchHit.busy=0}}
- else if(t===6&&r<.18&&!o.stun)o.stun=.35;
- else if(t===7&&r<.3&&!o.burn)o.burn={d:Math.max(2,atkNow()*.08),t:3};
- else if(t===8&&r<.2&&!o.stun)o.stun=.4;
- else if(t===9&&r<.35&&!o.burn)o.burn={d:Math.max(3,atkNow()*.1),t:4};
- else if(t===10&&r<.3&&!enchHit.busy){let b=null,bd=190;for(const q of vis())if(q!==e&&!q.dead){const dd=dist(q.x,q.y,e.x,e.y);if(dd<bd){bd=dd;b=q}}if(b){enchHit.busy=1;vZap(e.x,e.y-8,b.x,b.y-8);hitE(b,.7,{hc:WPAL.gold});enchHit.busy=0}}
- else if(t===11&&r<.3&&!o.slow){o.slow=1.5;if(r<.1)o.stun=.35}
- else if(t===12&&r<.4&&!o.burn)o.burn={d:Math.max(4,atkNow()*.12),t:4};
- else if(t===13&&r<.35&&!o.stun){o.stun=.45;o.slow=1.5}
+function wForceCrit(){if((me.eq.w|0)===0&&(me.tc|0)>=5){me.tc=0;me.tcF=1;return true}return false}
+function wTraitMul(e,crit){const t=me.eq.w|0,B=ET[e.t].boss;let m=1;
+ if(t===0&&crit&&me.tcF){m*=1.5;me.tcF=0}
+ if(t===2&&e.slow>0)m*=1.2;if(t===4&&B)m*=1.25;if(t===9&&me.hp<me.mhp*.5)m*=1.4;return m}
+function wfxHit(e,o,d){const t=Math.min(13,me.eq.w|0),r=Math.random();o=Object.assign({},o);o.hc=o.hc||WFXT[t].pal;const A=atkNow(),pal=WFXT[t].pal,ex=e.x,ey=e.y-e.r*.8;
+ me.tc=(me.tc|0)+1;d=d|0;
+ const heal=f=>{if(!me.dead)me.hp=Math.min(me.mhp,me.hp+Math.max(1,d*f))};
+ const extra=(m,dl)=>lateDo(dl,()=>{if(e.dead||enchHit.busy)return;enchHit.busy=1;hitE(e,m,{hc:pal,noRage:1});enchHit.busy=0});
+ const area=(rad,m,x)=>{if(enchHit.busy)return;enchHit.busy=1;hitArea(e.x,e.y,rad,m,{hc:pal,noRage:1,...x});enchHit.busy=0};
+ const big=(x,y,rad,sh,fl,hs)=>{vRing(x,y,rad,pal,.5);lateDo(.08,()=>vRing(x,y,rad*.65,pal,.4));lateDo(.16,()=>vRing(x,y,rad*.35,pal,.3));vShock(x,y,rad*.8,pal,.4);vRays(x,y-8,rad*1.1,pal,.45,14);burst(x,y-8,pal,36,260);shake(sh||6);if(fl)gs.flash=Math.max(gs.flash,fl);if(hs)gs.hs=Math.max(gs.hs,hs)};
+ if(t===0){if(me.tc%5===4){float(me.x,me.y-40,'蓄力完成','#fff');burst(me.x,me.y-14,['#fff','#c8d0d8'],14,140)}}
+ else if(t===1&&r<.25){extra(.5,.1);extra(.5,.2);for(let i=0;i<3;i++)lateDo(i*.05,()=>vfx.push({k:'iline',x:ex-34,y:ey-18+i*8,x2:ex+34,y2:ey+10+i*8,t:.16,m:.16}));vShock(ex,ey,40,pal,.25);burst(ex,ey,['#ffc0e0','#ffffff','#ffd34d'],18,200);float(ex,ey-26,'名門連斬!','#ffc0e0',true)}
+ else if(t===2){o.slow=2;burst(ex,ey,['#8af0ff','#ffffff','#4aa0ff'],10,150);if(!(e.slow>0)){vRing(e.x,e.y,50,pal,.35);vShock(ex,ey,36,pal,.25);float(ex,ey-22,'寒氣','#8af0ff',true)}}
+ else if(t===3){if(!(e.burn&&e.burn.c)){float(ex,ey-24,'流血!','#ff4a58',true);vShock(ex,ey,44,['#ff2a3a','#8a0a18'],.3);vRing(e.x,e.y,56,['#ff2a3a','#8a0a18','#ff9a9a'],.4)}o.burn={d:Math.max(3,A*.12),t:5,c:'#e0182a'};heal(.03);for(let i=0;i<10;i++)parts.push({x:ex,y:ey,vx:rnd(-120,120),vy:rnd(-140,-20),t:.7,m:.7,c:pick(['#e0182a','#a0101c','#ff4a58']),g:420,s:2})}
+ else if(t===4&&r<.25&&!o.stun){o.stun=.5;float(ex,ey-24,'斬鬼震!','#ffe890',true);vRays(ex,ey,70,['#ffe890','#fff'],.35,10);vShock(ex,ey,60,['#ffe890','#fff'],.3);burst(ex,ey,['#ffe890','#fff'],20,220);shake(4)}
+ else if(t===5&&r<.2){vPillar(e.x,e.y,WPAL.vthun,.6);lateDo(.05,()=>vPillar(e.x-24,e.y,WPAL.vthun,.4));lateDo(.1,()=>vPillar(e.x+24,e.y,WPAL.vthun,.4));big(e.x,e.y,90,8,.35,.07);float(ex,ey-28,'落雷!!','#cfb8ff',true);area(80,1.3,{stun:.4})}
+ else if(t===6&&!enchHit.busy){const bs=[];for(const q of vis())if(q!==e&&!q.dead){const dd=dist(q.x,q.y,e.x,e.y);if(dd<200)bs.push([dd,q])}bs.sort((a,b)=>a[0]-b[0]);enchHit.busy=1;let px=e.x,py=e.y-8;vShock(ex,ey,36,pal,.25);for(const[,q]of bs.slice(0,2)){vZap(px,py,q.x,q.y-8);vZap(px,py,q.x,q.y-8);vShock(q.x,q.y-8,34,pal,.25);burst(q.x,q.y-8,pal,10,160);hitE(q,.6,{hc:WPAL.vthun,noRage:1});px=q.x;py=q.y-8}enchHit.busy=0;if(bs.length)float(ex,ey-24,'連鎖雷電','#fff060',true)}
+ else if(t===7){o.burn={d:Math.max(3,A*.15),t:4,c:'#ff7a2a'};burst(ex,ey,['#ff7a2a','#ffd030','#ff3a1a'],8,130,-60);if(o.fin){big(e.x,e.y,120,10,.35,.08);for(let i=0;i<5;i++)lateDo(i*.05,()=>vPillar(e.x+rnd(-50,50),e.y+rnd(-20,20),pal,.5));float(ex,ey-30,'朱雀爆炎!!','#ffb060',true);area(100,1.2,{burn:o.burn})}}
+ else if(t===8&&me.tc%6===0){big(e.x,e.y,130,6,.2,.06);for(let i=0;i<40;i++)lateDo(i*.012,()=>parts.push({x:e.x+rnd(-90,90),y:e.y-rnd(40,100),vx:rnd(-40,40),vy:rnd(60,140),t:1,m:1,c:pick(['#ffd0e4','#ffffff','#ff9ac8']),g:20,s:3}));me.hp=Math.min(me.mhp,me.hp+me.mhp*.03);float(ex,ey-30,'花吹雪!!','#ffb0d8',true);area(110,1.6)}
+ else if(t===9&&me.hp<me.mhp*.5){heal(.06);burst(ex,ey,['#ff2a3a','#ff8a4a','#200810'],14,200);if(me.tc%3===0){vShock(me.x,me.y-10,60,['#ff2a3a','#ff8a4a'],.3);float(me.x,me.y-42,'羅刹之怒','#ff4a3a',true)}}
+ else if(t===10&&me.tc%8===0){me.buff.atk=Math.max(me.buff.atk||0,5);big(me.x,me.y,110,6,.4,.06);vPillar(me.x,me.y,WPAL.gold,1);float(me.x,me.y-46,'日輪覺醒!!','#ffd34d',true);for(let i=0;i<3;i++)lateDo(i*.15,()=>vRing(me.x,me.y,60+i*40,WPAL.gold,.5))}
+ else if(t===11){o.slow=Math.max(o.slow||0,1);burst(ex,ey,['#cfeaff','#ffffff','#6ac0f0'],6,120);if(me.tc%5===0){o.stun=1.5;o.slow=2;big(e.x,e.y,110,6,.2,.07);float(ex,ey-28,'凍結!!','#cfeaff',true);area(90,.4,{slow:2});for(let i=0;i<14;i++)parts.push({x:e.x+rnd(-30,30),y:e.y-rnd(0,40),vx:rnd(-80,80),vy:rnd(-160,-40),t:.9,m:.9,c:pick(['#cfeaff','#ffffff','#6ac0f0']),g:320,s:3})}}
+ else if(t===12){heal(.03);burst(ex,ey,['#b89aff','#ffffff','#5a2ab0'],6,130);if(r<.25){float(ex,ey-28,'分魂追擊!','#b89aff',true);extra(.6,.1);extra(.6,.22);vShock(me.x,me.y-10,60,pal,.3);for(let i=0;i<4;i++)lateDo(i*.07,()=>{(me.ghosts=me.ghosts||[]).push({x:me.x+(i%2?1:-1)*(14+i*8),y:me.y,f:me.face,t:.35});burst(e.x+rnd(-20,20),e.y-rnd(0,24),pal,6,160)});vSlash(e.x,e.y-10,rnd(0,6),70,pal,2.4,.25)}}
+ else if(t===13){o.slow=Math.max(o.slow||0,1.2);e.fr=(e.fr|0)+1;burst(ex,ey,['#9ad0ff','#ffffff','#4a8aff'],8,140);if(e.fr>=3){e.fr=0;big(e.x,e.y,130,9,.35,.09);float(ex,ey-30,'蒼穹冰爆!!','#9ad0ff',true);for(let i=0;i<6;i++)vSlash(e.x,e.y-8,i*1.047,90,pal,2.4,.3);area(90,2.5,{stun:.6})}else{float(ex,ey-24,'霜痕×'+e.fr,'#9ad0ff');vShock(ex,ey,30+e.fr*10,pal,.25)}}
  return o}
 function wfxShoot(x,y,a){const t=Math.min(7,me.eq.w|0);if(t<1)return;const p=WFXT[t].pal;burst(x,y,p,3+t,80+t*8);if(t>=3)vShock(x,y,20+t*3,p,.2)}
 
