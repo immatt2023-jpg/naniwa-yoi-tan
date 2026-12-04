@@ -123,7 +123,7 @@ function autoAttack(dt){me.cdA-=dt;if(me.cdA>0||me.dead||me.spin)return;
   else if(cm===1){burst(px+Math.cos(a)*40,py+4,['#fff',wp[1]||'#fff'],5,90)}
   else{lateDo(.1,()=>{xcut(px+Math.cos(a)*50,py,ep||PALX.gold);burst(px,py,['#fff','#ffd34d'],24,220,-20);shake(7)});for(let i=0;i<4;i++)lateDo(i*.05,()=>{(me.ghosts=me.ghosts||[]).push({x:me.x,y:me.y,f:me.face,t:.3})})}
   wfxAtk(cm,px,py,a,r,fin);
-  send('fx',{k:'slash',x:me.x|0,y:(me.y-10)|0,a:+a.toFixed(2),r,p:me.eq.w|0})}
+  send('fx',{k:'slash',x:me.x|0,y:(me.y-10)|0,a:+a.toFixed(2),r,p:me.eq.w|0,cm,fin:fin?1:0})}
  else{const n=1+Math.floor(me.lv/8)+(fin?2:0),spr=.17;if(fin){vRing(me.x,me.y,48,c==='ninja'?PALX.shadow:PALX.thunder,.35);burst(me.x,me.y-10,c==='ninja'?PALX.shadow:PALX.thunder,10,120)}
   for(let i=0;i<n;i++){const aa=a+(i-(n-1)/2)*spr,s=c==='ninja'?420:250;
    projs.push({x:me.x,y:me.y-14,vx:Math.cos(aa)*s,vy:Math.sin(aa)*s,life:c==='ninja'?.85:1.7,m:c==='ninja'?1:1.1,own:1,kind:c==='ninja'?'n':'m',pierce:c==='ninja'?1:0,hits:new Set(),rad:48});
@@ -393,7 +393,11 @@ const NH={
  say:(d)=>{toast(d.n+':'+d.t,true);shake(6)},
  slam:(d)=>{vRing(d.x,d.y,d.r,PALX.fire,.45);shake(4);if(!me.dead&&me.sc==='w'&&dist(me.x,me.y,d.x,d.y)<d.r)hurtMe(d.d)},
  fx:(d,m)=>{if(m&&m.isMe)return;
-  if(d.k==='slash')vSlash(d.x,d.y,d.a,d.r,PALT(d.p|0),d.full?6.2:2.4,.2);
+  if(d.k==='slash'){if(d.cm!==undefined){const cm=d.cm|0,fin=!!d.fin,a=+d.a||0,px=d.x,py=d.y,tw=d.p|0,wp=(WFXT[Math.min(13,tw)]||WFXT[7]).pal;
+   if(cm===0){for(let i=0;i<3;i++)lateDo(i*.03,()=>vfx.push({k:'iline',x:px-Math.cos(a)*30,y:py-Math.sin(a)*30+i*5-5,x2:px+Math.cos(a)*(d.r+20),y2:py+Math.sin(a)*(d.r+20)+i*5-5,t:.12,m:.12}))}
+   else if(cm===1)burst(px+Math.cos(a)*40,py+4,['#fff',wp[1]||'#fff'],5,90);
+   else{lateDo(.1,()=>{xcut(px+Math.cos(a)*50,py,PALX.gold);burst(px,py,['#fff','#ffd34d'],24,220,-20)})}
+   wfxAtk(cm,px,py,a,d.r,fin,tw)}else vSlash(d.x,d.y,d.a,d.r,PALT(d.p|0),d.full?6.2:2.4,.2)}
   else if(d.k==='proj')projs.push({x:d.x,y:d.y,vx:Math.cos(d.a)*d.s,vy:Math.sin(d.a)*d.s,life:.9,vis:1,kind:d.n,a:d.a,hits:new Set(),trail:d.n==='f'?'#ff8a2a':undefined});
   else if(d.k==='ring')vRing(d.x,d.y,d.r,PALX[d.p]||PALX.sam,.5);
   else if(d.k==='nova'){gs.flash=Math.max(gs.flash,.3);for(let i=0;i<6;i++)vSlash(d.x,d.y-8,i*1.047,270,PALX.gold,2.6,.45);vRing(d.x,d.y,270,PALX.gold,.6)}}};
