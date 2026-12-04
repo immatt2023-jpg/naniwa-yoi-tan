@@ -94,7 +94,7 @@ function respec(){if(me.gold<300){toast('洗點需要 300 金幣');return}let ba
 const near=(x,y,r)=>{let b=null,bd=r;for(const e of vis()){const d=dist(e.x,e.y,x,y)-e.r;if(d<bd){bd=d;b=e}}return b};
 function send(tp,d){if(nr){nr.emit(tp,d).catch(()=>{})}else if(NH[tp])NH[tp](d,{isMe:true,peer:'me'})}
 function hitE(e,mult,o={}){
- let d=atkNow()*mult*rnd(.92,1.08)*enchMul();const crit=(o.wf&&wForceCrit())||Math.random()<st.crit+(me.buff.crit>0?.22:0);if(crit)d*=1.8;if(o.wf)d*=wTraitMul(e,crit);d=Math.max(1,Math.round(d));
+ let d=atkNow()*mult*rnd(.92,1.08)*enchMul();const crit=(o.wf&&wForceCrit(o))||Math.random()<st.crit+(me.buff.crit>0?.22:0);if(crit)d*=1.8;if(o.wf)d*=wTraitMul(e,crit);d=Math.max(1,Math.round(d));
  if(!o.noRage)bumpCombo();if(!o.noRage)addRage(e.hp<=0?0:(ET[e.t].boss?1.5:2.5));o=enchHit(e,d,o);float(e.x+rnd(-8,8),e.y-e.r*1.7-6,(crit?'!':'')+d,crit?'#ffd34d':'#fff',crit);e.hurt=.12;
  if(st.life&&!me.dead)me.hp=Math.min(me.mhp,me.hp+d*st.life);if(crit){gs.hs=Math.max(gs.hs,.07);shake(2.5);vShock(e.x,e.y-e.r*.8,34,['#fff6c0','#ffd34d','#c8801a'],.25);burst(e.x,e.y-e.r,'#ffd34d',5,110)}
  let kx=0,ky=0;if(o.kb){const a=Math.atan2(e.y-(o.fy!=null?o.fy:me.y),e.x-(o.fx!=null?o.fx:me.x));kx=Math.cos(a)*o.kb;ky=Math.sin(a)*o.kb}
@@ -224,6 +224,7 @@ function updateSkills(dt){
  for(const k in me.cd)if(me.cd[k]>0)me.cd[k]-=dt;
  for(const k in me.buff)if(me.buff[k]>0)me.buff[k]-=dt;
  if(me.guard>0){me.guard-=dt;me.guardT+=dt;if(me.guardT>=1){me.guardT=0;vRing(me.x,me.y,95,PALX.gold,.4);hitArea(me.x,me.y,95,1.3*me.guardM,{kb:70,stun:.3})}}
+ if(me.dom){const dm=me.dom;dm.t-=dt;dm.tick-=dt;if(dm.tick<=0){dm.tick=.4;vRing(dm.x,dm.y,200,WPAL.gold,.45);vRing(dm.x,dm.y,130,WPAL.gold,.4);vRing(dm.x,dm.y,60,WPAL.gold,.35);for(let i=0;i<4;i++){const a=Math.random()*6.28,d=rnd(40,190);vPillar(dm.x+Math.cos(a)*d,dm.y+Math.sin(a)*d*.8,WPAL.gold,.5)}burst(dm.x,dm.y-6,['#fff0b0','#ffd060','#ffffff'],24,230);hitArea(dm.x,dm.y,200,.9,{hc:WPAL.gold,noRage:1,stun:.15})}me.buff.atk=Math.max(me.buff.atk||0,.6);if(dm.t<=0)me.dom=null}
  if(me.spin){const sp=me.spin;sp.t-=dt;sp.tick-=dt;me.atkT=Math.max(me.atkT,.1);if(sp.tick<=0){sp.tick=.2;vSlash(me.x,me.y-10,time*14,104,PALX.sam,6.2,.2);hitArea(me.x,me.y,104,1.8*sp.m,{kb:46});send('fx',{k:'slash',x:me.x|0,y:(me.y-10)|0,a:0,r:104,p:0,full:1})}if(sp.t<=0)me.spin=null}
  for(let i=later.length-1;i>=0;i--){later[i].t-=dt;if(later[i].t<=0){const f=later[i].f;later.splice(i,1);try{f()}catch(e){}}}
  // 分身 / 式神
@@ -384,7 +385,7 @@ const NH={
   for(let i=0;i<k.length;i+=9){const id=k[i];seen.add(id);let e=eById.get(id);if(!e)e=mkEnemy(id,k[i+1],k[i+2],k[i+3],k[i+4]);e.tx=k[i+2];e.ty=k[i+3];e.hp=k[i+4];e.s=k[i+5];e.sc=k[i+6]===2?'dg':k[i+6]?'ten':'w';e.ph=k[i+7]||1;e.hm=k[i+8]||0}
   for(const e of enemies.slice())if(!seen.has(e.id))removeEnemy(e)},
  hit:(d)=>{if(!isHost)return;for(const h of d.h){const e=eById.get(h[0]);if(e)applyHit(e,h[1],{stun:h[2],slow:h[3],burn:h[4]?{d:h[4],t:h[5]}:null,kx:h[6],ky:h[7]})}},
- kill:(d)=>{const e=eById.get(d.i);if(e)removeEnemy(e);addRage(5);deathFx(d,ET[d.t]);const t=ET[d.t];gain(t.xp);addGold(t.g*(1+st.gold)*GK,true);
+ kill:(d)=>{const e=eById.get(d.i);if(e)removeEnemy(e);addRage(5);deathFx(d,ET[d.t]);const t=ET[d.t];gain(t.xp);addGold(t.g*(1+st.gold)*GK,true);if(Math.random()<.02){addItem('tticket');me.flags.tkTot=(me.flags.tkTot|0)+1;toast('獲得「天堂門票」!(選單「活動」可抽獎)',true);burst(me.x,me.y-14,['#fff0b0','#ffd060'],20,160)}
   burst(d.x,d.y,t.boss?PALX.gold:['#c9b8ff','#fff'],t.boss?40:10,t.boss?230:100);if(t.boss){shake(10);gs.flash=.3}
   if(!t.boss){me.sk=me.sk||{};me.sk[d.t]=(me.sk[d.t]|0)+1}
   if(d.dg){const mid=DGC.id==='tengu'?'tfeather':DGC.id==='kappa'?'kdish':'';if(mid&&Math.random()<.05){addItem(mid);toast('獲得稀有素材「'+ITEM[mid].n+'」!',true)}}if(t.boss&&Math.random()<.1){addItem('bsoul');toast('獲得「妖王之魂」',true)}if(t.boss&&d.dg){toast(t.n+' 被討伐!',true);shake(10);gs.flash=.3;dgReward(d.t);dirty()}else if(t.boss){me.bd[d.t-5]=true;toast(t.n+' 被討伐!',true);addGold(t.g*.5,true);syncQuest();if(d.t===8&&me.sc==='ten'){tels.length=0;eps.length=0;lateDo(2.6,()=>{if(me.sc==='ten'&&gs.mode==='play')openEnding()})}}dirty()},
@@ -393,7 +394,7 @@ const NH={
  say:(d)=>{toast(d.n+':'+d.t,true);shake(6)},
  slam:(d)=>{vRing(d.x,d.y,d.r,PALX.fire,.45);shake(4);if(!me.dead&&me.sc==='w'&&dist(me.x,me.y,d.x,d.y)<d.r)hurtMe(d.d)},
  fx:(d,m)=>{if(m&&m.isMe)return;
-  if(d.k==='slash'){if(d.cm!==undefined){const cm=d.cm|0,fin=!!d.fin,a=+d.a||0,px=d.x,py=d.y,tw=d.p|0,wp=(WFXT[Math.min(13,tw)]||WFXT[7]).pal;
+  if(d.k==='slash'){if(d.cm!==undefined){const cm=d.cm|0,fin=!!d.fin,a=+d.a||0,px=d.x,py=d.y,tw=d.p|0,wp=(WFXT[Math.min(14,tw)]||WFXT[7]).pal;
    if(cm===0){for(let i=0;i<3;i++)lateDo(i*.03,()=>vfx.push({k:'iline',x:px-Math.cos(a)*30,y:py-Math.sin(a)*30+i*5-5,x2:px+Math.cos(a)*(d.r+20),y2:py+Math.sin(a)*(d.r+20)+i*5-5,t:.12,m:.12}))}
    else if(cm===1)burst(px+Math.cos(a)*40,py+4,['#fff',wp[1]||'#fff'],5,90);
    else{lateDo(.1,()=>{xcut(px+Math.cos(a)*50,py,PALX.gold);burst(px,py,['#fff','#ffd34d'],24,220,-20)})}

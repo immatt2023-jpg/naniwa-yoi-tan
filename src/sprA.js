@@ -1,7 +1,7 @@
 /* ===== SPR: procedural pixel-art library (all sprites face RIGHT) ===== */
 const SPR=(()=>{
 const cache=new Map(),wmW=new WeakMap(),wmF=new WeakMap();
-const CW={};let PORT=null;try{for(const t of[0,1,2,3,4,5,6,7,8,9,10,11,12,13]){const a=ASSETS[t];if(!a)continue;const frs=a.fr||[a.hand],ims=frs.map(()=>new Image()),ic=new Image(),o={im:ims[0],ims,ic,a,ok:false};let n=0;ims.forEach((im,k)=>{im.onload=()=>{if(++n===ims.length){o.ok=true;for(const k of[...cache.keys()])if(/^I?Wsamurai/.test(k))cache.delete(k);try{for(const k in IUC)delete IUC[k]}catch(e){}}};im.src=frs[k]});ic.src=a.icon;CW[t]=o}PORT=new Image();PORT.src=ASSETS.por}catch(e){}
+const CW={};let PORT=null;try{for(const t of[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]){const a=ASSETS[t];if(!a)continue;const frs=a.fr||[a.hand],ims=frs.map(()=>new Image()),ic=new Image(),o={im:ims[0],ims,ic,a,ok:false};let n=0;ims.forEach((im,k)=>{im.onload=()=>{if(++n===ims.length){o.ok=true;for(const k of[...cache.keys()])if(/^I?Wsamurai/.test(k))cache.delete(k);try{for(const k in IUC)delete IUC[k]}catch(e){}}};im.src=frs[k]});ic.src=a.icon;CW[t]=o}PORT=new Image();PORT.src=ASSETS.por}catch(e){}
 let X;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;return[c,x]};
 const R=(x,y,w,h,c)=>{if(w<=0||h<=0)return;X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};

@@ -120,15 +120,16 @@ function redeem(){const v=$('codeIn').value.trim().toUpperCase().replace(/\s/g,'
 /* ================= 武器專屬特效 ================= */
 const WPAL={pink:['#fff0f8','#ff9ad0','#b84a8a'],bflame:['#e0f4ff','#4aa0ff','#1a2a9a'],blood:['#ffd0d0','#e04a5a','#8a1a2a'],crim:['#fff0e0','#ff4a4a','#7a0a1a'],vthun:['#ffffff','#d89aff','#6a2ab0'],cryst:['#f0e0ff','#a06aff','#5a2aa0'],phx:['#fff6c0','#ff7a4a','#c02a2a'],plain:['#ffffff','#e0e8f0','#8a98a8']};
 WPAL.gold=['#fff8d0','#ffd34d','#a8761a'];WPAL.ice=['#f0faff','#7ad0ff','#2a5aa0'];
-const WFXT=[{pal:WPAL.plain},{pal:WPAL.pink},{pal:WPAL.bflame},{pal:WPAL.blood},{pal:WPAL.crim},{pal:WPAL.vthun},{pal:WPAL.cryst},{pal:WPAL.phx},{pal:WPAL.pink},{pal:WPAL.crim},{pal:WPAL.gold},{pal:WPAL.ice},{pal:WPAL.vthun},{pal:WPAL.ice}];
+const WFXT=[{pal:WPAL.plain},{pal:WPAL.pink},{pal:WPAL.bflame},{pal:WPAL.blood},{pal:WPAL.crim},{pal:WPAL.vthun},{pal:WPAL.cryst},{pal:WPAL.phx},{pal:WPAL.pink},{pal:WPAL.crim},{pal:WPAL.gold},{pal:WPAL.ice},{pal:WPAL.vthun},{pal:WPAL.ice},{pal:WPAL.gold}];
 const wfx=()=>WFXT[Math.min(WFXT.length-1,me.eq.w|0)];
 const FXI={};for(const k in FXS){const i=new Image();i.src=FXS[k].u;FXI[k]=i}
 function spFx(n,x,y,a,w,t,fy,fl){vfx.push({k:'sp',n,x,y,a,w,t:t||.3,m:t||.3,fy:!!fy,fl:!!fl})}
-const RINGF={1:'cres2_P',2:'cres2',3:'ring2_K',4:'cres2_K',6:'ring2',7:'ring2_Y',8:'cres2_P',9:'ring2_K',10:'ring2_Y',11:'cres2',12:'cres2_P',13:'n_sky1'};
-const WSP=[null,['bf','n_cresC','bf'],['islash','n_cresB','n_crossF'],['claw_K','n_smokeD','claw_K'],['rect_R','n_lightE','n_crossF'],['ringA','n_cresA','ringC'],['n_iceS','n_iceS','n_boltQ'],['n_fireR','cres_R','n_streakG'],['n_purH','n_purX','spike_P'],['n_purT','n_darkU','spike_K'],['n_whiteZ','n_whiteAF','n_boltQ'],['n_iceY','n_blueAE','n_crossF'],['n_purH','n_purX','n_darkU'],['n_sky4','n_sky3','n_sky2']];
-function wfxSp(cm,px,py,a,r,fin,tw){const t=Math.min(13,(tw===undefined?me.eq.w:tw)|0),s=WSP[t];if(!s)return;if(fin&&RINGF[t])spFx(RINGF[t],px,py-2,0,r*1.45,.55,false,Math.cos(a)<0);const n=s[cm];if(n.startsWith('ring')){spFx(n,px,py-4,0,r*(fin?1.5:1.2),fin?.5:.38,false,Math.cos(a)<0);return}const ca=Math.cos(a),sa=Math.sin(a),big=/^spike/.test(n)?1.05:/^(beam|bf)/.test(n)?1.25:/^claw/.test(n)?.5:.95,d=n.startsWith('claw')?.62:.55;
+const RINGF={1:'cres2_P',2:'cres2',3:'ring2_K',4:'cres2_K',6:'ring2',7:'ring2_Y',8:'cres2_P',9:'ring2_K',10:'ring2_Y',11:'cres2',12:'cres2_P',13:'n_sky1',14:'ring2_Y'};
+const WSP=[null,['bf','n_cresC','bf'],['islash','n_cresB','n_crossF'],['claw_K','n_smokeD','claw_K'],['rect_R','n_lightE','n_crossF'],['ringA','n_cresA','ringC'],['n_iceS','n_iceS','n_boltQ'],['n_fireR','cres_R','n_streakG'],['n_purH','n_purX','spike_P'],['n_purT','n_darkU','spike_K'],['n_whiteZ','n_whiteAF','n_boltQ'],['n_iceY','n_blueAE','n_crossF'],['n_purH','n_purX','n_darkU'],['n_sky4','n_sky3','n_sky2'],['cres2_Y','cres2_Y','spike_Y']];
+function wfxSp(cm,px,py,a,r,fin,tw){const t=Math.min(14,(tw===undefined?me.eq.w:tw)|0),s=WSP[t];if(!s)return;if(fin&&RINGF[t])spFx(RINGF[t],px,py-2,0,r*1.45,.55,false,Math.cos(a)<0);const n=s[cm];if(n.startsWith('ring')){spFx(n,px,py-4,0,r*(fin?1.5:1.2),fin?.5:.38,false,Math.cos(a)<0);return}const ca=Math.cos(a),sa=Math.sin(a),big=/^spike/.test(n)?1.05:/^(beam|bf)/.test(n)?1.25:/^claw/.test(n)?.5:.95,d=n.startsWith('claw')?.62:.55;
  spFx(n,px+ca*r*d,py+sa*r*d,a,r*big*(fin?1.25:1),fin?.4:.3,cm===1);if(t>=6&&fin)spFx('burst',px+ca*r*.3,py,a,r*.9,.4);if(t===1&&fin)spFx('bf',px,py,a+3.14,r*1.25,.4)}
-function wfxAtk(cm,px,py,a,r,fin,tw){wfxSp(cm,px,py,a,r,fin,tw);const t=Math.min(13,(tw===undefined?me.eq.w:tw)|0),p=(WFXT[t]||WFXT[7]).pal,ca=Math.cos(a),sa=Math.sin(a);
+function wfxAtk(cm,px,py,a,r,fin,tw){wfxSp(cm,px,py,a,r,fin,tw);const t=Math.min(14,(tw===undefined?me.eq.w:tw)|0),p=(WFXT[t]||WFXT[7]).pal,ca=Math.cos(a),sa=Math.sin(a);
+ if(t===14){for(let i=0;i<22;i++)lateDo(i*.01,()=>parts.push({x:px+ca*(14+i*7)+rnd(-8,8),y:py+sa*(14+i*7)+rnd(-8,8),vx:rnd(-40,40),vy:rnd(-60,-10),t:.9,m:.9,c:pick(['#fff0b0','#ffd060','#ffffff']),g:-20,s:2}));if(fin){vRing(px,py,r*1.2,WPAL.gold,.5);shake(4)}return}
  if(t===0){burst(px+ca*r*.6,py+sa*r*.6,['#fff','#c8d0d8'],4,70);return}
  if(t===1){for(let i=0;i<10;i++)lateDo(i*.015,()=>parts.push({x:px+ca*(20+i*8),y:py+sa*(20+i*8),vx:rnd(-40,40),vy:rnd(-50,-10),t:.8,m:.8,c:pick(p),g:20,s:2}));return}
  if(t===2){for(let i=0;i<12;i++)lateDo(i*.012,()=>parts.push({x:px+ca*(16+i*7)+rnd(-6,6),y:py+sa*(16+i*7)+rnd(-6,6),vx:rnd(-12,12),vy:rnd(-70,-30),t:.9,m:.9,c:pick(p),g:-30,s:2}));return}
@@ -137,11 +138,11 @@ function wfxAtk(cm,px,py,a,r,fin,tw){wfxSp(cm,px,py,a,r,fin,tw);const t=Math.min
  if(t===5){for(let i=0;i<12;i++){const aa=Math.random()*6.28;parts.push({x:px+Math.cos(aa)*r*.8,y:py+Math.sin(aa)*r*.5,vx:Math.cos(aa)*40,vy:Math.sin(aa)*30-20,t:.5,m:.5,c:pick(p),g:0,s:2})}return}
  if(t===6){vRays(px+ca*50,py+sa*50,r*.9,p,.3,10);for(let i=0;i<8;i++)parts.push({x:px+ca*(20+i*12),y:py+sa*(20+i*12),vx:Math.cos(a+rnd(-1,1))*90,vy:Math.sin(a+rnd(-1,1))*90,t:.5,m:.5,c:pick(p),g:0,s:2});return}
  if(t===7){for(let i=0;i<14;i++){const aa=Math.random()*6.28;parts.push({x:px+Math.cos(aa)*r*.7,y:py+Math.sin(aa)*r*.5,vx:0,vy:-rnd(40,90),t:.8,m:.8,c:pick(p),g:-20,s:2})}}}
-function wForceCrit(){if((me.eq.w|0)===0&&(me.tc|0)>=5){me.tc=0;me.tcF=1;return true}return false}
+function wForceCrit(o){if((me.eq.w|0)===14&&o&&o.fin){me.tcF=1;return true}if((me.eq.w|0)===0&&(me.tc|0)>=5){me.tc=0;me.tcF=1;return true}return false}
 function wTraitMul(e,crit){const t=me.eq.w|0,B=ET[e.t].boss;let m=1;
  if(t===0&&crit&&me.tcF){m*=1.5;me.tcF=0}
- if(t===2&&e.slow>0)m*=1.2;if(t===4&&B)m*=1.25;if(t===9&&me.hp<me.mhp*.5)m*=1.4;return m}
-function wfxHit(e,o,d){const t=Math.min(13,me.eq.w|0),r=Math.random();o=Object.assign({},o);o.hc=o.hc||WFXT[t].pal;const A=atkNow(),pal=WFXT[t].pal,ex=e.x,ey=e.y-e.r*.8;
+ if(t===14)m*=1.25;if(t===2&&e.slow>0)m*=1.2;if(t===4&&B)m*=1.25;if(t===9&&me.hp<me.mhp*.5)m*=1.4;return m}
+function wfxHit(e,o,d){const t=Math.min(14,me.eq.w|0),r=Math.random();o=Object.assign({},o);o.hc=o.hc||WFXT[t].pal;const A=atkNow(),pal=WFXT[t].pal,ex=e.x,ey=e.y-e.r*.8;
  me.tc=(me.tc|0)+1;d=d|0;
  const heal=f=>{if(!me.dead)me.hp=Math.min(me.mhp,me.hp+Math.max(1,d*f))};
  const extra=(m,dl)=>lateDo(dl,()=>{if(e.dead||enchHit.busy)return;enchHit.busy=1;hitE(e,m,{hc:pal,noRage:1});enchHit.busy=0});
@@ -161,6 +162,13 @@ function wfxHit(e,o,d){const t=Math.min(13,me.eq.w|0),r=Math.random();o=Object.a
  else if(t===11){o.slow=Math.max(o.slow||0,1);burst(ex,ey,['#cfeaff','#ffffff','#6ac0f0'],6,120);if(me.tc%5===0){o.stun=1.5;o.slow=2;big(e.x,e.y,110,6,.2,.07);float(ex,ey-28,'凍結!!','#cfeaff',true);area(90,.4,{slow:2});for(let i=0;i<14;i++)parts.push({x:e.x+rnd(-30,30),y:e.y-rnd(0,40),vx:rnd(-80,80),vy:rnd(-160,-40),t:.9,m:.9,c:pick(['#cfeaff','#ffffff','#6ac0f0']),g:320,s:3})}}
  else if(t===12){heal(.03);burst(ex,ey,['#b89aff','#ffffff','#5a2ab0'],6,130);if(r<.25){float(ex,ey-28,'分魂追擊!','#b89aff',true);extra(.6,.1);extra(.6,.22);vShock(me.x,me.y-10,60,pal,.3);for(let i=0;i<4;i++)lateDo(i*.07,()=>{(me.ghosts=me.ghosts||[]).push({x:me.x+(i%2?1:-1)*(14+i*8),y:me.y,f:me.face,t:.35});burst(e.x+rnd(-20,20),e.y-rnd(0,24),pal,6,160)});vSlash(e.x,e.y-10,rnd(0,6),70,pal,2.4,.25)}}
  else if(t===13){o.slow=Math.max(o.slow||0,1.2);e.fr=(e.fr|0)+1;burst(ex,ey,['#9ad0ff','#ffffff','#4a8aff'],8,140);if(e.fr>=3){e.fr=0;big(e.x,e.y,130,9,.35,.09);float(ex,ey-30,'蒼穹冰爆!!','#9ad0ff',true);for(let i=0;i<6;i++)vSlash(e.x,e.y-8,i*1.047,90,pal,2.4,.3);area(90,2.5,{stun:.6})}else{float(ex,ey-24,'霜痕×'+e.fr,'#9ad0ff');vShock(ex,ey,30+e.fr*10,pal,.25)}}
+ else if(t===14){heal(.04);const a0=Math.atan2(e.y-me.y,e.x-me.x),G=['#fff0b0','#ffd060','#ffffff'];
+  extra(.7,.06);vShock(ex,ey,44,pal,.25);burst(ex,ey,G,14,220);for(let i=0;i<2;i++)vfx.push({k:'iline',x:ex-40,y:ey-16+i*10,x2:ex+40,y2:ey+8+i*10,t:.14,m:.14});
+  if(o.fin){big(e.x,e.y,170,12,.5,.1);for(let i=0;i<6;i++)vSlash(e.x,e.y-8,i*1.047+.3,150,pal,2.6,.4);float(ex,ey-34,'斬盡・終焉!!!','#ffe890',true);area(260,4,{stun:.5})}
+  if(r<.2){float(ex,ey-28,'幻影分身!','#fff0b0',true);for(let i=0;i<3;i++){extra(.8,.08+i*.1);lateDo(i*.07,()=>{(me.ghosts=me.ghosts||[]).push({x:me.x+(i-1)*26,y:me.y+(i%2?6:-6),f:me.face,t:.4});vSlash(e.x+rnd(-20,20),e.y-10,rnd(0,6),80,pal,2.4,.25);burst(e.x+rnd(-20,20),e.y-rnd(0,24),G,6,170)})}}
+  if(me.tc%7===0&&!enchHit.busy){float(ex,ey-40,'空間斬裂!!','#ffffff',true);const ca=Math.cos(a0),sa=Math.sin(a0);enchHit.busy=1;for(const q of vis()){const dx=q.x-me.x,dy=q.y-me.y,fw=dx*ca+dy*sa,pp=Math.abs(-dx*sa+dy*ca);if(fw>-30&&fw<460&&pp<50+q.r)hitE(q,3,{stun:.8,hc:pal,noRage:1})}enchHit.busy=0;
+   for(let i=0;i<16;i++)lateDo(i*.012,()=>{const k=30+i*28;vShock(me.x+ca*k,me.y-8+sa*k,36,pal,.3);burst(me.x+ca*k,me.y-8+sa*k,G,5,180)});vRays(me.x+ca*200,me.y-8+sa*200,220,pal,.5,16);shake(11);gs.flash=Math.max(gs.flash,.45);gs.hs=Math.max(gs.hs,.08)}
+  if(me.tc%15===0){me.dom={t:6,x:me.x,y:me.y,tick:0};me.buff.atk=Math.max(me.buff.atk||0,6);float(me.x,me.y-50,'無雙領域・展開!!','#ffe890',true);big(me.x,me.y,200,10,.5,.1)}}
  return o}
 function wfxShoot(x,y,a){const t=Math.min(7,me.eq.w|0);if(t<1)return;const p=WFXT[t].pal;burst(x,y,p,3+t,80+t*8);if(t>=3)vShock(x,y,20+t*3,p,.2)}
 

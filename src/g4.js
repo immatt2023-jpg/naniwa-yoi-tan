@@ -341,6 +341,7 @@ $('menuSave').onclick=async()=>{if(!acct){toast('訪客無法存檔(請先登入
 const bx=(t,f)=>{const b=document.createElement('button');b.className='mb';b.textContent=t;b.onclick=f;$('menu').appendChild(b)};
 bx('副本',()=>$('menuTrain').click());
 bx('教學',()=>showTut());
+bx('活動',()=>showEvt());
 bx('匯出存檔',async()=>{if(!acct){toast('訪客無法存檔');return}await saveNow();const t=JSON.stringify(acct),u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='naniwa_'+acct.name+'.json';a.click();toast('已匯出存檔檔案')});
 bx('匯入存檔',()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const r=JSON.parse(await i.files[0].text());if(!r||!r.name||!r.save)throw 0;await Store.write(r.name,r);toast('已匯入帳號「'+r.name+'」,請登出後重新登入',true)}catch(e){toast('匯入失敗:檔案格式不對')}};i.click()});
 $('menuOut').onclick=async()=>{try{await Promise.race([saveNow(),new Promise(r=>setTimeout(r,3000))])}catch(e){}location.reload()};
@@ -383,6 +384,19 @@ function tutPages(){const t=document.body.classList.contains('touch');return[
  ['⑤ 存檔與連線','<p>遊戲會自動存檔,選單也有手動「存檔」,可<b>匯出/匯入存檔</b>備份。</p><p>主選單「開創世界」取得<b>世界代碼</b>,朋友輸入代碼即可一起冒險(GitHub 版為 P2P 連線)。</p><p>隨時可從選單「教學」重看這份說明。祝武運昌隆!</p>']]}
 function showTut(pg){const P=tutPages();tutPg=Math.max(0,Math.min(P.length-1,pg==null?0:pg));const [h,b]=P[tutPg];$('tut').style.display='flex';$('tutT').textContent=h;$('tutB').innerHTML=b;$('tutN').textContent=(tutPg+1)+' / '+P.length;$('tutP').style.visibility=tutPg?'visible':'hidden';$('tutNx').textContent=tutPg===P.length-1?'開始冒險':'下一頁'}
 function closeTut(){$('tut').style.display='none';me.flags.tut=1;dirty()}
+
+const EVT_CODE='MUSOU-TENTUI-550';
+function evtRefresh(){const n=me.bag.tticket|0;$('evtB').innerHTML='<p><b>天墜・無雙</b>(攻擊 +550,六大特性)<br>任務:擊敗任何敵人,<b>2%</b>機率掉落「天堂門票」。<br>用門票抽獎,每抽 <b>1%</b> 機率獲得天墜・無雙。</p><p>持有門票:<b>'+n+'</b> 張 ｜ 累計取得:'+(me.flags.tkTot|0)+' ｜ 累計抽獎:'+(me.flags.pulls|0)+(has('w_samurai_14')||(me.eq.w|0)===14?' ｜ <b>已擁有天墜・無雙</b>':'')+'</p><p style="opacity:.7;font-size:12px">未中獎品:金幣、經驗、妖王之魂。重複抽中改為 100000G。</p>';$('evt1').disabled=n<1;$('evt10').disabled=n<10}
+function evtLog(t){const d=document.createElement('div');d.innerHTML=t;$('evtLog').prepend(d)}
+function evtPull(){me.bag.tticket=(me.bag.tticket|0)-1;if(me.bag.tticket<=0)delete me.bag.tticket;me.flags.pulls=(me.flags.pulls|0)+1;const r=Math.random()*100;let s;
+ if(r<1){if(has('w_samurai_14')||(me.eq.w|0)===14){addGold(100000,true);s='<b style="color:#ffd34d">★ 天墜・無雙(已擁有,轉為 100000G)</b>'}else{addItem('w_samurai_14');s='<b style="color:#ffd34d">★★★ 天墜・無雙!!!(已放入背包)</b>';toast('獲得「天墜・無雙」!',true);shake(10);gs.flash=.6;burst(me.x,me.y-14,['#fff0b0','#ffd060','#fff'],50,260)}}
+ else if(r<39){addGold(1500,true);s='金幣 1500G'}else if(r<69){addGold(4000,true);s='金幣 4000G'}else if(r<84){gain(2000,true);s='經驗 +2000'}else if(r<89){addItem('bsoul');s='妖王之魂 ×1'}else{addGold(20000,true);s='金幣 20000G'}
+ dirty();return s}
+function showEvt(){$('evt').style.display='flex';evtRefresh()}
+$('evtX').onclick=()=>{$('evt').style.display='none'};
+$('evt1').onclick=()=>{if((me.bag.tticket|0)<1)return;evtLog('抽獎:'+evtPull());evtRefresh()};
+$('evt10').onclick=()=>{if((me.bag.tticket|0)<10)return;const a=[];for(let i=0;i<10;i++)a.push(evtPull());evtLog('十連:'+a.join('、'));evtRefresh()};
+$('evtGo').onclick=()=>{const c=$('evtCode').value.trim().toUpperCase();if(!c)return;if(c===EVT_CODE){if(has('w_samurai_14')||(me.eq.w|0)===14){evtLog('你已擁有天墜・無雙。')}else{addItem('w_samurai_14');dirty();evtLog('<b style="color:#ffd34d">兌換成功!獲得「天墜・無雙」(已放入背包)</b>');toast('獲得「天墜・無雙」!',true);shake(10);gs.flash=.6;burst(me.x,me.y-14,['#fff0b0','#ffd060','#fff'],50,260)}$('evtCode').value=''}else evtLog('無效的兌換碼。');evtRefresh()};
 $('tutP').onclick=()=>showTut(tutPg-1);$('tutNx').onclick=()=>{if(tutPg>=tutPages().length-1)closeTut();else showTut(tutPg+1)};$('tutX').onclick=closeTut;
 requestAnimationFrame(frame);
 })();
