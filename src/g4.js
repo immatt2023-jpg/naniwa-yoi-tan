@@ -77,7 +77,7 @@ function drawNpc(n){const sp=n.look,p=SPR.person(sp),fl=n.dir<0,fr=n.mv?p.walk[M
  if(mark){const by=SY(n.y)-p.ay-6+Math.round(Math.sin(time*5)*2);txt(mark,SX(n.x),by,mark==='!'?'#ffd34d':'#7ad0ff',F14)}
  else if(n.shop){const ic=SPR.iconItem(n.shop==='gem'?'coin':n.shop==='smith'?'potion':'package');ctx.drawImage(ic,SX(n.x)-9,SY(n.y)-p.ay-16+Math.round(Math.sin(time*4)*1))}
  if(d<84||n.main&&d<150)txt(n.name,SX(n.x),SY(n.y)-p.ay-(mark?18:4),n.main?'#ffd34d':'#f0e6d0',F8)}
-function drawRemote(r){const spec=personSpec(r);drawActor({x:r.x,y:r.y,spec,face:r.f,mv:r.mv,wk:r.wk,atk:0,cls:r.c,w:r.w,mt:r.mt,seed:1});txt(r.n,SX(r.x),SY(r.y)-48-(r.mt?10:0),'#8ad8ff',F8)}
+function drawRemote(r){const spec=personSpec(r);drawActor({hero:1,hd:r.hd,aim:r.atk>0?r.aim:undefined,am:r.am||.3,x:r.x,y:r.y,spec,face:r.f,mv:r.mv,wk:r.wk,atk:r.atk||0,cls:r.c==='samurai'?'samurai':'samurai',w:r.w,mt:r.mt,seed:1});txt(r.n,SX(r.x),SY(r.y)-48-(r.mt?10:0),'#8ad8ff',F8)}
 function drawProp(o,k){const p=SPR.prop(k);blit(p.c,o.x,o.y,p.ax,p.ay)}
 
 /* ---- 特效繪製 ---- */
@@ -148,10 +148,10 @@ function drawScene(){tclear();
  for(const n of nearNpcs())if(n.x>CX-40&&n.x<CX+LW+40&&n.y>CY-40&&n.y<CY+LH+60)ents.push({y:n.y,f:()=>drawNpc(n)});
  for(const e of vis())if(e.x>CX-120&&e.x<CX+LW+120&&e.y>CY-120&&e.y<CY+LH+160)ents.push({y:e.y,f:()=>drawEnemy(e)});
  for(const r of remotes.values())if(r.sc===me.sc)ents.push({y:r.y,f:()=>drawRemote(r)});
- for(const a of allies)ents.push({y:a.y,f:()=>{if(a.k==='clone'){ctx.globalAlpha=.7;drawActor({x:a.x,y:a.y,spec:personSpec(me),face:a.face||1,mv:1,wk:time*8,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:0});ctx.globalAlpha=1}else{const im=SPR.crane(Math.floor(time*8)%2);ctx.drawImage(im,SX(a.x)-11,SY(a.y)-9+Math.round(Math.sin(time*6+a.ang)*2));ctx.globalAlpha=.3;disc(SX(a.x),SY(a.y),9,'#ffd34d');ctx.globalAlpha=1}}});
+ for(const a of allies)ents.push({y:a.y,f:()=>{if(a.k==='clone'){ctx.globalAlpha=.7;drawActor({hero:1,hd:me.eq.h,x:a.x,y:a.y,spec:personSpec(me),face:a.face||1,mv:1,wk:time*8,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:0});ctx.globalAlpha=1}else{const im=SPR.crane(Math.floor(time*8)%2);ctx.drawImage(im,SX(a.x)-11,SY(a.y)-9+Math.round(Math.sin(time*6+a.ang)*2));ctx.globalAlpha=.3;disc(SX(a.x),SY(a.y),9,'#ffd34d');ctx.globalAlpha=1}}});
  if(me.eq.p&&PET[me.eq.p])ents.push({y:pet.y,f:()=>{const p=SPR.pet(me.eq.p);blit(p.frames[Math.floor(pet.fr)%2],pet.x,pet.y,p.ax,p.ay,(pet.fc||me.face)<0)}});
  if(me.ghost){const gh=me.ghost,gx=me.x-26*me.face,gy=me.y-4+Math.sin(time*3)*2;ents.push({y:gy+.3,f:()=>{ctx.globalAlpha=.25+.1*Math.sin(time*6);ctx.fillStyle=gh.c;ctx.beginPath();ctx.ellipse(SX(gx),SY(gy)-14,18,26,0,0,6.2832);ctx.fill();ctx.globalAlpha=Math.min(.6,gh.t);drawActor({x:gx,y:gy,spec:personSpec(me),face:me.face,mv:0,wk:0,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:0,ga:.6,seed:0});ctx.globalAlpha=1}})}
- if(me.ghosts)for(const g of me.ghosts)ents.push({y:g.y-.2,f:()=>{drawActor({x:g.x,y:g.y,spec:personSpec(me),face:g.f,mv:0,wk:0,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:1,mt:g.mt||'',ga:.32*g.t/.22,seed:0})}});
+ if(me.ghosts)for(const g of me.ghosts)ents.push({y:g.y-.2,f:()=>{drawActor({hero:1,x:g.x,y:g.y,spec:personSpec(me),face:g.f,mv:0,wk:0,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:1,mt:g.mt||'',ga:.32*g.t/.22,seed:0})}});
  if(!me.dead||me.dead>2.8)ents.push({y:me.y+.1,f:()=>{drawActor(actorMe());if(me.ga>0){ctx.globalAlpha=me.ga*.8;ctx.strokeStyle='#fff6c0';ctx.beginPath();ctx.ellipse(SX(me.x),SY(me.y)-14,16+(.4-me.ga)*30,20+(.4-me.ga)*30,0,0,6.2832);ctx.stroke();ctx.globalAlpha=1}
   if(me.guard>0){ctx.globalAlpha=.35+.15*Math.sin(time*10);ctx.strokeStyle='#ffd34d';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(SX(me.x),SY(me.y)-12,20,24,0,0,6.2832);ctx.stroke();ctx.globalAlpha=1}
   if(me.buff.atk>0&&Math.random()<.3)parts.push({x:me.x+rnd(-8,8),y:me.y-10,vx:0,vy:-40,t:.5,m:.5,c:'#ff6a5a',g:0,s:1});
@@ -322,6 +322,7 @@ async function begin(mode,code){const msg=$('smsg');
  else{isHost=true;nr=null}
  gs.mode='play';$('start').style.display='none';for(const id of['hud','side','menu'])$(id).hidden=false;lastHot='';enemies.length=0;eById.clear();
  if(isHost)seedWorld();cam.x=me.x-LW/2;cam.y=me.y-LH/2;pet.x=me.x;pet.y=me.y;syncQuest();updQuest();gs.saveT=3;dirty();
+ if(!me.flags.tut)setTimeout(()=>{if(gs.mode==='play')showTut()},700);
  if(!me.flags.seen){me.flags.seen=1;toast(document.body.classList.contains('touch')?'左下搖桿移動 ・ 右下「攻」普攻 ・ 技能鈕放技能':'WASD 移動 ・ J 攻擊 ・ 空白/1–4 技能 ・ E 互動 ・ R 上馬 ・ Shift 閃避(騎乘時衝刺) · F 祖靈 · U 修行 ・ Q 任務 ・ M 地圖')}}
 
 /* ================= 事件綁定 ================= */
@@ -339,6 +340,7 @@ $('menuBag').onclick=()=>toggleUI('bag');$('menuSkill').onclick=()=>toggleUI('sk
 $('menuSave').onclick=async()=>{if(!acct){toast('訪客無法存檔(請先登入帳號)',true);return}toast('存檔中…');const b0=$('menuSave');b0.textContent='存檔中…';let se='';try{await Promise.race([saveNow(),new Promise(r=>setTimeout(r,6000))])}catch(e){se=e&&e.message||String(e)}b0.textContent='存檔';if(se){toast('存檔錯誤:'+se,true);return}const ok=Store.localOk,cl=Store.cloudOk;toast(ok||cl?'已存檔'+(ok?'(本機)':'')+(cl?'(雲端)':Store.coll?'(雲端失敗)':''):'存檔失敗:瀏覽器不允許儲存('+(LS.err||Store.cerr||'未知')+')。請用「匯出存檔」備份',true)};
 const bx=(t,f)=>{const b=document.createElement('button');b.className='mb';b.textContent=t;b.onclick=f;$('menu').appendChild(b)};
 bx('副本',()=>$('menuTrain').click());
+bx('教學',()=>showTut());
 bx('匯出存檔',async()=>{if(!acct){toast('訪客無法存檔');return}await saveNow();const t=JSON.stringify(acct),u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='naniwa_'+acct.name+'.json';a.click();toast('已匯出存檔檔案')});
 bx('匯入存檔',()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const r=JSON.parse(await i.files[0].text());if(!r||!r.name||!r.save)throw 0;await Store.write(r.name,r);toast('已匯入帳號「'+r.name+'」,請登出後重新登入',true)}catch(e){toast('匯入失敗:檔案格式不對')}};i.click()});
 $('menuOut').onclick=async()=>{try{await Promise.race([saveNow(),new Promise(r=>setTimeout(r,3000))])}catch(e){}location.reload()};
@@ -369,6 +371,18 @@ function frame(now){let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
 resize();showStep('stAuth');
 {const last_=LS.get('naniwa2:last');if(last_)$('uName').value=last_}
 Store.init();
-window.__game={toggleEquip,hotbar,skBuff,wfxAtk,learn,TREE,get cur(){return cur},scn,openShop,buy,dodge,deathFx,bumpCombo,applyHit,dgOpen,doAdv,doAwk,doSchool,doEnch,doSpi,summonSpirit,addRage,DG,DGC,recalc,st,snapshot,applySave,vis,UI,renderUI,FLOWERS,CATSPOT,CHESTS,personSpec,frameOf,actorMe,SPR:SPR,me,gs,enemies,npcs,B,CHESTS,begin,acct:()=>acct,newChar,cast:castSlot,gain,addGold,toggleUI,closeUI,talk,interact,learn,buy,useItem,enterB,leaveB,time:()=>time,hostStep,focusT,scriptFor,zoneAt,ZONES,ET,hitsSolid,WORLD,saveNow,doRegister,doLogin,selCls:c=>{selCls=c}};
+window.__game={remotes,toggleEquip,hotbar,skBuff,wfxAtk,learn,TREE,get cur(){return cur},scn,openShop,buy,dodge,deathFx,bumpCombo,applyHit,dgOpen,doAdv,doAwk,doSchool,doEnch,doSpi,summonSpirit,addRage,DG,DGC,recalc,st,snapshot,applySave,vis,UI,renderUI,FLOWERS,CATSPOT,CHESTS,personSpec,frameOf,actorMe,SPR:SPR,me,gs,enemies,npcs,B,CHESTS,begin,acct:()=>acct,newChar,cast:castSlot,gain,addGold,toggleUI,closeUI,talk,interact,learn,buy,useItem,enterB,leaveB,time:()=>time,hostStep,focusT,scriptFor,zoneAt,ZONES,ET,hitsSolid,WORLD,saveNow,doRegister,doLogin,selCls:c=>{selCls=c}};
+/* ===== 新手教學 ===== */
+let tutPg=0;
+function tutWhere(role){const b=B.find(x=>x.role===role&&x.door);if(!b)return'(地圖上尋找)';const dx=b.door.x-me.x,dy=b.door.y-me.y,n=Math.round(Math.hypot(dx,dy)/T);if(n<4)return'就在你附近';const a=Math.atan2(dy,dx),dirs=['東','東南','南','西南','西','西北','北','東北'],d=dirs[(Math.round(a/(Math.PI/4))+8)%8];return'位在你的'+d+'方,約 '+n+' 格(小地圖 M 上標有「'+({gem:'寶',smith:'鍛',gear:'裝',stable:'騎',dojo:'道',tea:'茶'}[role]||ROLEN[role])+'」)'}
+function tutPages(){const t=document.body.classList.contains('touch');return[
+ ['① 基本操作',t?'<p><b>左下搖桿</b>移動,<b>右下「攻」</b>普攻,旁邊的技能鈕放技能,靠近人物/門會出現互動鈕。</p><p>請將手機<b>橫放</b>遊玩;右上選單可存檔、匯出存檔、開背包與任務。</p>':'<p><b>WASD</b> 移動 ・ <b>J</b> 普攻 ・ <b>空白 / 1–4</b> 放技能 ・ <b>E</b> 互動/進門 ・ <b>R</b> 上馬 ・ <b>Shift</b> 閃避(騎乘時衝刺)</p><p><b>F</b> 祖靈 ・ <b>U</b> 修行(技能樹) ・ <b>Q</b> 任務 ・ <b>M</b> 地圖。</p>'+'<p>你是一名黑衣浪人。按住方向攻擊會朝該方向揮刀。</p>'],
+ ['② 戰鬥與成長','<p>普攻連按會形成連擊,<b>第 3 下是終結技</b>(範圍更大、傷害更高)。</p><p>升級獲得屬性與<b>技能點</b>,到「修行」學技能;技能欄<b>最多帶 4 個</b>,部分技能附帶增益。</p><p><b>閃避</b>有短暫無敵。血量低時別硬撐,可以回城下町茶屋/用寶玉補給。</p><p>武器可在背包<b>附魔</b>,而且<b>每把武器各自附魔</b>。</p>'],
+ ['③ 各商店在哪','<p><b>鍛冶屋</b>(買刀、合成名刀、妖刀試煉):'+tutWhere('smith')+'</p><p><b>裝束屋</b>(頭盔/面具,有動態特效):'+tutWhere('gear')+'</p><p><b>寶玉屋</b>(一次性強化寶玉):'+tutWhere('gem')+'</p><p><b>坐騎屋</b>(坐騎與寵物):'+tutWhere('stable')+'</p><p><b>道場</b>(宮本師範):'+tutWhere('dojo')+'</p><p style="opacity:.8">走到門口按 E(手機按互動鈕)進入;NPC 頭上的 <b>?</b> 是可接任務、<b>!</b> 是可交任務。</p>'],
+ ['④ 副本、素材與名刀','<p>選單的<b>「副本」</b>可進入 5 個副本,三種難度(常/修羅/羅刹)。副本怪血量極高,Boss 更強,建議組隊。</p><p>部分名刀只能由副本掉落(<b>機率 15%</b>);Boss 有 <b>10%</b> 掉「妖王之魂」,是合成名刀的素材。</p><p>野外的<b>彼岸花</b>可採集,也是任務與合成材料。聽說城外有位神祕旅人,身懷一把冰藍的名刀……</p>'],
+ ['⑤ 存檔與連線','<p>遊戲會自動存檔,選單也有手動「存檔」,可<b>匯出/匯入存檔</b>備份。</p><p>主選單「開創世界」取得<b>世界代碼</b>,朋友輸入代碼即可一起冒險(GitHub 版為 P2P 連線)。</p><p>隨時可從選單「教學」重看這份說明。祝武運昌隆!</p>']]}
+function showTut(pg){const P=tutPages();tutPg=Math.max(0,Math.min(P.length-1,pg==null?0:pg));const [h,b]=P[tutPg];$('tut').style.display='flex';$('tutT').textContent=h;$('tutB').innerHTML=b;$('tutN').textContent=(tutPg+1)+' / '+P.length;$('tutP').style.visibility=tutPg?'visible':'hidden';$('tutNx').textContent=tutPg===P.length-1?'開始冒險':'下一頁'}
+function closeTut(){$('tut').style.display='none';me.flags.tut=1;dirty()}
+$('tutP').onclick=()=>showTut(tutPg-1);$('tutNx').onclick=()=>{if(tutPg>=tutPages().length-1)closeTut();else showTut(tutPg+1)};$('tutX').onclick=closeTut;
 requestAnimationFrame(frame);
 })();

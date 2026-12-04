@@ -14,20 +14,21 @@ const ET=[
 for(const E of ET)if(E.boss){E.hp*=5;E.dmg*=3;E.sp*=2;if(E.sl)E.sl.dmg*=3}
 const ezone=t=>t<5?t:ET[t].z;const KEEPSC='ten';
 const WN={samurai:['無名刀','備前長船','青江名刀','村正・紅','童子切安綱','妖刀・紫電','雷切・紫晶','朱雀丸','櫻吹雪','緋炎・羅刹','黃金・天照','氷華・雪走','幽冥・紫煙丸','蒼天・霜牙'],ninja:['苦無','影之忍刀','風魔手裏劍','月影','夜叉丸'],mage:['御幣','檜扇杖','翡翠錫杖','水晶法杖','日輪法杖']};
-const WATK=[0,8,18,32,55,80,115,160,205,255,310,370,450,540],WP=[0,300,900,2600,6500,11000,18000,30000,45000,60000,80000,100000,140000,170000].map(v=>Math.round(v*2.5));
+const WATK=[0,8,18,32,55,80,115,160,205,255,310,370,450,540],WP=[0,300,900,2600,6500,11000,18000,30000,45000,60000,80000,100000,140000,170000].map((v,i)=>Math.round(v*(i===1?2:4)));
 const WDG={6:'nue',7:'yako',8:'yako',9:'oni',10:'tengu',11:'kappa'},WSHOP=5;
 const GEMS=['gem_hp','gem_atk','gem_spd','gem_inv','gem_rev','gem_nuke','gem_xp'];
 const ITEM={
  gem_hp:{n:'紅玉',d:'立刻回復 60% 生命。',c:'#d83a3a',p:80},gem_atk:{n:'蒼玉',d:'60 秒內攻擊力 +40%。',c:'#3a8aff',p:140},gem_spd:{n:'翠玉',d:'60 秒內移動速度 +35%。',c:'#3ad87a',p:110},
  gem_inv:{n:'金玉',d:'8 秒內無敵。',c:'#ffd34d',p:260},gem_rev:{n:'紫玉',d:'持有時,戰敗會自動以半血復活。',c:'#a86aff',p:320,passive:1},
  gem_nuke:{n:'白玉',d:'對附近所有敵人造成 8 倍攻擊的傷害。',c:'#f4f4f4',p:240},gem_xp:{n:'黑玉',d:'120 秒內獲得經驗加倍。',c:'#5a5470',p:180},
- bsoul:{n:'妖王之魂',d:'討伐 Boss 掉落的素材,可向鐵匠合成名刀。',ic:'soul'},yukiletter:{n:'雪音的書信',d:'任務物品:要送給宮本師範的信。',q:1,ic:'letter'},flower:{n:'彼岸花',d:'任務物品:盛開在亡者之地的紅花。',q:1,ic:'flower'},tea:{n:'茶包',d:'任務物品:要送給宮本師範的新茶。',q:1,ic:'tea'},lostcat:{n:'小橘(貓)',d:'任務物品:走失的小貓。',q:1,ic:'cat'},
+ tfeather:{n:'天狗の神羽',d:'烏天狗之嶺的妖怪極低機率(5%)掉落。雪音的試煉素材。',ic:'soul'},kdish:{n:'河童の秘皿',d:'河童淵的妖怪極低機率(5%)掉落。雪音的試煉素材。',ic:'soul'},bsoul:{n:'妖王之魂',d:'討伐 Boss 掉落的素材,可向鐵匠合成名刀。',ic:'soul'},yukiletter:{n:'雪音的書信',d:'任務物品:要送給宮本師範的信。',q:1,ic:'letter'},flower:{n:'彼岸花',d:'任務物品:盛開在亡者之地的紅花。',q:1,ic:'flower'},tea:{n:'茶包',d:'任務物品:要送給宮本師範的新茶。',q:1,ic:'tea'},lostcat:{n:'小橘(貓)',d:'任務物品:走失的小貓。',q:1,ic:'cat'},
  herb:{n:'藥草包',d:'任務物品:要送去鴫野村的藥。',q:1,ic:'herb'},key:{n:'研究所鑰匙',d:'任務物品:通往皇家秘密研究所。',q:1,ic:'key'},bonetag:{n:'烙印骨片',d:'任務物品:骨上刻著御藥園的火烙編號。',q:1,ic:'bone'}};
 for(const c in WN)for(let t=1;t<WN[c].length;t++)ITEM['w_'+c+'_'+t]={n:WN[c][t],d:'武器(+'+WATK[t]+' 攻擊力)。僅限'+CLS[c].n+'裝備。'+(c==='samurai'&&WDG[t]?'【副本限定掉落】':(c==='samurai'&&t===12?'【合成取得:先通過鐵匠的「妖刀的試煉」(通關全副本修羅+主線,Lv.40),再用妖王之魂 ×4 + 彼岸花 ×25 + 80000G 合成】':c==='samurai'&&t===13?'【特殊支線獎勵】':'')),w:[c,t],p:WP[t]};
 const MOUNT={horse:{n:'駿馬',d:'騎乘時移動速度 +35%。',s:.35,p:500},deer:{n:'神鹿',d:'騎乘時移動速度 +45%。',s:.45,p:1500},wolf:{n:'蒼狼',d:'騎乘時移動 +55%,攻擊 +8%。',s:.55,p:2500,m:{dmg:.08}},tiger:{n:'白虎',d:'騎乘時移動 +65%,攻擊 +10%。',s:.65,p:5000,m:{dmg:.1}},dragon:{n:'雲龍',d:'騎乘時移動 +90%,攻擊 +12%。',s:.9,p:12000,m:{dmg:.12}}};
 const PET={fox:{n:'狐',d:'暴擊率 +5%。',p:200,m:{crit:.05}},cat:{n:'招財貓',d:'金幣獲得 +25%。',p:350,m:{gold:.25}},crow:{n:'烏鴉',d:'經驗獲得 +15%。',p:400,m:{xp:.15}},wisp:{n:'鬼火',d:'每秒回復 2 點生命。',p:600,m:{regen:2}},kappa:{n:'小河童',d:'防禦 +5。',p:800,m:{def:5}},tanuki:{n:'狸貓',d:'攻擊力 +12%。',p:1000,m:{dmg:.12}}};
-for(const k in MOUNT)MOUNT[k].p=Math.round(MOUNT[k].p*2.5);for(const k in PET)PET[k].p=Math.round(PET[k].p*2.5);
+for(const k in MOUNT)MOUNT[k].p=Math.round(MOUNT[k].p*4);for(const k in PET)PET[k].p=Math.round(PET[k].p*2.5);
 const GEAR={hat:{n:'黑金笠',d:'旅人的黑金斗笠,微風中輕輕搖曳。防禦 +3、移動速度 +3%。',p:1500,m:{def:3,spd:.03}},fox:{n:'白狐面具',d:'繪著金紋的狐面,閃著點點金光。防禦 +4、暴擊率 +6%。',p:2500,m:{def:4,crit:.06}},pur:{n:'紫電影武盔',d:'暗紫鎧盔,紫電在紋路間流竄。防禦 +8、攻擊力 +6%。',p:4000,m:{def:8,dmg:.06}},blu:{n:'蒼穹銀盔',d:'鑲嵌蒼藍寶玉的銀盔,寶玉會呼吸般發光。防禦 +10、最大生命 +80。',p:6000,m:{def:10,hp:80}},oni:{n:'羅刹鬼盔',d:'血紅雙角的鬼盔,雙眼燃著餘燼。攻擊力 +12%、防禦 +6、吸血 +3%。',p:9000,m:{dmg:.12,def:6,life:.03}},crn:{n:'氷晶霜冠',d:'冰晶王冠,周身飄著細雪。防禦 +12、最大生命 +120、技能冷卻 -10%。',p:14000,m:{def:12,hp:120,cdr:.1}}};
+for(const k in GEAR)GEAR[k].p=Math.round(GEAR[k].p*1.6);
 for(const k in GEAR)ITEM['h_'+k]={n:GEAR[k].n,d:GEAR[k].d,h:k,p:GEAR[k].p};
 for(const k in MOUNT)ITEM['mt_'+k]={n:MOUNT[k].n,d:MOUNT[k].d,mt:k,p:MOUNT[k].p};
 for(const k in PET)ITEM['pt_'+k]={n:PET[k].n,d:PET[k].d,pt:k,p:PET[k].p};
@@ -71,7 +72,9 @@ Object.assign(SQ,{
  yuki1:{n:'雪音的祭花',g:'yuki',lv:30,need:{item:'flower',n:15},offer:['……你看得見我?很少有人能看見。','我是為了尋找師傅留下的雙刀而來。在那之前,我想先替師傅祭上 15 朵彼岸花。','你能幫我嗎?(野外採彼岸花)'],hint:'彼岸花開在無緣塚、竹林與沼澤的地面。',done:['就是這種紅……師傅一定會高興。接下來,還有一件事想拜託你。'],rw:{gold:300,xp:300}},
  yuki2:{n:'雪音的書信',g:'yuki',after:'yuki1',give:{item:'yukiletter',n:1},to:'musashi',offer:['師傅留下一封信,收信人是道場的宮本師範。','請替我送去。他會知道該怎麼做。'],hint:'宮本師範在城下町東側,道場附近。',toLines:['這是……雪音的筆跡。原來那孩子還活著。(你交出了信)','替我轉告她:去討伐城外的妖王,證明她的刀心。'],done:['師範怎麼說?……要我討伐妖王?我明白了。'],rw:{gold:500,xp:500}},
  yuki3:{n:'雪音的試煉',g:'yuki',after:'yuki2',kill:{t:4,n:60},offer:['證明你的刀心吧:去討伐 60 隻城外的妖物。','做完之後,還有最後一關。'],hint:'妖物棲息在城外各處荒地,地圖上的任務標記會指路。',done:['你做到了……這把「蒼天・霜牙」,從今以後屬於你。'],rw:{gold:1000,xp:1000}},
- yuki4:{n:'雪音的最後託付',g:'yuki',after:'yuki3',lv:35,need:{item:'bsoul',n:2},offer:['最後一關:師傅的刀,只回應妖王的魂。','帶 2 枚「妖王之魂」給我(討伐 Boss 有機率掉落)。'],hint:'妖王之魂只會從 Boss 身上掉落,機率不高。',done:['……這是真正的妖王之魂。這把「蒼天・霜牙」,從今以後屬於你。'],rw:{gold:2000,xp:2000,item:'w_samurai_13',n:1}}});
+ yuki4:{n:'雪音的妖王之魂',g:'yuki',after:'yuki3',lv:35,need:{item:'bsoul',n:2},offer:['師傅的刀,只回應妖王的魂。','帶 2 枚「妖王之魂」給我(討伐 Boss 有機率掉落)。'],hint:'妖王之魂只會從 Boss 身上掉落,機率不高。',done:['……這是真正的妖王之魂。這把「蒼天・霜牙」,從今以後屬於你。'],rw:{gold:1500,xp:2000}},
+ yuki5:{n:'雪音的天狗之羽',g:'yuki',after:'yuki4',lv:38,need:{item:'tfeather',n:2},offer:['霜牙還缺一道「風」。','去烏天狗之嶺的副本,帶回 2 枚「天狗の神羽」。(副本內的妖怪只有 5% 機率掉落,請做好長期奮戰的準備。)'],hint:'神羽只會從烏天狗之嶺副本的妖怪身上掉落,機率 5%。',done:['……是風的重量。還剩最後一件。'],rw:{gold:2000,xp:3000}},
+ yuki6:{n:'雪音的河童秘皿',g:'yuki',after:'yuki5',lv:40,need:{item:'kdish',n:1},offer:['最後是「水」。去河童淵的副本,帶回 1 枚「河童の秘皿」。(5% 機率掉落。)','做到這件事,師傅的刀就是你的。'],hint:'秘皿只會從河童淵副本的妖怪身上掉落,機率 5%。',done:['風、火、水……全部齊了。這把「蒼天・霜牙」,從今以後屬於你。'],rw:{gold:3000,xp:5000,item:'w_samurai_13',n:1}}});
 SQ.yuki1.hint2='';
 const sqOf=id=>SQ[id];
 
@@ -149,5 +152,5 @@ const DUNGEON=[{id:'yako',n:'百鬼夜行・無緣塚地下',d:'幽靈、烏天�
  {id:'nue',n:'雷獸研究所・地下層',d:'失控的實驗體不斷湧出,深處有鵺。',mon:[4,3],boss:7,lv:[15,25,35]},
  {id:'kappa',n:'河童淵・水底洞穴',d:'河童與幽靈盤踞的水底洞窟,守著餓者髑髏。',mon:[2,0],boss:5,lv:[8,18,28]},
  {id:'tengu',n:'烏天狗之嶺・雲上',d:'烏天狗與雷獸巡山,山頂有鵺坐鎮。',mon:[1,4],boss:7,lv:[12,22,32]}];
-const DG_HM=[0,1,1.8,3],DG_DM=[0,1,1.4,1.9],DG_TN=['','常','修羅','羅刹'];
+const GK=.6;const DG_HM=[0,1,2,3.5],DG_DM=[0,1.6,2.6,4],DG_TN=['','常','修羅','羅刹'];
 Object.assign(MODN,{});

@@ -49,7 +49,7 @@ function addItem(id,n=1){me.bag[id]=Math.min(99,(me.bag[id]|0)+n);dirty()}
 function takeItem(id,n=1){if(!has(id,n))return false;me.bag[id]-=n;if(me.bag[id]<=0)delete me.bag[id];dirty();return true}
 function addGold(n,quiet){n=Math.round(n);if(!n)return;me.gold+=n;if(!quiet)float(me.x,me.y-46,'+'+n+'G','#ffd34d');dirty()}
 function itemName(id){return ITEM[id]?ITEM[id].n:id}
-function applyEff(e){if(!e)return;if(e.gold)addGold(e.gold);if(e.xp)gain(e.xp,true);if(e.item){addItem(e.item,e.n||1);toast('獲得:'+itemName(e.item)+(e.n>1?' ×'+e.n:''))}
+function applyEff(e){if(!e)return;if(e.gold)addGold(e.gold*GK);if(e.xp)gain(e.xp,true);if(e.item){addItem(e.item,e.n||1);toast('獲得:'+itemName(e.item)+(e.n>1?' ×'+e.n:''))}
  if(e.doubt)me.flags.doubt+=e.doubt;if(e.loyal)me.flags.loyal+=e.loyal;if(e.heal){me.hp=me.mhp;toast('精神恢復了')}dirty()}
 function useItem(id){const it=ITEM[id];if(!it||!has(id))return;
  if(it.w){if(it.w[0]!==me.cls){toast('這把武器是'+CLS[it.w[0]].n+'專用');return}me.eq.w=me.eq.w===it.w[1]?0:it.w[1];recalc();toast(me.eq.w?'裝備:'+it.n:'已卸下武器');dirty();return}
@@ -350,7 +350,7 @@ function hostStep(dt){dgStep(dt);const tsW=worldTargets(),tsT=targetsIn('ten'),t
   if(e.burn){e.burn.t-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=1;applyHit(e,Math.round(e.burn.d),null);float(e.x,e.y-e.r*1.5,Math.round(e.burn.d),'#ff8a2a');if(e.dead)continue}if(e.burn.t<=0)e.burn=null}
   e.stun=Math.max(0,(e.stun||0)-dt);e.slow=Math.max(0,(e.slow||0)-dt);
   let tg=null,bd=E.boss?(w?650:900):300;for(const p of ts){if(smokeOn(p)&&!E.boss)continue;const d=dist(p.x,p.y,e.x,e.y);if(d<bd){bd=d;tg=p}}
-  let vx=0,vy=0,sp=E.sp*(e.slow>0?.45:1),dashing=false;
+  let vx=0,vy=0,sp=E.sp*(e.slow>0?.45:1)*(e.sc==='dg'?1.25:1),dashing=false;
   if(tg){const a=Math.atan2(tg.y-e.y,tg.x-e.x);vx=Math.cos(a);vy=Math.sin(a);
    if(E.beh===1&&e.dash<=0&&e.stun<=0){e.cd-=dt;if(e.cd<=0&&bd>70&&bd<260){e.dash=.45;e.dx=vx;e.dy=vy;e.cd=rnd(2.6,4.6)}}
    if(e.dash>0){e.dash-=dt;vx=e.dx;vy=e.dy;sp*=3.2}
@@ -373,7 +373,7 @@ function hostStep(dt){dgStep(dt);const tsW=worldTargets(),tsT=targetsIn('ten'),t
   if(hitsSolid(e.x,e.y,e.r*.6,sS)){const f=freeNear(e.x,e.y,e.r*.6,sS,420);e.x=f[0];e.y=f[1]}
   for(const o of enemies){if(o===e||o.sc!==e.sc)continue;const dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy),m=e.r+o.r-4;if(d<m&&d>.1&&!E.boss&&!hitsSolid(e.x+dx/d*(m-d)*.3,e.y+dy/d*(m-d)*.3,e.r*.6,sS)){e.x+=dx/d*(m-d)*.3;e.y+=dy/d*(m-d)*.3}}}
  lastSnap+=dt;
- if(nr&&lastSnap>.125){lastSnap=0;const k=[];for(const e of enemies)k.push(e.id,e.t,e.x|0,e.y|0,Math.ceil(e.hp),e.s|0,e.sc==='w'?0:e.sc==='dg'?2:1,e.ph|0);send('st',{k})}}
+ if(nr&&lastSnap>.125){lastSnap=0;const k=[];for(const e of enemies)k.push(e.id,e.t,e.x|0,e.y|0,Math.ceil(e.hp),e.s|0,e.sc==='w'?0:e.sc==='dg'?2:1,e.ph|0,e.hm|0);send('st',{k})}}
 function clientStep(dt){for(const e of enemies){e.x+=(e.tx-e.x)*Math.min(1,dt*10);e.y+=(e.ty-e.y)*Math.min(1,dt*10);if(e.tx-e.x>1)e.fx=1;else if(e.tx-e.x<-1)e.fx=-1;e.hurt-=dt}}
 function seedWorld(){for(let zi=0;zi<5;zi++){for(let i=0;i<8;i++)spawnIn(zi,zi,true);const z=ZONES[zi];if(z.boss){const e=mkEnemy(nextId++,z.boss.t,z.boss.x*T,z.boss.y*T,ET[z.boss.t].hp);e.hx=e.x;e.hy=e.y}}}
 
@@ -381,13 +381,13 @@ function seedWorld(){for(let zi=0;zi<5;zi++){for(let i=0;i<8;i++)spawnIn(zi,zi,t
 const PALT=p=>p>=4?PALX.gold:p===3?PALX.fire:p===2?PALX.ice:PALX.sam;
 const NH={
  st:(d,m)=>{if(isHost||(m&&m.isMe))return;const k=d.k,seen=new Set();
-  for(let i=0;i<k.length;i+=8){const id=k[i];seen.add(id);let e=eById.get(id);if(!e)e=mkEnemy(id,k[i+1],k[i+2],k[i+3],k[i+4]);e.tx=k[i+2];e.ty=k[i+3];e.hp=k[i+4];e.s=k[i+5];e.sc=k[i+6]===2?'dg':k[i+6]?'ten':'w';e.ph=k[i+7]||1}
+  for(let i=0;i<k.length;i+=9){const id=k[i];seen.add(id);let e=eById.get(id);if(!e)e=mkEnemy(id,k[i+1],k[i+2],k[i+3],k[i+4]);e.tx=k[i+2];e.ty=k[i+3];e.hp=k[i+4];e.s=k[i+5];e.sc=k[i+6]===2?'dg':k[i+6]?'ten':'w';e.ph=k[i+7]||1;e.hm=k[i+8]||0}
   for(const e of enemies.slice())if(!seen.has(e.id))removeEnemy(e)},
  hit:(d)=>{if(!isHost)return;for(const h of d.h){const e=eById.get(h[0]);if(e)applyHit(e,h[1],{stun:h[2],slow:h[3],burn:h[4]?{d:h[4],t:h[5]}:null,kx:h[6],ky:h[7]})}},
- kill:(d)=>{const e=eById.get(d.i);if(e)removeEnemy(e);addRage(5);deathFx(d,ET[d.t]);const t=ET[d.t];gain(t.xp);addGold(t.g*(1+st.gold),true);
+ kill:(d)=>{const e=eById.get(d.i);if(e)removeEnemy(e);addRage(5);deathFx(d,ET[d.t]);const t=ET[d.t];gain(t.xp);addGold(t.g*(1+st.gold)*GK,true);
   burst(d.x,d.y,t.boss?PALX.gold:['#c9b8ff','#fff'],t.boss?40:10,t.boss?230:100);if(t.boss){shake(10);gs.flash=.3}
   if(!t.boss){me.sk=me.sk||{};me.sk[d.t]=(me.sk[d.t]|0)+1}
-  if(t.boss&&Math.random()<.1){addItem('bsoul');toast('獲得「妖王之魂」',true)}if(t.boss&&d.dg){toast(t.n+' 被討伐!',true);shake(10);gs.flash=.3;dgReward(d.t);dirty()}else if(t.boss){me.bd[d.t-5]=true;toast(t.n+' 被討伐!',true);addGold(t.g*.5,true);syncQuest();if(d.t===8&&me.sc==='ten'){tels.length=0;eps.length=0;lateDo(2.6,()=>{if(me.sc==='ten'&&gs.mode==='play')openEnding()})}}dirty()},
+  if(d.dg){const mid=DGC.id==='tengu'?'tfeather':DGC.id==='kappa'?'kdish':'';if(mid&&Math.random()<.05){addItem(mid);toast('獲得稀有素材「'+ITEM[mid].n+'」!',true)}}if(t.boss&&Math.random()<.1){addItem('bsoul');toast('獲得「妖王之魂」',true)}if(t.boss&&d.dg){toast(t.n+' 被討伐!',true);shake(10);gs.flash=.3;dgReward(d.t);dirty()}else if(t.boss){me.bd[d.t-5]=true;toast(t.n+' 被討伐!',true);addGold(t.g*.5,true);syncQuest();if(d.t===8&&me.sc==='ten'){tels.length=0;eps.length=0;lateDo(2.6,()=>{if(me.sc==='ten'&&gs.mode==='play')openEnding()})}}dirty()},
  tel:(d)=>{tels.push(Object.assign({age:0,fired:0},d))},
  ep:(d)=>{for(const a of d.a)eps.push({x:d.x,y:d.y,vx:Math.cos(a)*d.s,vy:Math.sin(a)*d.s,life:d.l,d:d.d,sc:d.sc,r:7})},
  say:(d)=>{toast(d.n+':'+d.t,true);shake(6)},
@@ -420,7 +420,7 @@ function focusT(){if(gs.mode!=='play'||me.dead)return null;let best=null,bd=1e9;
  return best}
 function interact(){if(gs.mode==='dialog')return advance();if(gs.mode!=='play'||me.dead)return;const f=focusT();if(!f)return;
  if(f.k==='door')tryEnter(f.o);else if(f.k==='npc')talk(f.o);
- else if(f.k==='chest'){const c=f.o;c.open=time;const g=Math.round(rnd(.75,1.3)*(30+c.tier*38)*(1+st.gold));addGold(g);burst(c.x,c.y-14,['#ffd34d','#fff6c0'],16,110,-20);vRing(c.x,c.y-8,40,PALX.gold,.4);toast('寶箱:金幣 +'+g);
+ else if(f.k==='chest'){const c=f.o;c.open=time;const g=Math.round(rnd(.75,1.3)*(30+c.tier*38)*(1+st.gold)*GK);addGold(g);burst(c.x,c.y-14,['#ffd34d','#fff6c0'],16,110,-20);vRing(c.x,c.y-8,40,PALX.gold,.4);toast('寶箱:金幣 +'+g);
   if(Math.random()<.28){const id=pick(GEMS.filter(x=>x!=='gem_nuke'||c.tier>2));addItem(id);toast('獲得:'+itemName(id))}
   if(Math.random()<.5){const rx=Math.round(c.tier*8*rnd(.6,1.4));gain(rx,true)}}
  else if(f.k==='flower'){f.o.got=time;addItem('flower');burst(f.o.x,f.o.y-6,['#d83a3a','#ffd0d0'],10,60,-20);toast('採到一朵彼岸花('+(me.bag.flower|0)+')');updQuest()}
@@ -538,13 +538,13 @@ function netStep(dt){if(!nr)return;
  const ps=nr.peers().filter(p=>p.kind==='viewer'),mp=ps.find(p=>p.isMe&&p.sameTab),seen=new Set();
  for(const p of ps){if(p.isMe&&p.sameTab)continue;const pr=p.presence;if(!pr||typeof pr.x!=='number')continue;seen.add(p.peer);
   let r=remotes.get(p.peer);if(!r){r={x:pr.x,y:pr.y,wk:0};remotes.set(p.peer,r)}
-  r.tx=pr.x;r.ty=pr.y;r.n=String(pr.n||'旅人').slice(0,10);r.c=pr.c;r.hp=pr.hp;r.m=pr.m;r.f=pr.f||1;r.dead=!!pr.d;r.h=pr.h;r.sc=pr.s||'w';r.w=pr.w|0;r.mt=pr.mt||'';r.lv=pr.l||1}
+  r.tx=pr.x;r.ty=pr.y;r.n=String(pr.n||'旅人').slice(0,10);r.c=pr.c;r.hp=pr.hp;r.m=pr.m;r.f=pr.f||1;r.dead=!!pr.d;r.h=pr.h;r.sc=pr.s||'w';r.w=pr.w|0;r.mt=pr.mt||'';r.lv=pr.l||1;r.hd=pr.g||'';r.atk=pr.at||0;r.am=pr.am||.3;r.aim=pr.ai}
  for(const k of[...remotes.keys()])if(!seen.has(k))remotes.delete(k);
  for(const r of remotes.values()){const dx=r.tx-r.x,dy=r.ty-r.y;r.mv=Math.hypot(dx,dy)>1.5;r.x+=dx*Math.min(1,dt*12);r.y+=dy*Math.min(1,dt*12);if(r.mv)r.wk+=dt*10}
  if(mp){const hs=ps.filter(p=>p.presence&&p.presence.h===1);
   if(isHost){if(hs.some(p=>!(p.isMe&&p.sameTab)&&p.peer<mp.peer))isHost=false}
   else if(hs.length===0&&performance.now()-joinT>2500&&ps.every(p=>p.peer>=mp.peer)){isHost=true;for(const e of enemies)nextId=Math.max(nextId,e.id+1);toast('你成為世界主持者');if(!enemies.length)seedWorld()}}
- presT-=dt;if(presT<=0){presT=.07;nr.presence({x:me.x|0,y:me.y|0,n:me.name,c:me.cls,hp:Math.ceil(me.hp),m:me.mhp,f:me.face,d:me.dead?1:0,h:isHost?1:0,s:me.sc,w:me.eq.w|0,mt:me.riding?me.eq.m:'',l:me.lv}).catch(()=>{})}
+ presT-=dt;if(presT<=0){presT=.07;nr.presence({x:me.x|0,y:me.y|0,n:me.name,c:me.cls,hp:Math.ceil(me.hp),m:me.mhp,f:me.face,d:me.dead?1:0,h:isHost?1:0,s:me.sc,w:me.eq.w|0,mt:me.riding?me.eq.m:'',l:me.lv,g:me.eq.h||'',at:me.atkT>0?+me.atkT.toFixed(2):0,am:me.atkM||.3,ai:me.atkT>0&&me.aim!==undefined?+me.aim.toFixed(2):undefined}).catch(()=>{})}
  hitT-=dt;if(hitT<=0&&hitBuf.length){hitT=.1;send('hit',{h:hitBuf.splice(0,40)})}
  $('peerN').textContent=ps.length+' 人'}
 

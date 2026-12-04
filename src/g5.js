@@ -2,7 +2,7 @@
 /* ================= 修行系統:轉職 / 流派 / 附魔 / 祖靈 / 副本 ================= */
 const DGB={k:'dg',id:9001,role:'dungeon'};
 const DG={on:false,id:'',tier:1,wave:0,t:0,idle:0},DGC={id:'yako',tier:1};
-const emax=e=>ET[e.t].hp*(e.sc==='dg'?DG_HM[DGC.tier]||1:1);
+const emax=e=>ET[e.t].hp*(e.sc==='dg'?(DG_HM[DGC.tier]||1)*(e.hm||10):1);
 Object.defineProperty(me,'ench',{configurable:true,get(){const w=me.eq?me.eq.w|0:0;me.wen=me.wen||{};return me.wen[w]||(me.wen[w]={e:'',lv:0})},set(v){const w=me.eq?me.eq.w|0:0;me.wen=me.wen||{};if(v)me.wen[w]=v}});
 function trainInit(){me.adv=me.adv||'';me.awk=me.awk||0;me.school=me.school||'';me.ench=me.ench||{e:'',lv:0};me.spr=me.spr||{sel:'',lv:{}};me.dgc=me.dgc||{yako:0,oni:0,nue:0};me.rage=me.rage||0}
 function addMods(m,src,k=1){for(const q in src)m[q]=(m[q]||0)+src[q]*k}
@@ -47,18 +47,18 @@ function dgOpen(id,tier){const d=DUNGEON.find(x=>x.id===id);if(!d)return;trainIn
 function dgLeave(){const r=me.ret||{x:56*T,y:47*T};me.sc='w';cur=WORLD;const f=freeNear(r.x,r.y,9,WORLD);me.x=f[0];me.y=f[1];gs.fade=.35}
 NH.dg=(d)=>{DGC.id=d.id;DGC.tier=d.tier;if(isHost&&!DG.on){DG.on=true;DG.id=d.id;DG.tier=d.tier;DG.wave=0;DG.t=2.2;DG.idle=0;for(const e of enemies.slice())if(e.sc==='dg')removeEnemy(e)}};
 function dgSpawn(t,boss){const s=scn('dg'),D=DUNGEON.find(x=>x.id===DG.id);let x,y,n=0;do{x=(boss?s.W/2:rnd(2,s.W-2))*T;y=(boss?4.2:rnd(4,s.H-2))*T;n++}while(n<40&&(hitsSolid(x,y,14,s)||targetsIn('dg').some(p=>dist(p.x,p.y,x,y)<(boss?60:130))));
- const e=mkEnemy(nextId++,t,x,y,ET[t].hp*DG_HM[DG.tier]);e.sc='dg';e.hx=x;e.hy=y;e.dm=DG_DM[DG.tier];if(boss){e.mc=2.2}return e}
+ const big=boss&&(D.lv[DG.tier-1]|0)>=30,hm=big?15:10,e=mkEnemy(nextId++,t,x,y,ET[t].hp*DG_HM[DG.tier]*hm);e.hm=hm;e.sc='dg';e.hx=x;e.hy=y;e.dm=DG_DM[DG.tier]*(big?15:1);if(boss){e.mc=2.2}return e}
 function dgStep(dt){if(!DG.on)return;const ts=targetsIn('dg');
  if(!ts.length){DG.idle+=dt;if(DG.idle>4){for(const e of enemies.slice())if(e.sc==='dg')removeEnemy(e);DG.on=false}return}DG.idle=0;
  if(DG.t>0){DG.t-=dt;return}const D=DUNGEON.find(x=>x.id===DG.id),alive=enemies.filter(e=>e.sc==='dg');
- if(DG.wave>=3){if(!alive.some(e=>ET[e.t].boss)){for(const e of alive)removeEnemy(e);DG.on=false}return}
+ if(DG.wave>=5){if(!alive.some(e=>ET[e.t].boss)){for(const e of alive)removeEnemy(e);DG.on=false}return}
  if(alive.length)return;DG.wave++;
- if(DG.wave<3){const n=5+DG.wave*2+DG.tier;for(let i=0;i<n;i++)dgSpawn(D.mon[i%D.mon.length]);send('say',{n:'第 '+DG.wave+' 波',t:'魑魅魍魎湧來!'});DG.t=.5}
- else{dgSpawn(D.boss,1);for(let i=0;i<3+DG.tier;i++)dgSpawn(D.mon[i%D.mon.length]);send('say',{n:ET[D.boss].n,t:'闖入者……葬身此地吧!'});DG.t=.5}}
+ if(DG.wave<5){const n=7+DG.wave*2+DG.tier*3;for(let i=0;i<n;i++)dgSpawn(D.mon[i%D.mon.length]);send('say',{n:'第 '+DG.wave+' 波',t:'魑魅魍魎湧來!'});DG.t=.5}
+ else{dgSpawn(D.boss,1);for(let i=0;i<5+DG.tier*2;i++)dgSpawn(D.mon[i%D.mon.length]);send('say',{n:ET[D.boss].n,t:'闖入者……葬身此地吧!'});DG.t=.5}}
 function dgReward(t){trainInit();const id=DGC.id,tier=DGC.tier;const D=DUNGEON.find(x=>x.id===id);const first=(me.dgc[id]|0)<tier;if(first)me.dgc[id]=tier;
- const g=Math.round(ET[t].g*(1+tier*.8));addGold(g);toast('副本通關!'+D.n+'「'+DG_TN[tier]+'」'+(first?'(首次通關獎勵)':''),true);
+ const g=Math.round(ET[t].g*(1+tier*.8)*GK);addGold(g);toast('副本通關!'+D.n+'「'+DG_TN[tier]+'」'+(first?'(首次通關獎勵)':''),true);
  if(first){addItem('gem_rev',1);me.sp++;toast('獲得:紫玉 ×1、技能點 +1')}else{addItem(['gem_hp','gem_atk','gem_inv'][tier-1],1)}
- {const pool=Object.keys(WDG).map(Number).filter(w=>WDG[w]===id&&!has('w_samurai_'+w)),ch=[0,.3,.5,.75][tier];if(pool.length&&((first&&tier>=2)||Math.random()<ch)){const w=pool[0];addItem('w_samurai_'+w,1);toast('副本掉落名刀:「'+WN.samurai[w]+'」!(已放入背包)',true);burst(me.x,me.y-14,['#fff','#ffd34d'],24,160)}}
+ {const pool=Object.keys(WDG).map(Number).filter(w=>WDG[w]===id&&!has('w_samurai_'+w)),ch=.15;if(pool.length&&Math.random()<ch){const w=pool[0];addItem('w_samurai_'+w,1);toast('副本掉落名刀:「'+WN.samurai[w]+'」!(已放入背包)',true);burst(me.x,me.y-14,['#fff','#ffd34d'],24,160)}}
  if(SPI_OK('takeda',me)&&!me.spr.lv.takeda){me.spr.lv.takeda=1;toast('祖靈「武田信玄」回應了你的呼喚!',true)}
  for(const p of SPIRIT)if(SPI_OK(p.id,me)&&!(me.spr.lv[p.id]|0)){me.spr.lv[p.id]=1;if(!me.spr.sel)me.spr.sel=p.id}
  lateDo(4,()=>{if(me.sc==='dg')dgLeave()})}
@@ -124,8 +124,8 @@ const WFXT=[{pal:WPAL.plain},{pal:WPAL.pink},{pal:WPAL.bflame},{pal:WPAL.blood},
 const wfx=()=>WFXT[Math.min(WFXT.length-1,me.eq.w|0)];
 const FXI={};for(const k in FXS){const i=new Image();i.src=FXS[k].u;FXI[k]=i}
 function spFx(n,x,y,a,w,t,fy,fl){vfx.push({k:'sp',n,x,y,a,w,t:t||.3,m:t||.3,fy:!!fy,fl:!!fl})}
-const RINGF={1:'cres2_P',2:'cres2',3:'ring2_K',4:'cres2_K',6:'ring2',7:'ring2_Y',8:'cres2_P',9:'ring2_K',10:'ring2_Y',11:'cres2',12:'cres2_P',13:'ring2'};
-const WSP=[null,['bf','n_cresC','bf'],['islash','n_cresB','n_crossF'],['claw_K','n_smokeD','claw_K'],['rect_R','n_lightE','n_crossF'],['ringA','n_cresA','ringC'],['n_iceS','n_iceS','n_boltQ'],['n_fireR','cres_R','n_streakG'],['n_purH','n_purX','spike_P'],['n_purT','n_darkU','spike_K'],['n_whiteZ','n_whiteAF','n_boltQ'],['n_iceY','n_blueAE','n_crossF'],['n_purH','n_purX','n_darkU'],['n_iceY','n_iceS','n_boltQ']];
+const RINGF={1:'cres2_P',2:'cres2',3:'ring2_K',4:'cres2_K',6:'ring2',7:'ring2_Y',8:'cres2_P',9:'ring2_K',10:'ring2_Y',11:'cres2',12:'cres2_P',13:'n_sky1'};
+const WSP=[null,['bf','n_cresC','bf'],['islash','n_cresB','n_crossF'],['claw_K','n_smokeD','claw_K'],['rect_R','n_lightE','n_crossF'],['ringA','n_cresA','ringC'],['n_iceS','n_iceS','n_boltQ'],['n_fireR','cres_R','n_streakG'],['n_purH','n_purX','spike_P'],['n_purT','n_darkU','spike_K'],['n_whiteZ','n_whiteAF','n_boltQ'],['n_iceY','n_blueAE','n_crossF'],['n_purH','n_purX','n_darkU'],['n_sky4','n_sky3','n_sky2']];
 function wfxSp(cm,px,py,a,r,fin){const t=Math.min(13,me.eq.w|0),s=WSP[t];if(!s)return;if(fin&&RINGF[t])spFx(RINGF[t],px,py-2,0,r*1.45,.55,false,Math.cos(a)<0);const n=s[cm];if(n.startsWith('ring')){spFx(n,px,py-4,0,r*(fin?1.5:1.2),fin?.5:.38,false,Math.cos(a)<0);return}const ca=Math.cos(a),sa=Math.sin(a),big=/^spike/.test(n)?1.05:/^(beam|bf)/.test(n)?1.25:/^claw/.test(n)?.5:.95,d=n.startsWith('claw')?.62:.55;
  spFx(n,px+ca*r*d,py+sa*r*d,a,r*big*(fin?1.25:1),fin?.4:.3,cm===1);if(t>=6&&fin)spFx('burst',px+ca*r*.3,py,a,r*.9,.4);if(t===1&&fin)spFx('bf',px,py,a+3.14,r*1.25,.4)}
 function wfxAtk(cm,px,py,a,r,fin){wfxSp(cm,px,py,a,r,fin);const t=Math.min(13,me.eq.w|0),p=(WFXT[t]||WFXT[7]).pal,ca=Math.cos(a),sa=Math.sin(a);

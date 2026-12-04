@@ -86,6 +86,7 @@ input[type=text],input[type=password]{background:#000;border:2px solid var(--hi)
 .note{font-size:12px;color:var(--dim);line-height:1.7;margin-top:10px}
 #saveInfo{color:var(--gold);margin:6px 0}
 #who{color:var(--gold)}
+#tut{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:10px;z-index:60;background:#0a0810d8}#tut .card{width:min(600px,100%)}#tut h3{font-weight:400;margin:0 0 10px;font-size:20px;color:var(--gold);letter-spacing:.12em}#tutB{line-height:1.85;font-size:14px}#tutB p{margin:0 0 7px}#tutB b{color:var(--gold)}
 #end .card{width:min(560px,100%)}#end h3{font-weight:400;margin:0 0 10px;font-size:22px;color:var(--gold);letter-spacing:.15em}
 #end p{line-height:1.9;font-size:15px;margin:0 0 12px}
 .opt{display:block;width:100%;text-align:left;margin-top:8px;background:var(--ink2);border:2px solid var(--line);box-shadow:inset 0 0 0 2px var(--hi);padding:9px 12px}
@@ -229,6 +230,7 @@ body.touch .mb::after{display:none}
 <div id="codeBox" style="display:none"><div class="cbx"><b>輸入代碼</b><input id="codeIn" maxlength="24" placeholder="在此輸入代碼" autocomplete="off" autocapitalize="characters"><div class="cbr"><button class="btn" id="codeOk">兌換</button><button class="btn alt" id="codeX">關閉</button></div><p id="codeMsg"></p></div></div>
 <div id="touch"><div id="joy"><i id="joyk"></i></div><button class="tb" id="tbA">攻</button><button class="tb" id="tbS">技</button><button class="tb" id="tbT">話</button><button class="tb" id="tbR">騎</button><button class="tb" id="tbSp">衝</button><button class="tb" id="tbF">靈</button><button class="tb" id="tbD">閃</button><div id="rage"><i></i><span>祖靈之怒</span></div></div>
 <div id="ui"><div class="card"><div id="uiTabs"></div><div id="uiBody"></div></div></div>
+<div id="tut"><div class="card"><h3 id="tutT"></h3><div id="tutB"></div><div class="row" style="margin-top:12px;align-items:center;justify-content:space-between"><button class="btn alt" id="tutP">上一頁</button><span id="tutN" style="opacity:.7"></span><span><button class="btn alt" id="tutX">跳過</button> <button class="btn" id="tutNx">下一頁</button></span></div></div></div>
 <div id="end"><div class="card"><h3>終 章 ・ 夜明け</h3><div id="endTx"></div><button class="btn" id="endBtn">繼續探索大坂</button></div></div>
 
 <div id="start">
