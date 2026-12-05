@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>浪華妖異譚</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;700&display=swap">
@@ -36,7 +37,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #quest h4{margin:0 0 3px;font-size:13px;color:var(--gold);font-weight:400;letter-spacing:.08em}
 #quest .qt{font-size:13px;line-height:1.5}
 #quest .qp{font-size:12px;color:var(--dim);margin-top:3px;white-space:pre-line}
-#mini{width:140px;height:110px;border:2px solid var(--line);box-shadow:0 0 0 2px var(--hi);background:#000;image-rendering:pixelated;display:block}
+#mini{width:210px;height:164px;border:2px solid var(--line);box-shadow:0 0 0 2px var(--hi);background:#000;image-rendering:pixelated;display:block}
 #code{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));display:none;align-items:center;gap:8px;font-size:13px;padding:4px 10px}
 #code b{letter-spacing:.2em;font-size:16px;color:var(--gold)}
 #hot{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;gap:6px}
@@ -86,7 +87,7 @@ input[type=text],input[type=password]{background:#000;border:2px solid var(--hi)
 .note{font-size:12px;color:var(--dim);line-height:1.7;margin-top:10px}
 #saveInfo{color:var(--gold);margin:6px 0}
 #who{color:var(--gold)}
-#tut{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:10px;z-index:60;background:#0a0810d8}#tut .card{width:min(600px,100%)}#tut h3{font-weight:400;margin:0 0 10px;font-size:20px;color:var(--gold);letter-spacing:.12em}#tutB{line-height:1.85;font-size:14px}#tutB p{margin:0 0 7px}#tutB b{color:var(--gold)}#evt{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:10px;z-index:60;background:#0a0810e8}#evt .card{width:min(560px,100%);max-height:92vh;overflow:auto}#evt h3{font-weight:400;margin:0 0 8px;font-size:20px;color:var(--gold);letter-spacing:.12em}#evtB{line-height:1.8;font-size:14px}#evtB b{color:var(--gold)}#evtLog{margin:8px 0;padding:8px;background:#0006;border:1px solid #ffd34d44;min-height:46px;max-height:150px;overflow:auto;font-size:13px;line-height:1.7}#evt input{background:#0008;border:1px solid #ffd34d66;color:#fff;padding:6px 8px;font:inherit;width:60%}
+#tut{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:10px;z-index:60;background:#0a0810d8}#tut .card{width:min(600px,100%)}#tut h3{font-weight:400;margin:0 0 10px;font-size:20px;color:var(--gold);letter-spacing:.12em}#tutB{line-height:1.85;font-size:14px}#tutB p{margin:0 0 7px}#tutB b{color:var(--gold)}#cut{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:55;pointer-events:none}#cut .ct{opacity:0;transition:opacity .9s;text-align:center}#cut.show .ct{opacity:1}#cutT{font-size:clamp(34px,7vw,72px);color:#ffd34d;letter-spacing:.3em;text-shadow:0 0 18px #ff8a2a,0 3px 0 #000}#cutS{margin-top:10px;font-size:clamp(14px,2.4vw,22px);color:#f0e6d0;letter-spacing:.25em;text-shadow:0 2px 0 #000}#cutK{position:fixed;right:14px;bottom:14px;pointer-events:auto;background:#0008;color:#f0e6d0;border:1px solid #ffd34d88;padding:6px 12px;font:inherit;cursor:pointer;z-index:56}#evt{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:10px;z-index:60;background:#0a0810e8}#evt .card{width:min(560px,100%);max-height:92vh;overflow:auto}#evt h3{font-weight:400;margin:0 0 8px;font-size:20px;color:var(--gold);letter-spacing:.12em}#evtB{line-height:1.8;font-size:14px}#evtB b{color:var(--gold)}#evtLog{margin:8px 0;padding:8px;background:#0006;border:1px solid #ffd34d44;min-height:46px;max-height:150px;overflow:auto;font-size:13px;line-height:1.7}#evt input{background:#0008;border:1px solid #ffd34d66;color:#fff;padding:6px 8px;font:inherit;width:60%}
 #end .card{width:min(560px,100%)}#end h3{font-weight:400;margin:0 0 10px;font-size:22px;color:var(--gold);letter-spacing:.15em}
 #end p{line-height:1.9;font-size:15px;margin:0 0 12px}
 .opt{display:block;width:100%;text-align:left;margin-top:8px;background:var(--ink2);border:2px solid var(--line);box-shadow:inset 0 0 0 2px var(--hi);padding:9px 12px}
@@ -131,7 +132,7 @@ img.px{width:32px;height:32px}img.px.big{width:48px;height:48px}
 .node.act{box-shadow:inset 0 0 0 2px #8a6a30}
 .node.got{background:#2c3a2a;box-shadow:inset 0 0 0 2px var(--ok)}.node.got.act{box-shadow:inset 0 0 0 2px var(--gold)}
 .node.lock{opacity:.45}.node.on{outline:3px solid var(--gold)}
-@media (max-width:520px){#mini{width:104px;height:82px}#quest .qt{font-size:12px}#menu{top:calc(max(10px,env(safe-area-inset-top,0px)) + 154px)}.slot{width:44px;height:44px}}
+@media (max-width:520px){#mini{width:140px;height:110px}#quest .qt{font-size:12px}#menu{top:calc(max(10px,env(safe-area-inset-top,0px)) + 154px)}.slot{width:44px;height:44px}}
 @media (prefers-reduced-motion:reduce){.toast,#hSp{animation:none}}
 
 /* ---- v4 選單/指引強化 ---- */
@@ -194,7 +195,7 @@ body.touch #quest{padding:5px 8px}
 body.touch #quest .qt,body.touch #quest .qp{display:none}
 body.touch #quest.open .qt,body.touch #quest.open .qp{display:block}
 body.touch #quest h4::after{content:" ▾";color:var(--dim)}
-body.touch #mini{width:104px;height:82px}
+body.touch #mini{width:150px;height:117px}
 body.touch #hud{width:min(190px,46vw)}
 body.touch #menu{width:min(190px,46vw)}
 body.touch .mb::after{display:none}
@@ -221,7 +222,7 @@ body.touch .mb::after{display:none}
 <div id="code" class="panel"><span>世界代碼</span><b id="codeTxt">------</b><button class="btn alt sm" id="copyBtn">複製</button><span id="peerN">1 人</span></div>
 <div id="side" hidden>
   <div id="quest" class="panel"><h4 id="qh">—</h4><div class="qt" id="qt"></div><div class="qg" id="qg"></div><div class="qp" id="qp"></div></div>
-  <canvas id="mini" width="140" height="110"></canvas>
+  <canvas id="mini" width="420" height="328"></canvas>
 </div>
 <div id="hot"></div>
 <div id="prompt" class="panel"></div>
@@ -231,6 +232,7 @@ body.touch .mb::after{display:none}
 <div id="touch"><div id="joy"><i id="joyk"></i></div><button class="tb" id="tbA">攻</button><button class="tb" id="tbS">技</button><button class="tb" id="tbT">話</button><button class="tb" id="tbR">騎</button><button class="tb" id="tbSp">衝</button><button class="tb" id="tbF">靈</button><button class="tb" id="tbD">閃</button><div id="rage"><i></i><span>祖靈之怒</span></div></div>
 <div id="ui"><div class="card"><div id="uiTabs"></div><div id="uiBody"></div></div></div>
 <div id="evt"><div class="card"><h3>活動卡池・天墜之門</h3><div id="evtB"></div><div class="row" style="margin:8px 0;gap:8px"><button class="btn" id="evt1">抽 1 次(1 張)</button><button class="btn" id="evt10">抽 10 次(10 張)</button></div><div id="evtLog"></div><div class="row" style="gap:6px;align-items:center"><input id="evtCode" placeholder="輸入兌換碼" autocomplete="off"><button class="btn alt" id="evtGo">兌換</button></div><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn alt" id="evtX">關閉</button></div></div></div>
+<div id="cut"><div class="ct"><div id="cutT"></div><div id="cutS"></div></div><button id="cutK">略過 ▶▶</button></div>
 <div id="tut"><div class="card"><h3 id="tutT"></h3><div id="tutB"></div><div class="row" style="margin-top:12px;align-items:center;justify-content:space-between"><button class="btn alt" id="tutP">上一頁</button><span id="tutN" style="opacity:.7"></span><span><button class="btn alt" id="tutX">跳過</button> <button class="btn" id="tutNx">下一頁</button></span></div></div></div>
 <div id="end"><div class="card"><h3>終 章 ・ 夜明け</h3><div id="endTx"></div><button class="btn" id="endBtn">繼續探索大坂</button></div></div>
 
