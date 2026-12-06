@@ -2,7 +2,7 @@
 /* ================= 修行系統:轉職 / 流派 / 附魔 / 祖靈 / 副本 ================= */
 const DGB={k:'dg',id:9001,role:'dungeon'};
 const DG={on:false,id:'',tier:1,wave:0,t:0,idle:0},DGC={id:'yako',tier:1};
-const emax=e=>ET[e.t].hp*(e.sc==='dg'?(DG_HM[DGC.tier]||1)*(e.hm||10):1)*(e.wm||1);
+const emax=e=>ET[e.t].hp*(e.sc==='dg'?(DG_HM[DGC.tier]||1)*(e.hm||10):1)*(e.wm||1)*(e.t===18&&e.sc==='dg'?.25:1)*(e.tru?1.6:1);
 Object.defineProperty(me,'ench',{configurable:true,get(){const w=me.eq?me.eq.w|0:0;me.wen=me.wen||{};return me.wen[w]||(me.wen[w]={e:'',lv:0})},set(v){const w=me.eq?me.eq.w|0:0;me.wen=me.wen||{};if(v)me.wen[w]=v}});
 function trainInit(){me.adv=me.adv||'';me.awk=me.awk||0;me.school=me.school||'';me.ench=me.ench||{e:'',lv:0};me.spr=me.spr||{sel:'',lv:{}};me.dgc=me.dgc||{yako:0,oni:0,nue:0};me.rage=me.rage||0}
 function addMods(m,src,k=1){for(const q in src)m[q]=(m[q]||0)+src[q]*k}
@@ -56,7 +56,7 @@ function dgOpen(id,tier){const d=DUNGEON.find(x=>x.id===id);if(!d)return;trainIn
 function dgLeave(){const r=me.ret||{x:162*T,y:134*T};me.sc='w';cur=WORLD;const f=freeNear(r.x,r.y,9,WORLD);me.x=f[0];me.y=f[1];gs.fade=.35}
 NH.dg=(d)=>{DGC.id=d.id;DGC.tier=d.tier;if(isHost&&!DG.on){DG.on=true;DG.id=d.id;DG.tier=d.tier;DG.wave=0;DG.t=2.2;DG.idle=0;for(const e of enemies.slice())if(e.sc==='dg')removeEnemy(e)}};
 function dgSpawn(t,boss){const s=scn('dg'),D=DUNGEON.find(x=>x.id===DG.id);let x,y,n=0;do{x=(boss?s.W/2:rnd(2,s.W-2))*T;y=(boss?4.2:rnd(4,s.H-2))*T;n++}while(n<40&&(hitsSolid(x,y,14,s)||targetsIn('dg').some(p=>dist(p.x,p.y,x,y)<(boss?60:130))));
- const big=boss&&(D.lv[DG.tier-1]|0)>=30,hm=big?15:10,e=mkEnemy(nextId++,t,x,y,ET[t].hp*DG_HM[DG.tier]*hm);e.hm=hm;e.sc='dg';e.hx=x;e.hy=y;e.dm=DG_DM[DG.tier]*(big?15:1);if(boss){e.mc=2.2}return e}
+ const big=boss&&(D.lv[DG.tier-1]|0)>=30,hm=big?15:10,e=mkEnemy(nextId++,t,x,y,ET[t].hp*DG_HM[DG.tier]*hm*(t===18?.25:1));e.hm=hm;e.sc='dg';e.hx=x;e.hy=y;e.dm=DG_DM[DG.tier]*(big?15:1);if(boss){e.mc=2.2}return e}
 function dgStep(dt){if(!DG.on)return;const ts=targetsIn('dg');
  if(!ts.length){DG.idle+=dt;if(DG.idle>4){for(const e of enemies.slice())if(e.sc==='dg')removeEnemy(e);DG.on=false}return}DG.idle=0;
  if(DG.t>0){DG.t-=dt;return}const D=DUNGEON.find(x=>x.id===DG.id),alive=enemies.filter(e=>e.sc==='dg');

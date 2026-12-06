@@ -77,7 +77,7 @@ const HBT=new Map();
 function hTint(c,col,a){let m=HBT.get(c);if(!m){m={};HBT.set(c,m)}const k=col+a;if(m[k])return m[k];const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,o.width,o.height);m[k]=o;return o}
 function drawHBoss(e,E){const p=HEROP(),H=E.H;if(!p){disc(SX(e.x),SY(e.y)-20,14,H.tint);return}
  const S=H.sc||1.5,fl=e.fx<0,act=!!(e.mv&&e.mt>0);let k='walk',i=Math.floor(time*6+e.an)%4;if(act){k='atk';i=Math.floor(time*9+e.an)%3}
- const fr=p[k][i],h=p.hand[k][i],fc=HEROD.fc[k][i],img=hTint(fr,H.tint,H.ta),ph=E.hu&&e.t===16?(e.hp<E.hp*.33?3:e.hp<E.hp*.66?2:1):1;
+ const fr=p[k][i],h=p.hand[k][i],fc=HEROD.fc[k][i],img=hTint(fr,H.tint,H.ta),ph=E.hu&&e.t===16?(e.hp<emax(e)*.33?3:e.hp<emax(e)*.66?2:1):1;
  ctx.save();ctx.translate(SX(e.x),SY(e.y)+(e.dash>0?-3:0));if(fl)ctx.scale(-1,1);ctx.scale(S,S);const ga=e.s===3?.18:1;
  const fx=fc[0]-p.ax,fy=fc[1]-p.ay;
  if(H.acc==='master'||H.acc==='brother'||H.acc==='hood'){ctx.globalAlpha=(.18+.08*Math.sin(time*5))*ga;ctx.fillStyle=H.acc==='brother'?(ph>1?'#ff5a1a':'#c02030'):H.acc==='hood'?'#3a1a6a':'#8a5aff';ctx.beginPath();ctx.ellipse(0,-p.ay*.45,16,26,0,0,6.2832);ctx.fill()}
@@ -190,7 +190,7 @@ function drawScene(){tclear();
  for(const e of vis())if(e.x>CX-120&&e.x<CX+LW+120&&e.y>CY-120&&e.y<CY+LH+160)ents.push({y:e.y,f:()=>drawEnemy(e)});
  for(const r of remotes.values())if(r.sc===me.sc)ents.push({y:r.y,f:()=>drawRemote(r)});
  for(const a of allies)ents.push({y:a.y,f:()=>{if(a.k==='clone'){ctx.globalAlpha=.7;drawActor({hero:1,hd:me.eq.h,x:a.x,y:a.y,spec:personSpec(me),face:a.face||1,mv:1,wk:time*8,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:0});ctx.globalAlpha=1}else{const im=SPR.crane(Math.floor(time*8)%2);ctx.drawImage(im,SX(a.x)-11,SY(a.y)-9+Math.round(Math.sin(time*6+a.ang)*2));ctx.globalAlpha=.3;disc(SX(a.x),SY(a.y),9,'#ffd34d');ctx.globalAlpha=1}}});
- if(me.eq.p&&PET[me.eq.p])ents.push({y:pet.y,f:()=>{const p=SPR.pet(me.eq.p);blit(p.frames[Math.floor(pet.fr)%2],pet.x,pet.y,p.ax,p.ay,(pet.fc||me.face)<0)}});
+ if(me.eq.p&&PET[me.eq.p])ents.push({y:pet.y,f:drawPetX});
  if(me.ghost){const gh=me.ghost,gx=me.x-26*me.face,gy=me.y-4+Math.sin(time*3)*2;ents.push({y:gy+.3,f:()=>{ctx.globalAlpha=.25+.1*Math.sin(time*6);ctx.fillStyle=gh.c;ctx.beginPath();ctx.ellipse(SX(gx),SY(gy)-14,18,26,0,0,6.2832);ctx.fill();ctx.globalAlpha=Math.min(.6,gh.t);drawActor({x:gx,y:gy,spec:personSpec(me),face:me.face,mv:0,wk:0,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:0,ga:.6,seed:0});ctx.globalAlpha=1}})}
  if(me.ghosts)for(const g of me.ghosts)ents.push({y:g.y-.2,f:()=>{drawActor({hero:1,x:g.x,y:g.y,spec:personSpec(me),face:g.f,mv:0,wk:0,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:1,mt:g.mt||'',ga:.32*g.t/.22,seed:0})}});
  if(!me.dead||me.dead>2.8)ents.push({y:me.y+.1,f:()=>{drawActor(actorMe());if(me.ga>0){ctx.globalAlpha=me.ga*.8;ctx.strokeStyle='#fff6c0';ctx.beginPath();ctx.ellipse(SX(me.x),SY(me.y)-14,16+(.4-me.ga)*30,20+(.4-me.ga)*30,0,0,6.2832);ctx.stroke();ctx.globalAlpha=1}
@@ -213,6 +213,7 @@ function drawScene(){tclear();
  for(const z of zonesFx)if(z.k==='smoke'){ctx.globalAlpha=.22*Math.min(1,z.t);ctx.fillStyle='#c4c8d4';ctx.beginPath();ctx.ellipse(SX(z.x),SY(z.y),z.r,z.r*.72,0,0,6.2832);ctx.fill();ctx.globalAlpha=1}
  for(const p of parts){ctx.globalAlpha=Math.min(1,p.t/p.m*1.6);ctx.fillStyle=p.c;ctx.fillRect(SX(p.x),SY(p.y),p.s,p.s)}ctx.globalAlpha=1;
  ctx.globalAlpha=1;if(me.sc==='ug'&&!me.dead){{const px=SX(me.x),py=SY(me.y)-12,g=ctx.createRadialGradient(px,py,34,px,py,120);g.addColorStop(0,'rgba(2,2,10,0)');g.addColorStop(1,'rgba(2,2,10,.94)');ctx.fillStyle=g;ctx.fillRect(0,0,LW,LH)}}
+ drawWx();
  if(gs.cutTint==='night'){ctx.fillStyle='rgba(8,8,30,.6)';ctx.fillRect(0,0,LW,LH)}else if(gs.cutTint==='fire'){ctx.fillStyle='rgba(255,70,20,'+(.22+.06*Math.sin(time*9))+')';ctx.fillRect(0,0,LW,LH)}
  if(me.sc==='ten'&&me.q>=16&&!me.end){ctx.fillStyle='rgba(255,80,20,'+(.09+.05*Math.sin(time*7)+.03*Math.sin(time*13))+')';ctx.fillRect(0,0,LW,LH);if(Math.random()<.6)parts.push({x:CX+Math.random()*LW,y:CY+LH,vx:rnd(-20,20),vy:-rnd(40,110),t:1.6,m:1.6,c:pick(['#ff8a2a','#ffd34d','#ff4a1a']),g:-10,s:2})}
  for(const f of floats){ctx.globalAlpha=Math.min(1,f.t*3);txt(f.txt,SX(f.x),SY(f.y),f.c,f.big?F14:'bold 10px "DotGothic16","Noto Sans TC",sans-serif')}ctx.globalAlpha=1;
@@ -454,7 +455,7 @@ function frame(now){let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
 resize();showStep('stAuth');
 {const last_=LS.get('naniwa2:last');if(last_)$('uName').value=last_}
 Store.init();
-window.__game={wlSet,showWL,NH,remotes,castSkill,hitE,openEnding,finishEnd,QUEST,SBOSS,ET,talk,npcs,get dl(){return dl},advance,summonSpirit,skFxSpawn,SK,toggleEquip,hotbar,skBuff,wfxAtk,learn,TREE,get cur(){return cur},scn,openShop,buy,dodge,deathFx,bumpCombo,applyHit,dgOpen,doAdv,doAwk,doSchool,doEnch,doSpi,summonSpirit,addRage,DG,DGC,recalc,st,snapshot,applySave,vis,UI,renderUI,FLOWERS,CATSPOT,CHESTS,personSpec,frameOf,actorMe,SPR:SPR,me,gs,enemies,npcs,B,CHESTS,begin,acct:()=>acct,newChar,cast:castSlot,gain,addGold,toggleUI,closeUI,talk,interact,learn,buy,useItem,enterB,leaveB,time:()=>time,hostStep,focusT,scriptFor,zoneAt,ZONES,ET,hitsSolid,WORLD,saveNow,doRegister,doLogin,selCls:c=>{selCls=c}};
+window.__game={wxSet,wlSet,showWL,NH,remotes,castSkill,hitE,openEnding,finishEnd,QUEST,SBOSS,ET,talk,npcs,get dl(){return dl},advance,summonSpirit,skFxSpawn,SK,toggleEquip,hotbar,skBuff,wfxAtk,learn,TREE,get cur(){return cur},scn,openShop,buy,dodge,deathFx,bumpCombo,applyHit,dgOpen,doAdv,doAwk,doSchool,doEnch,doSpi,summonSpirit,addRage,DG,DGC,recalc,st,snapshot,applySave,vis,UI,renderUI,FLOWERS,CATSPOT,CHESTS,personSpec,frameOf,actorMe,SPR:SPR,me,gs,enemies,npcs,B,CHESTS,begin,acct:()=>acct,newChar,cast:castSlot,gain,addGold,toggleUI,closeUI,talk,interact,learn,buy,useItem,enterB,leaveB,time:()=>time,hostStep,focusT,scriptFor,zoneAt,ZONES,ET,hitsSolid,WORLD,saveNow,doRegister,doLogin,selCls:c=>{selCls=c}};
 /* ===== 新手教學 ===== */
 let tutPg=0;
 function tutWhere(role){const b=B.find(x=>x.role===role&&x.door);if(!b)return'(地圖上尋找)';const dx=b.door.x-me.x,dy=b.door.y-me.y,n=Math.round(Math.hypot(dx,dy)/T);if(n<4)return'就在你附近';const a=Math.atan2(dy,dx),dirs=['東','東南','南','西南','西','西北','北','東北'],d=dirs[(Math.round(a/(Math.PI/4))+8)%8];return'位在你的'+d+'方,約 '+n+' 格(小地圖 M 上標有「'+({gem:'寶',smith:'鍛',gear:'裝',stable:'騎',dojo:'道',tea:'茶'}[role]||ROLEN[role])+'」)'}
