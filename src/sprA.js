@@ -60,6 +60,10 @@ function drawPerson(s,p,fi,kind){
  if(s.pat==='stripe')for(let i=1;i<12;i+=3)R(cx-6+i,toTop+b+1,1,toH-2,r2);
  if(s.pat==='dots')for(let j=2;j<toH-2;j+=3)for(let i=2+((j/3|0)%2)*2;i<11;i+=4)P(cx-6+i,toTop+b+j,r2);
  if(s.pat==='check')for(let j=1;j<toH-1;j+=2)for(let i=1+(j%4?1:0);i<11;i+=2)P(cx-6+i,toTop+b+j,r2);
+ // 布料陰影
+ for(let i=0;i<toH;i++)P(cx-6,toTop+b+i,drk(robe,.22));R(cx-5,toTop+toH-2+b,10,1,drk(robe,.14));R(cx+4,toTop+b+1,1,toH-3,lit(robe,.14));
+ if(s.pat==='happi'){R(cx-6,toTop+b,2,toH,'#f4f0e8');R(cx+4,toTop+b,2,toH,'#f4f0e8');R(cx-2,toTop+b+3,4,4,r2);P(cx-1,toTop+b+4,'#f4f0e8');P(cx,toTop+b+5,'#f4f0e8')}
+ if(s.pat==='hem'){R(cx-6,toTop+toH-3+b,12,2,r2);for(let i=0;i<12;i+=3)P(cx-6+i,toTop+toH-4+b,r2)}
  // collar
  R(cx-1,toTop+b,3,1,'#f0e8d4');R(cx,toTop+b+1,1,2,'#f0e8d4');R(cx-2,toTop+b,1,1,r2);R(cx+2,toTop+b,1,1,r2);
  // sash
@@ -75,6 +79,7 @@ function drawPerson(s,p,fi,kind){
  const ey=hy+(sm?5:4);
  P(hl+heW-4,ey,'#2a1a22');P(hl+heW-4,ey+1,'#2a1a22');P(hl+heW-7,ey,'#2a1a22');P(hl+heW-7,ey+1,'#2a1a22');P(hl+heW-4,ey,'#fff');
  R(hl+heW-8,ey+3,2,1,'#e8908a');R(hl+heW-3,ey+3,2,1,'#e8908a');P(hl+heW-5,ey+4,'#a8483a');
+ P(hl+1,ey+2,lit(skin,.25));R(hl+1,hy+heH-1,heW-2,1,drk(skin,.16));
  const hair=s.hair,hat=s.hat;
  const cap=()=>{R(hl-1,hy-1,heW+2,4,hair);R(hl-1,hy+3,2,3,hair);R(hr,hy+3,1,2,hair);for(let i=0;i<heW;i+=2)P(hl+i,hy+3,hair);R(hl+1,hy-1,4,1,lit(hair,.4));R(hl+6,hy,2,1,drk(hair,.0))};
  if(female&&hat!=='kasa'&&hat!=='hood'){R(hl-3,hy+2,3,14,hair);R(hl-3,hy+2,1,14,lit(hair,.3))}
@@ -83,6 +88,10 @@ function drawPerson(s,p,fi,kind){
  else if(hat==='eboshi'){cap();const hc=s.hatc||'#17141f';R(hl+2,hy-8,6,3,hc);R(hl+1,hy-5,8,5,hc);R(hl+2,hy-8,2,1,lit(hc,.5));R(hl+1,hy-5,8,1,lit(hc,.3));R(hl,hy,heW,1,s.cord||'#6f3fa5')}
  else if(hat==='bald'){R(hl+2,hy+1,2,1,lit(skin,.5));R(hl+1,ey-1,3,1,drk(skin,.35));R(hl+5,ey-1,3,1,drk(skin,.35));if(hair&&hair!=='#1a1418')R(hl,hy+4,1,3,hair)}
  else if(hat==='ornament'){cap();R(hl+3,hy-5,5,5,hair);R(hl+3,hy-5,2,1,lit(hair,.4));R(hl+7,hy-6,1,4,'#ffd34d');P(hl+8,hy-6,'#b3282d');R(hl-1,hy+2,2,2,'#b3282d')}
+ else if(hat==='bun'){cap();R(hl+2,hy-4,6,4,hair);R(hl+3,hy-5,4,1,hair);R(hl+3,hy-4,2,1,lit(hair,.4));R(hl+8,hy-3,3,1,'#b3282d')}
+ else if(hat==='tenugui'){cap();R(hl-1,hy-1,heW+2,3,s.hatc||'#2a4a8a');for(let i=0;i<heW;i+=3)P(hl+i,hy,'#f4f0e8');R(hl-3,hy+1,3,2,s.hatc||'#2a4a8a')}
+ else if(hat==='mask'){cap();R(hl-4,hy-2,6,7,'#f4f0e8');R(hl-4,hy-4,2,3,'#f4f0e8');R(hl,hy-4,2,3,'#f4f0e8');P(hl-3,hy,'#b3282d');P(hl,hy,'#b3282d');P(hl-2,hy+3,'#b3282d');R(hl-3,hy+1,1,1,'#17141f');R(hl,hy+1,1,1,'#17141f')}
+ else if(hat==='straw'){cap();for(let i=0;i<3;i++){const w=10+i*5;R(cx-(w>>1),hy-3+i,w,1,i%2?'#c8a850':'#e0c068')}R(hl,hy-5,heW,2,'#d8b860')}
  else if(hat==='headband'){cap();R(hl-1,hy+1,heW+2,2,'#f0e8d4');R(hl-4,hy+2,3,1,'#f0e8d4');R(hl-5,hy+3,2,1,'#f0e8d4')}
  else if(hat==='hood'){const hc='#23212c';R(hl-1,hy-2,heW+2,heH+1,hc);R(hl,hy-3,heW,1,hc);R(hl+2,hy-2,4,1,'#4a4858');R(hl+1,ey-1,heW-1,3,skin);R(hl,ey+2,heW,5,hc);R(hl+1,ey+2,heW-3,1,'#4a4858');R(hl-1,hy+heH-1,heW+2,2,'#b3282d');P(hl+heW-4,ey,'#2a1a22');P(hl+heW-4,ey+1,'#2a1a22');P(hl+heW-7,ey,'#2a1a22');P(hl+heW-7,ey+1,'#2a1a22');P(hl+heW-4,ey,'#fff')}
  else if(hat==='helmet'){cap();R(hl-1,hy-3,heW+2,4,'#3a3a4a');R(hl,hy-4,heW,1,'#5a5a6a');R(hl-2,hy+1,2,5,'#8a2a30');R(hr+1,hy+1,2,5,'#8a2a30');ln(cx,hy-4,cx+3,hy-10,'#d4a72c');ln(cx,hy-4,cx-3,hy-10,'#d4a72c')}
@@ -95,6 +104,7 @@ function drawPerson(s,p,fi,kind){
  const slv=cl==='ninja'?'#2b2935':cl==='mage'?'#efe8d8':robe;
  if(kind==='atk'){ln(fx0,fy0,hxp,hyp,slv,3);if(cl==='ninja')ln(fx0+(hxp-fx0)*.6,fy0+(hyp-fy0)*.6,hxp,hyp,'#9a98a6',3);R(hxp,hyp,3,3,skin)}
  else{sh(fx0,fy0,3,ar+fay,slv);if(cl==='mage'){R(fx0-1,fy0+ar+fay-1,5,1,'#6f3fa5');R(fx0-1,fy0+1,1,ar+fay,'#efe8d8');}if(cl==='samurai')R(fx0,fy0+ar+fay-1,3,1,'#d4a72c');if(cl==='ninja')R(fx0,fy0+ar+fay-3,3,1,'#9a98a6');R(fx0,fy0+ar+fay,3,2,skin)}
+ if(kind!=='atk'&&s.item){const ix=fx0+1,iy=fy0+ar+fay+1;if(s.item==='fan'){for(let i=0;i<5;i++)ln(ix,iy,ix+4+i,iy-7+i*2,i%2?'#d83a30':'#f4f0e8',1);P(ix,iy,'#d4a72c')}else if(s.item==='lantern'){R(ix,iy,1,3,'#5a3a26');ell(ix+1,iy+6,3,4,'#e03a2a');R(ix-1,iy+5,5,1,'#a8201a');P(ix+1,iy+6,'#ffe08a')}else if(s.item==='dango'){R(ix,iy-8,1,9,'#c8a878');ell(ix,iy-8,2,2,'#f4a0b8');ell(ix,iy-5,2,2,'#f4f0e8');ell(ix,iy-2,2,2,'#a8d880')}else if(s.item==='bachi'){ln(ix,iy,ix+5,iy-8,'#e8d8b0',2)}else if(s.item==='broom'){ln(ix,iy-10,ix,iy+4,'#8a5a34',1);R(ix-2,iy+3,5,4,'#d8b860')}}
  finish(c);
  return{c,h:{x:hxp+1.5,y:hyp+1.5}}}
 

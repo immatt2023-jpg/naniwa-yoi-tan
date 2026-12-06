@@ -396,12 +396,12 @@ bx('副本',()=>$('menuTrain').click());
 bx('教學',()=>showTut());
 bx('活動',()=>showEvt());
 bx('世界',()=>showWL());
-bx(AU.on?'音效:開':'音效:關',function(){AU.setOn(!AU.on);this.textContent=AU.on?'音效:開':'音效:關';if(AU.on){AU.init();AU.play('chime')}});
+bx(AU.music?'音樂:開':'音樂:關',function(){AU.setMusic(!AU.music);this.textContent=AU.music?'音樂:開':'音樂:關'});bx(AU.on?'音效:開':'音效:關',function(){AU.setOn(!AU.on);this.textContent=AU.on?'音效:開':'音效:關';if(AU.on){AU.init();AU.play('chime')}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)AU.play('click')},true);
 function wlRefresh(){const mx=WLMAX(),cur=WLV();$('wlB').innerHTML='';const p=document.createElement('p');
- p.innerHTML=(nr&&!isHost?'<b>連線中:世界等級由房主決定。</b><br>':'')+'目前世界等級:<b>Lv'+cur+'</b>(怪物生命 ×'+(cur?6*cur:1)+'、攻擊 ×'+(1+cur*.4).toFixed(1)+')<br>已解鎖上限:Lv'+mx+'(每完成一章主線 +1)<br>獎勵:經驗 ×'+(1+cur*.5).toFixed(1)+'、金幣 ×'+(1+cur*.3).toFixed(1);$('wlB').appendChild(p);
+ p.innerHTML=(nr&&!isHost?'<b>連線中:世界等級由房主決定。</b><br>':'')+'目前世界等級:<b>Lv'+cur+'</b>(怪物生命 ×'+(cur?6*cur:1)+'、攻擊 ×'+(1+cur*.4).toFixed(1)+')<br>已解鎖上限:Lv'+mx+'(每完成一章主線 +1)<br>'+(cur<mx?'<b style="color:#ff8a7a">⚠ 世界等級未達上限,主線劇情暫停推進。</b><br>':'')+'獎勵:經驗 ×'+(1+cur*.5).toFixed(1)+'、金幣 ×'+(1+cur*.3).toFixed(1);$('wlB').appendChild(p);
  $('wlM').disabled=!(isHost||!nr)||(me.wl|0)<=0;$('wlP').disabled=!(isHost||!nr)||(me.wl|0)>=mx}
-function wlSet(v){const mx=WLMAX();v=Math.max(0,Math.min(mx,v));if(v===(me.wl|0))return;me.wl=v;for(const e of enemies.slice())if((e.sc==='w'||e.sc==='ug')&&!ET[e.t].dm)removeEnemy(e);toast('世界等級設為 Lv'+v+'(生命 ×'+(v?6*v:1)+'、攻擊 ×'+(1+v*.4).toFixed(1)+')',true);dirty();wlRefresh();updGuide&&updGuide()}
+function wlSet(v){const mx=WLMAX();v=Math.max(0,Math.min(mx,v));if(v===(me.wl|0))return;me.wl=v;for(const e of enemies.slice())if((e.sc==='w'||e.sc==='ug')&&!ET[e.t].dm)removeEnemy(e);updQuest();toast('世界等級設為 Lv'+v+'(生命 ×'+(v?6*v:1)+'、攻擊 ×'+(1+v*.4).toFixed(1)+')',true);dirty();wlRefresh();updGuide&&updGuide()}
 function showWL(){$('wl').style.display='flex';wlRefresh()}
 $('wlX').onclick=()=>{$('wl').style.display='none'};$('wlM').onclick=()=>wlSet((me.wl|0)-1);$('wlP').onclick=()=>wlSet((me.wl|0)+1);
 
