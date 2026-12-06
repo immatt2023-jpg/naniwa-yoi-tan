@@ -21,7 +21,12 @@ const handOf=(p,o)=>o.rdI!=null&&p.hand.ride&&!(o.atk>0)?p.hand.ride[o.rdI]:o.at
 function drawActor(o){const hero=o.hero&&HEROP(),p=hero||SPR.person(o.spec),fl=o.face<0;shadowAt(o.x,o.y,10);
  if(o.pose){const pf=o.pose==='draw'?(o.pp<.85?.29:.15):.29;o={...o,atk:pf}}
  let rx=o.x+(o.atk>0&&!o.mt?(o.face<0?-2:2):0)-(o.pose==='draw'&&o.pp<.85?(o.face<0?-2:2):0),ry=o.y-(o.air||0)-(o.pose==='cast'&&o.cls==='mage'?Math.sin(o.pp*3.14)*3:0)+(o.pose==='draw'&&o.pp<.85?1:0);
- if(o.mt&&MOUNT[o.mt]){const m=SPR.mount(o.mt),fi=o.mv?Math.floor(o.wk*.7)%4:Math.floor(time*2)%2*0;blit(m.frames[fi],o.x,o.y,m.ax,m.ay,fl);rx=o.x-m.ax+(fl?m.w-m.seatX:m.seatX);ry=o.y-m.ay+m.seatY+2}
+ if(o.mt&&MOUNT[o.mt]){const m=SPR.mount(o.mt);let fi=o.mv?Math.floor(o.wk*.7)%4:0,set=m.frames,sx=m.seatX,sy=m.seatY;if(o.mt==='qilin'&&!o.ga){const px=SX(o.x),py=SY(o.y),g0=ctx.globalAlpha;ctx.globalAlpha=g0*(.2+.08*Math.sin(time*4));ctx.fillStyle='#ffd34d';ctx.beginPath();ctx.ellipse(px,py-2,40+Math.sin(time*3)*4,9,0,0,6.2832);ctx.fill();ctx.globalAlpha=g0*.1;ctx.beginPath();ctx.ellipse(px,py-28,46,30,0,0,6.2832);ctx.fill();ctx.globalAlpha=g0;for(let i=0;i<2;i++)if(Math.random()<.7)parts.push({x:o.x+rnd(-48,48),y:o.y-rnd(2,56),vx:rnd(-24,24),vy:-rnd(24,80),t:rnd(.6,1.1),m:1.1,c:pick(['#ffe08a','#fff','#ffb030','#fff6c8']),g:-14,s:Math.random()<.3?3:2});if(o.mv&&Math.random()<.5)parts.push({x:o.x+rnd(-30,30),y:o.y+rnd(-2,3),vx:rnd(-40,40),vy:-rnd(30,70),t:.5,m:.5,c:'#ffd34d',g:120,s:2})}let dy=0;if(m.fly){const ga=ctx.globalAlpha,dw=(c,a,sy2,oy)=>{ctx.save();ctx.globalAlpha=ga*a;ctx.translate(Math.round(SX(o.x)),Math.round(SY(o.y)+oy));ctx.scale(fl?-1:1,sy2);ctx.drawImage(c,-m.ax,-m.ay);ctx.restore()};
+  if(o.rc>0){const n=m.cast.length,p=Math.min(.999,(1-Math.min(1,o.rc/.7)))*(n-1),i=Math.floor(p),f=p-i;dw(m.cast[i],1,1,0);if(i+1<n)dw(m.cast[i+1],f,1,0);sx=m.seatC[0];sy=m.seatC[1]}
+  else if((o.mv||o.spr)&&m.ground){const n=m.fly.length,tt=time*(o.spr?13:9),i=Math.floor(tt)%n,fr=tt%1,f=fr<.65?0:(fr-.65)/.35;dy=-Math.abs(Math.sin(tt*Math.PI/2))*2;dw(m.fly[i],1,1,dy);if(f>0)dw(m.fly[(i+1)%n],f,1,dy);sx=m.seatF[0];sy=m.seatF[1]}
+  else if(o.mv||o.spr){const sp=o.spr?5:3,tt=time*sp,i=Math.floor(tt)%2,fr=tt%1,f=fr<.7?0:(fr-.7)/.3;dy=Math.sin(time*sp*Math.PI)*2-6;dw(m.fly[i],1,1,dy);if(f>0)dw(m.fly[1-i],f*f*(3-2*f),1,dy);sx=m.seatF[0];sy=m.seatF[1]}
+  else{const br=Math.sin(time*2.2)*.02,tt=time*1.2,i=Math.floor(tt)%2,fr=tt%1,f=fr<.6?0:(fr-.6)/.4;dw(m.frames[i],1,1+br,0);if(f>0)dw(m.frames[1-i],f*f*(3-2*f),1+br,0);dy=-br*m.h*.55}
+  ctx.globalAlpha=ga}else blit(set[fi],o.x,o.y,m.ax,m.ay,fl);rx=o.x-m.ax+(fl?m.w-sx:sx);ry=o.y-m.ay+sy+2+dy}
  const riding=!!o.mt;const ro=riding?{...o,mv:0,rdI:hero?(o.mv?Math.floor(o.wk*.7)%4:Math.floor(time*2)%2*2):null}:o;let fr=frameOf(p,ro);const al=(o.ga||1)*(o.blink&&Math.floor(time*20)%2?.4:1);ctx.globalAlpha=al;
  if(o.cls==='samurai'&&(o.w|0)===15&&!o.ga&&!o.noWpn){const px=SX(rx),py=SY(ry);ctx.globalAlpha=.22+.1*Math.sin(time*5);ctx.fillStyle='#c0101e';ctx.beginPath();ctx.ellipse(px,py-2,22+Math.sin(time*3)*3,6,0,0,6.2832);ctx.fill();ctx.globalAlpha=.12;ctx.beginPath();ctx.ellipse(px,py-26,18,30,0,0,6.2832);ctx.fill();ctx.globalAlpha=al;if(Math.random()<.45)parts.push({x:o.x+rnd(-16,16),y:o.y-rnd(10,46),vx:rnd(-8,8),vy:rnd(10,40),t:.9,m:.9,c:pick(['#ff2a3a','#a0101c','#ff6070']),g:160,s:2});if(Math.random()<.15)parts.push({x:o.x+rnd(-24,24),y:o.y-2,vx:rnd(-30,30),vy:-rnd(40,90),t:.6,m:.6,c:'#ff2a3a',g:300,s:2})}
  if(o.cls==='samurai'&&(o.w|0)===14&&!o.ga&&!o.noWpn){ctx.globalAlpha=al;drawWings(SX(rx),SY(ry)-(riding?20:26),o);ctx.globalAlpha=al}
@@ -40,7 +45,7 @@ function drawWings(px,py,o){const fa=Math.sin(time*2.6)*.12+(o.atk>0?.28:0),pal=
   pline(x0,y0,x1,y1,c[0],4);pline(x0,y0,x1,y1,c[1],3);pline(x0,y0,x1,y1,c[2],1)}
  ctx.globalAlpha=.16+.07*Math.sin(time*4);disc(px,py+2,12,'#ffd060');ctx.globalAlpha=1;
  if(Math.random()<.5)parts.push({x:o.x+rnd(-34,34),y:o.y-rnd(10,44),vx:rnd(-12,12),vy:-rnd(12,40),t:1,m:1,c:pick(['#fff4c8','#ffd060','#ffffff']),g:-8,s:2})}
-const actorMe=()=>({hero:1,hd:me.eq.h,aim:(me.atkT>0&&me.aim!==undefined)?me.aim:undefined,am:me.atkM||.3,pose:me.pose?me.pose.k:'',pp:me.pose?1-me.pose.t/me.pose.m:0,air:me.air?Math.sin((1-me.air.t/me.air.m)*Math.PI)*46:0,cmb:me.cmb|0,x:me.x,y:me.y,spec:personSpec(me),face:me.face,mv:me.moving,wk:me.wk,atk:me.atkT,cls:me.cls,w:me.eq.w|0,mt:me.riding&&me.sc==='w'?me.eq.m:'',blink:me.ifr>.05&&Math.floor(time*16)%2&&me.ifrMax<1,hurt:0,seed:0});
+const actorMe=()=>({spr:me.sprint,rc:me.rdCast||0,hero:1,hd:me.eq.h,aim:(me.atkT>0&&me.aim!==undefined)?me.aim:undefined,am:me.atkM||.3,pose:me.pose?me.pose.k:'',pp:me.pose?1-me.pose.t/me.pose.m:0,air:me.air?Math.sin((1-me.air.t/me.air.m)*Math.PI)*46:0,cmb:me.cmb|0,x:me.x,y:me.y,spec:personSpec(me),face:me.face,mv:me.moving,wk:me.wk,atk:me.atkT,cls:me.cls,w:me.eq.w|0,mt:me.riding&&me.sc==='w'?me.eq.m:'',blink:me.ifr>.05&&Math.floor(time*16)%2&&me.ifrMax<1,hurt:0,seed:0});
 const EGL=(x,y,r,c,a)=>{ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(SX(x),SY(y),r,r*.72,0,0,6.2832);ctx.fill()};
 function drawTels(){for(const q of tels){if(q.sc!==me.sc)continue;const p=Math.min(1,q.age/q.t),post=q.age>q.t,fl=post?Math.max(0,1-(q.age-q.t)/.3):0,pulse=.5+.5*Math.sin(time*26);
  ctx.save();
@@ -119,7 +124,7 @@ function drawProp(o,k){const p=SPR.prop(k);blit(p.c,o.x,o.y,p.ax,p.ay)}
 /* ---- 特效繪製 ---- */
 let PXT=null;function drawVfx(v){const p=1-v.t/v.m,a=Math.max(0,v.t/v.m);
  if(v.k==='sp'){const im=FXI[v.n],d=FXS[v.n];if(!im||!im.complete||!im.naturalWidth)return;const K=p<.42?0:(p-.42)/.58,w=v.w*(.8+.35*Math.min(1,p*2.2))*(1-K*.14),h=w*d.h/d.w;ctx.save();ctx.globalAlpha=1;ctx.translate(SX(v.x),SY(v.y));ctx.rotate(v.a-d.b);if(v.fy)ctx.scale(1,-1);if(v.fl)ctx.scale(-1,1);
-  if(K<=0){ctx.drawImage(im,-w/2,-h/2,w,h)}else{const pw=Math.max(3,Math.round(w/2.5)),ph=Math.max(2,Math.round(h/2.5)),c=PXT||(PXT=document.createElement('canvas'));c.width=pw;c.height=ph;const g=c.getContext('2d');g.drawImage(im,0,0,pw,ph);const id=g.getImageData(0,0,pw,ph),dd=id.data;for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){const q=(y*pw+x)*4;if(dd[q+3]){dd[q+3]=dd[q+3]>70?255:0;if(((x*73856093^y*19349663^(v.x|0))>>>0)%100<K*118)dd[q+3]=0}}g.putImageData(id,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,-pw*1.25,-ph*1.25,pw*2.5,ph*2.5)}
+  if(K<=0){ctx.drawImage(im,-w/2,-h/2,w,h)}else{const pw=Math.max(3,Math.round(w/2.5)),ph=Math.max(2,Math.round(h/2.5)),c=PXT||(PXT=document.createElement('canvas'));c.width=pw;c.height=ph;const g=c.getContext('2d');g.drawImage(im,0,0,pw,ph);const id=g.getImageData(0,0,pw,ph),dd=id.data;for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){const q=(y*pw+x)*4;if(dd[q+3]){dd[q+3]=dd[q+3]>70?255:0;if(((x*73856093^y*19349663^(v.x|0))>>>0)%100<K*118)dd[q+3]=0}}g.putImageData(id,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,-pw*1.25,-ph*1.25,pw*2.5,ph*2.5);if(K<.9){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.34*(1-K);ctx.drawImage(c,-pw*1.42,-ph*1.42,pw*2.84,ph*2.84);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}}
   ctx.restore();return}
  if(v.k==='iline'){const x1=SX(v.x),y1=SY(v.y),x2=SX(v.x2),y2=SY(v.y2),w=Math.max(1,Math.round(7*a));ctx.globalAlpha=Math.min(1,a*1.5);ctx.lineCap='butt';
   ctx.strokeStyle='#ffd34d';ctx.lineWidth=w+2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.globalAlpha=1;return}
@@ -137,7 +142,7 @@ let PXT=null;function drawVfx(v){const p=1-v.t/v.m,a=Math.max(0,v.t/v.m);
   ctx.globalAlpha=a*.12;ctx.fillStyle=v.pal[1];ctx.beginPath();ctx.ellipse(SX(v.x),SY(v.y),r,r*.72,0,0,6.2832);ctx.fill();ctx.globalAlpha=1}
  else if(v.k==='bolt'){ctx.globalAlpha=Math.min(1,a*2);const P=v.pts;for(let i=1;i<P.length;i++){pline(SX(P[i-1][0]),SY(P[i-1][1]),SX(P[i][0]),SY(P[i][1]),'#b8801a',4)}for(let i=1;i<P.length;i++){pline(SX(P[i-1][0]),SY(P[i-1][1]),SX(P[i][0]),SY(P[i][1]),'#ffec7a',2)}for(let i=1;i<P.length;i++){pline(SX(P[i-1][0]),SY(P[i-1][1]),SX(P[i][0]),SY(P[i][1]),'#fff',1)}
   if(!v.flat){disc(SX(v.x),SY(v.y),Math.round(10*(1-a)+4),'#fff8c0');ctx.globalAlpha=a*.5;disc(SX(v.x),SY(v.y),Math.round(16*p+6),'#ffec7a')}ctx.globalAlpha=1}
- else if(v.k==='pillar'){const h=150*Math.min(1,p*3),w=Math.max(2,Math.round(18*(1-p*.6)));ctx.globalAlpha=a*.55;const x=SX(v.x),y=SY(v.y);ctx.fillStyle=v.pal[2];ctx.fillRect(x-w/2-2,y-h,w+4,h);ctx.fillStyle=v.pal[1];ctx.fillRect(x-w/2,y-h,w,h);ctx.fillStyle=v.pal[0];ctx.fillRect(x-w/4,y-h,Math.max(1,w/2),h);ctx.globalAlpha=1;if(Math.random()<.6)parts.push({x:v.x+rnd(-12,12),y:v.y,vx:0,vy:rnd(-90,-40),t:.6,m:.6,c:v.pal[0],g:0,s:2})}
+ else if(v.k==='pillar'){const h=210*Math.min(1,p*3),w=Math.max(2,Math.round(26*(1-p*.6)));ctx.globalAlpha=a*.55;const x=SX(v.x),y=SY(v.y);ctx.fillStyle=v.pal[2];ctx.fillRect(x-w/2-2,y-h,w+4,h);ctx.fillStyle=v.pal[1];ctx.fillRect(x-w/2,y-h,w,h);ctx.fillStyle=v.pal[0];ctx.fillRect(x-w/4,y-h,Math.max(1,w/2),h);ctx.globalAlpha=1;if(Math.random()<.6)parts.push({x:v.x+rnd(-12,12),y:v.y,vx:0,vy:rnd(-90,-40),t:.6,m:.6,c:v.pal[0],g:0,s:2})}
  else if(v.k==='trail'){const fr=v.fr;if(fr){ctx.globalAlpha=a*.5;blit(SPR.white(fr),v.x,v.y,16,37,v.face<0);ctx.globalAlpha=1}}
  else if(v.k==='kunai'){const y=v.y-(1-p)*80,im=SPR.proj('k',0);ctx.save();ctx.translate(SX(v.x),SY(y));ctx.rotate(1.57);ctx.drawImage(im,-7,-7);ctx.restore()}
  else if(v.k==='meteor'){const x=v.x+(1-p)*90,y=v.y-(1-p)*230,sx=SX(x),sy=SY(y);disc(sx,sy,9,'#b02a10');disc(sx,sy,7,'#ff8a2a');disc(sx,sy,4,'#fff0a0');
@@ -245,7 +250,7 @@ let hudT=0,lastHot='';
 const IUC={};
 function iu(key,c){if(!IUC[key])IUC[key]=c.toDataURL();return IUC[key]}
 function itemIcon(id){const it=ITEM[id];if(!it)return'';
- if(it.w)return iu('w'+id,SPR.iconWeapon(it.w[0],it.w[1]));if(it.mt)return iu('m'+id,SPR.mount(it.mt).frames[0]);if(it.pt)return iu('p'+id,SPR.pet(it.pt).frames[0]);if(it.h)return iu('h'+id,gearIcon(it.h));
+ if(it.w)return iu('w'+id,SPR.iconWeapon(it.w[0],it.w[1]));if(it.mt==='rdragon')return RDRAGON.icon;if(it.mt==='qilin')return QILIN.icon;if(it.mt)return iu('m'+id,SPR.mount(it.mt).frames[0]);if(it.pt)return iu('p'+id,SPR.pet(it.pt).frames[0]);if(it.h)return iu('h'+id,gearIcon(it.h));
  if(id.startsWith('gem_'))return iu('g'+id,SPR.gem(it.c));return iu('q'+id,SPR.iconItem(it.ic||'scroll'))}
 const skillIcon=id=>iu('s'+id,SPR.iconSkill(id));
 function imgEl(src,cls){const i=new Image();i.src=src;i.className=cls||'px';i.draggable=false;return i}
@@ -309,7 +314,7 @@ function renderSkill(box){const wrap=el('div','skw'),L=el('div','tree'),CW=78,TW
   if(n.req)d.appendChild(el('p','sm','前置:'+nodeOf(n.req).n));
   const why=canLearn(n),b=el('button','btn',r?'升級('+n.cost+' 點)':'學習('+n.cost+' 點)');b.disabled=!!why;b.onclick=()=>learn(n.id);d.appendChild(b);if(why)d.appendChild(el('p','sm warn',why))}
  wrap.appendChild(d);box.appendChild(wrap)}
-function shopList(kind){if(kind==='gem')return GEMS;if(kind==='gear')return Object.keys(GEAR).map(k=>'h_'+k);if(kind==='smith')return WN[me.cls].map((_,t)=>t).slice(1).filter(t=>t<=WSHOP).map(t=>'w_'+me.cls+'_'+t);return[...Object.keys(MOUNT).map(k=>'mt_'+k),...Object.keys(PET).map(k=>'pt_'+k)]}
+function shopList(kind){if(kind==='gem')return GEMS;if(kind==='gear')return Object.keys(GEAR).map(k=>'h_'+k);if(kind==='smith')return WN[me.cls].map((_,t)=>t).slice(1).filter(t=>t<=WSHOP).map(t=>'w_'+me.cls+'_'+t);return[...Object.keys(MOUNT).filter(k=>!MOUNT[k].nb).map(k=>'mt_'+k),...Object.keys(PET).map(k=>'pt_'+k)]}
 function renderShop(box){const wrap=el('div','bagw'),left=el('div','left');if(UI.msg){const m=el('p','sm',UI.msg);m.style.cssText='color:#ffd34d;font-weight:bold';left.appendChild(m)}left.appendChild(el('p','sm',{gem:'寶玉:一次性的救命道具。',smith:'販售基礎名刀,買了會自動裝備。雷切、朱雀丸與更高階的名刀只能從副本掉落取得。',gear:'頭部裝備:穿戴後有專屬動態特效,並提供額外能力。',stable:'坐騎提升移動速度(按 R 上下馬);寵物提供被動加成。'}[UI.shop]));
  const grid=el('div','shoplist');for(const id of shopList(UI.shop)){const it=ITEM[id],own=(it.w||it.mt||it.pt||it.h)&&has(id),b=el('button','row'+(UI.sel===id?' on':'')+(own?' own':''));b.appendChild(imgEl(itemIcon(id)));b.appendChild(el('span','nm',it.n));b.appendChild(el('span','pr'+(!own&&me.gold<it.p?' no':''),own?'已擁有':it.p+' G'));tipOn(b,it.n,it.d);b.onclick=()=>{UI.sel=id;renderUI()};grid.appendChild(b)}
  left.appendChild(grid);if(UI.shop==='smith'){const ow=Object.keys(me.bag).filter(k=>ITEM[k]&&ITEM[k].w&&ITEM[k].w[0]===me.cls).map(k=>ITEM[k].n);const d=el('p','sm','背包內的武器:'+(ow.join('、')||'(無)')+'  ｜  金幣:'+me.gold);d.style.opacity='.8';left.appendChild(d)}wrap.appendChild(left);const id=UI.sel;const own=id&&(ITEM[id].w||ITEM[id].mt||ITEM[id].pt||ITEM[id].h)&&has(id);
@@ -318,7 +323,7 @@ function renderShop(box){const wrap=el('div','bagw'),left=el('div','left');if(UI
 
 function renderMount(box){const wrap=el('div','bagw'),left=el('div','left');
  left.appendChild(el('p','sm','坐騎提升移動速度。騎乘時按住 Shift(手機:「衝」鈕)可衝刺,會撞飛前方敵人,但會消耗耐力。坐騎與寵物到城下町的坐騎屋購買;到 Lv.5 會獲贈駿馬。'));
- const grid=el('div','shoplist');for(const id of[...Object.keys(MOUNT).map(k=>'mt_'+k),...Object.keys(PET).map(k=>'pt_'+k)]){const it=ITEM[id],own=has(id),b=el('button','row'+(UI.sel===id?' on':'')+(own?'':' own'));b.appendChild(imgEl(itemIcon(id)));b.appendChild(el('span','nm',it.n));b.appendChild(el('span','pr'+(own?'':' no'),isEquipped(id)?'裝備中':own?'已擁有':'未擁有'));tipOn(b,it.n,it.d);b.onclick=()=>{UI.sel=id;renderUI()};grid.appendChild(b)}
+ const grid=el('div','shoplist');for(const id of[...Object.keys(MOUNT).filter(k=>!MOUNT[k].nb||has('mt_'+k)).map(k=>'mt_'+k),...Object.keys(PET).map(k=>'pt_'+k)]){const it=ITEM[id],own=has(id),b=el('button','row'+(UI.sel===id?' on':'')+(own?'':' own'));b.appendChild(imgEl(itemIcon(id)));b.appendChild(el('span','nm',it.n));b.appendChild(el('span','pr'+(own?'':' no'),isEquipped(id)?'裝備中':own?'已擁有':'未擁有'));tipOn(b,it.n,it.d);b.onclick=()=>{UI.sel=id;renderUI()};grid.appendChild(b)}
  left.appendChild(grid);wrap.appendChild(left);const id=UI.sel&&ITEM[UI.sel]&&(ITEM[UI.sel].mt||ITEM[UI.sel].pt)?UI.sel:null;
  const act=id?[{t:has(id)?(isEquipped(id)?'卸下':'裝備'):'尚未擁有(坐騎屋購買)',dis:!has(id),f:()=>{useItem(id);renderUI()}}]:[];
  if(id&&ITEM[id].mt&&isEquipped(id))act.push({t:me.riding?'下馬':'上馬',f:()=>{toggleMount();renderUI()},alt:1});
@@ -390,6 +395,16 @@ const bx=(t,f)=>{const b=document.createElement('button');b.className='mb';b.tex
 bx('副本',()=>$('menuTrain').click());
 bx('教學',()=>showTut());
 bx('活動',()=>showEvt());
+bx('世界',()=>showWL());
+bx(AU.on?'音效:開':'音效:關',function(){AU.setOn(!AU.on);this.textContent=AU.on?'音效:開':'音效:關';if(AU.on){AU.init();AU.play('chime')}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)AU.play('click')},true);
+function wlRefresh(){const mx=WLMAX(),cur=WLV();$('wlB').innerHTML='';const p=document.createElement('p');
+ p.innerHTML=(nr&&!isHost?'<b>連線中:世界等級由房主決定。</b><br>':'')+'目前世界等級:<b>Lv'+cur+'</b>(怪物生命 ×'+(cur?6*cur:1)+'、攻擊 ×'+(1+cur*.4).toFixed(1)+')<br>已解鎖上限:Lv'+mx+'(每完成一章主線 +1)<br>獎勵:經驗 ×'+(1+cur*.5).toFixed(1)+'、金幣 ×'+(1+cur*.3).toFixed(1);$('wlB').appendChild(p);
+ $('wlM').disabled=!(isHost||!nr)||(me.wl|0)<=0;$('wlP').disabled=!(isHost||!nr)||(me.wl|0)>=mx}
+function wlSet(v){const mx=WLMAX();v=Math.max(0,Math.min(mx,v));if(v===(me.wl|0))return;me.wl=v;for(const e of enemies.slice())if((e.sc==='w'||e.sc==='ug')&&!ET[e.t].dm)removeEnemy(e);toast('世界等級設為 Lv'+v+'(生命 ×'+(v?6*v:1)+'、攻擊 ×'+(1+v*.4).toFixed(1)+')',true);dirty();wlRefresh();updGuide&&updGuide()}
+function showWL(){$('wl').style.display='flex';wlRefresh()}
+$('wlX').onclick=()=>{$('wl').style.display='none'};$('wlM').onclick=()=>wlSet((me.wl|0)-1);$('wlP').onclick=()=>wlSet((me.wl|0)+1);
+
 bx('匯出存檔',async()=>{if(!acct){toast('訪客無法存檔');return}await saveNow();const t=JSON.stringify(acct),u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='naniwa_'+acct.name+'.json';a.click();toast('已匯出存檔檔案')});
 bx('匯入存檔',()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const r=JSON.parse(await i.files[0].text());if(!r||!r.name||!r.save)throw 0;await Store.write(r.name,r);toast('已匯入帳號「'+r.name+'」,請登出後重新登入',true)}catch(e){toast('匯入失敗:檔案格式不對')}};i.click()});
 $('menuOut').onclick=async()=>{try{await Promise.race([saveNow(),new Promise(r=>setTimeout(r,3000))])}catch(e){}location.reload()};
@@ -421,7 +436,7 @@ function frame(now){let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
 resize();showStep('stAuth');
 {const last_=LS.get('naniwa2:last');if(last_)$('uName').value=last_}
 Store.init();
-window.__game={NH,remotes,castSkill,hitE,openEnding,finishEnd,QUEST,SBOSS,ET,talk,npcs,get dl(){return dl},advance,summonSpirit,skFxSpawn,SK,toggleEquip,hotbar,skBuff,wfxAtk,learn,TREE,get cur(){return cur},scn,openShop,buy,dodge,deathFx,bumpCombo,applyHit,dgOpen,doAdv,doAwk,doSchool,doEnch,doSpi,summonSpirit,addRage,DG,DGC,recalc,st,snapshot,applySave,vis,UI,renderUI,FLOWERS,CATSPOT,CHESTS,personSpec,frameOf,actorMe,SPR:SPR,me,gs,enemies,npcs,B,CHESTS,begin,acct:()=>acct,newChar,cast:castSlot,gain,addGold,toggleUI,closeUI,talk,interact,learn,buy,useItem,enterB,leaveB,time:()=>time,hostStep,focusT,scriptFor,zoneAt,ZONES,ET,hitsSolid,WORLD,saveNow,doRegister,doLogin,selCls:c=>{selCls=c}};
+window.__game={wlSet,showWL,NH,remotes,castSkill,hitE,openEnding,finishEnd,QUEST,SBOSS,ET,talk,npcs,get dl(){return dl},advance,summonSpirit,skFxSpawn,SK,toggleEquip,hotbar,skBuff,wfxAtk,learn,TREE,get cur(){return cur},scn,openShop,buy,dodge,deathFx,bumpCombo,applyHit,dgOpen,doAdv,doAwk,doSchool,doEnch,doSpi,summonSpirit,addRage,DG,DGC,recalc,st,snapshot,applySave,vis,UI,renderUI,FLOWERS,CATSPOT,CHESTS,personSpec,frameOf,actorMe,SPR:SPR,me,gs,enemies,npcs,B,CHESTS,begin,acct:()=>acct,newChar,cast:castSlot,gain,addGold,toggleUI,closeUI,talk,interact,learn,buy,useItem,enterB,leaveB,time:()=>time,hostStep,focusT,scriptFor,zoneAt,ZONES,ET,hitsSolid,WORLD,saveNow,doRegister,doLogin,selCls:c=>{selCls=c}};
 /* ===== 新手教學 ===== */
 let tutPg=0;
 function tutWhere(role){const b=B.find(x=>x.role===role&&x.door);if(!b)return'(地圖上尋找)';const dx=b.door.x-me.x,dy=b.door.y-me.y,n=Math.round(Math.hypot(dx,dy)/T);if(n<4)return'就在你附近';const a=Math.atan2(dy,dx),dirs=['東','東南','南','西南','西','西北','北','東北'],d=dirs[(Math.round(a/(Math.PI/4))+8)%8];return'位在你的'+d+'方,約 '+n+' 格(小地圖 M 上標有「'+({gem:'寶',smith:'鍛',gear:'裝',stable:'騎',dojo:'道',tea:'茶'}[role]||ROLEN[role])+'」)'}
@@ -435,17 +450,18 @@ function showTut(pg){const P=tutPages();tutPg=Math.max(0,Math.min(P.length-1,pg=
 function closeTut(){$('tut').style.display='none';me.flags.tut=1;dirty()}
 
 const EVT_CODE='MUSOU-TENTUI-550';
-function evtRefresh(){const n=me.bag.tticket|0;$('evtB').innerHTML='<p><b>天墜・無雙</b>(攻擊 +550,六大特性)<br>任務:擊敗任何敵人,<b>2%</b>機率掉落「天堂門票」。<br>用門票抽獎,每抽 <b>1%</b> 機率獲得天墜・無雙。</p><p>持有門票:<b>'+n+'</b> 張 ｜ 累計取得:'+(me.flags.tkTot|0)+' ｜ 累計抽獎:'+(me.flags.pulls|0)+(has('w_samurai_14')||(me.eq.w|0)===14?' ｜ <b>已擁有天墜・無雙</b>':'')+'</p><p style="opacity:.7;font-size:12px">未中獎品:金幣、經驗、妖王之魂。重複抽中改為 100000G。</p>';$('evt1').disabled=n<1;$('evt10').disabled=n<10}
+function evtRefresh(){const n=me.bag.tticket|0;$('evtB').innerHTML='<p><b>天墜・無雙</b>(攻擊 +550,六大特性)<br>任務:擊敗任何敵人,<b>2%</b>機率掉落「天堂門票」。<br>用門票抽獎,每抽 <b>1%</b> 機率獲得天墜・無雙、<b>1%</b> 機率獲得傳說坐騎「聖焰麒麟」。</p><p>持有門票:<b>'+n+'</b> 張 ｜ 累計取得:'+(me.flags.tkTot|0)+' ｜ 累計抽獎:'+(me.flags.pulls|0)+(has('w_samurai_14')||(me.eq.w|0)===14?' ｜ <b>已擁有天墜・無雙</b>':'')+'</p><p style="opacity:.7;font-size:12px">未中獎品:金幣、經驗、妖王之魂。重複抽中改為 100000G。</p>';$('evt1').disabled=n<1;$('evt10').disabled=n<10}
 function evtLog(t){const d=document.createElement('div');d.innerHTML=t;$('evtLog').prepend(d)}
 function evtPull(){me.bag.tticket=(me.bag.tticket|0)-1;if(me.bag.tticket<=0)delete me.bag.tticket;me.flags.pulls=(me.flags.pulls|0)+1;const r=Math.random()*100;let s;
- if(r<1){if(has('w_samurai_14')||(me.eq.w|0)===14){addGold(100000,true);s='<b style="color:#ffd34d">★ 天墜・無雙(已擁有,轉為 100000G)</b>'}else{addItem('w_samurai_14');s='<b style="color:#ffd34d">★★★ 天墜・無雙!!!(已放入背包)</b>';toast('獲得「天墜・無雙」!',true);shake(10);gs.flash=.6;burst(me.x,me.y-14,['#fff0b0','#ffd060','#fff'],50,260)}}
+ if(r<1){if(has('w_samurai_14')||(me.eq.w|0)===14){addGold(100000,true);s='<b style="color:#ffd34d">★ 天墜・無雙(已擁有,轉為 100000G)</b>'}else{addItem('w_samurai_14');s='<b style="color:#ffd34d">★★★ 天墜・無雙!!!(已放入背包)</b>';toast('獲得「天墜・無雙」!',true);AU.play('fanfare');shake(10);gs.flash=.6;burst(me.x,me.y-14,['#fff0b0','#ffd060','#fff'],50,260)}}
+ else if(r<2){if(has('mt_qilin')||me.eq.m==='qilin'){addGold(60000,true);s='<b style="color:#ffd34d">★ 聖焰麒麟(已擁有,轉為 60000G)</b>'}else{addItem('mt_qilin');s='<b style="color:#ffd34d">★★★ 聖焰麒麟!!!(坐騎,已放入背包)</b>';toast('獲得「聖焰麒麟」!',true);AU.play('fanfare');shake(8);gs.flash=.5}}
  else if(r<39){addGold(1500,true);s='金幣 1500G'}else if(r<69){addGold(4000,true);s='金幣 4000G'}else if(r<84){gain(2000,true);s='經驗 +2000'}else if(r<89){addItem('bsoul');s='妖王之魂 ×1'}else{addGold(20000,true);s='金幣 20000G'}
  dirty();return s}
 function showEvt(){$('evt').style.display='flex';evtRefresh()}
 $('evtX').onclick=()=>{$('evt').style.display='none'};
 $('evt1').onclick=()=>{if((me.bag.tticket|0)<1)return;evtLog('抽獎:'+evtPull());evtRefresh()};
 $('evt10').onclick=()=>{if((me.bag.tticket|0)<10)return;const a=[];for(let i=0;i<10;i++)a.push(evtPull());evtLog('十連:'+a.join('、'));evtRefresh()};
-$('evtGo').onclick=()=>{const c=$('evtCode').value.trim().toUpperCase();if(!c)return;if(c==='CHIGOKU-AKAYO-550'){if(has('w_samurai_15')||(me.eq.w|0)===15){evtLog('你已擁有血獄・赤夜。')}else{addItem('w_samurai_15');dirty();evtLog('<b style="color:#ff4a5a">兌換成功!獲得「血獄・赤夜」(已放入背包)</b>');toast('獲得「血獄・赤夜」!',true);shake(10);gs.flash=.6;burst(me.x,me.y-14,['#ff2a3a','#a0101c','#fff'],50,260)}$('evtCode').value=''}else if(c===EVT_CODE){if(has('w_samurai_14')||(me.eq.w|0)===14){evtLog('你已擁有天墜・無雙。')}else{addItem('w_samurai_14');dirty();evtLog('<b style="color:#ffd34d">兌換成功!獲得「天墜・無雙」(已放入背包)</b>');toast('獲得「天墜・無雙」!',true);shake(10);gs.flash=.6;burst(me.x,me.y-14,['#fff0b0','#ffd060','#fff'],50,260)}$('evtCode').value=''}else evtLog('無效的兌換碼。');evtRefresh()};
+$('evtGo').onclick=()=>{const c=$('evtCode').value.trim().toUpperCase();if(!c)return;if(c==='CHIGOKU-AKAYO-550'){if(has('w_samurai_15')||(me.eq.w|0)===15){evtLog('你已擁有血獄・赤夜。')}else{addItem('w_samurai_15');dirty();evtLog('<b style="color:#ff4a5a">兌換成功!獲得「血獄・赤夜」(已放入背包)</b>');toast('獲得「血獄・赤夜」!',true);shake(10);gs.flash=.6;burst(me.x,me.y-14,['#ff2a3a','#a0101c','#fff'],50,260)}$('evtCode').value=''}else if(c===EVT_CODE){if(has('w_samurai_14')||(me.eq.w|0)===14){evtLog('你已擁有天墜・無雙。')}else{addItem('w_samurai_14');dirty();evtLog('<b style="color:#ffd34d">兌換成功!獲得「天墜・無雙」(已放入背包)</b>');toast('獲得「天墜・無雙」!',true);AU.play('fanfare');shake(10);gs.flash=.6;burst(me.x,me.y-14,['#fff0b0','#ffd060','#fff'],50,260)}$('evtCode').value=''}else evtLog('無效的兌換碼。');evtRefresh()};
 $('tutP').onclick=()=>showTut(tutPg-1);$('tutNx').onclick=()=>{if(tutPg>=tutPages().length-1)closeTut();else showTut(tutPg+1)};$('tutX').onclick=closeTut;
 requestAnimationFrame(frame);
 })();
