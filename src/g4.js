@@ -328,7 +328,7 @@ function renderMount(box){const wrap=el('div','bagw'),left=el('div','left');
  const act=id?[{t:has(id)?(isEquipped(id)?'卸下':'裝備'):'尚未擁有(坐騎屋購買)',dis:!has(id),f:()=>{useItem(id);renderUI()}}]:[];
  if(id&&ITEM[id].mt&&isEquipped(id))act.push({t:me.riding?'下馬':'上馬',f:()=>{toggleMount();renderUI()},alt:1});
  wrap.appendChild(detailBox(id,act));box.appendChild(wrap)}
-function renderQuest(box){const wrap=el('div','qw'),L=el('div','qlist');L.appendChild(el('h5','','主線 ・ 浪華妖異譚'));
+function renderQuest(box){const wrap=el('div','qw'),L=el('div','qlist');L.appendChild(el('h5','','主線 ・ 卅九殘刃'));
  QUEST.forEach((q,i)=>{if(q.free)return;const r=el('div','stg'+(i<me.q?' done':i===me.q?' cur':''));r.appendChild(el('i','',i<me.q?'✔':i===me.q?'▶':'・'));const d=el('div');d.appendChild(el('span','',i<=me.q?q.h:'？？？'));if(i===me.q)d.appendChild(el('small','',q.t));r.appendChild(d);L.appendChild(r)});
  wrap.appendChild(L);const R=el('div','qcard');
  const q=QUEST[me.q],g=gs.guide||{},m=g.main,b=el('div','qbox');b.appendChild(el('b','',q.free?'自由探索':q.h));b.appendChild(el('p','',q.t));
