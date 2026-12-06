@@ -45,7 +45,7 @@ function drawWings(px,py,o){const fa=Math.sin(time*2.6)*.12+(o.atk>0?.28:0),pal=
   pline(x0,y0,x1,y1,c[0],4);pline(x0,y0,x1,y1,c[1],3);pline(x0,y0,x1,y1,c[2],1)}
  ctx.globalAlpha=.16+.07*Math.sin(time*4);disc(px,py+2,12,'#ffd060');ctx.globalAlpha=1;
  if(Math.random()<.5)parts.push({x:o.x+rnd(-34,34),y:o.y-rnd(10,44),vx:rnd(-12,12),vy:-rnd(12,40),t:1,m:1,c:pick(['#fff4c8','#ffd060','#ffffff']),g:-8,s:2})}
-const actorMe=()=>({spr:me.sprint,rc:me.rdCast||0,hero:1,hd:me.eq.h,aim:(me.atkT>0&&me.aim!==undefined)?me.aim:undefined,am:me.atkM||.3,pose:me.pose?me.pose.k:'',pp:me.pose?1-me.pose.t/me.pose.m:0,air:me.air?Math.sin((1-me.air.t/me.air.m)*Math.PI)*46:0,cmb:me.cmb|0,x:me.x,y:me.y,spec:personSpec(me),face:me.face,mv:me.moving,wk:me.wk,atk:me.atkT,cls:me.cls,w:me.eq.w|0,mt:me.riding&&me.sc==='w'?me.eq.m:'',blink:me.ifr>.05&&Math.floor(time*16)%2&&me.ifrMax<1,hurt:0,seed:0});
+const actorMe=()=>({spr:me.sprint,rc:me.rdCast||0,hero:1,hd:me.eq.h,aim:(me.atkT>0&&me.aim!==undefined)?me.aim:undefined,am:me.atkM||.3,pose:me.pose?me.pose.k:'',pp:me.pose?1-me.pose.t/me.pose.m:0,air:me.air?Math.sin((1-me.air.t/me.air.m)*Math.PI)*46:0,cmb:me.cmb|0,x:me.x,y:me.y,spec:personSpec(me),face:me.face,mv:me.moving,wk:me.wk,atk:me.atkT,cls:me.cls,w:me.eq.w|0,mt:me.riding&&me.sc==='w'?me.eq.m:'',blink:me.ifr>.05&&me.ifr<=.75&&me.ifrMax<1&&Math.floor(time*16)%2,hurt:0,seed:0});
 const EGL=(x,y,r,c,a)=>{ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(SX(x),SY(y),r,r*.72,0,0,6.2832);ctx.fill()};
 function drawTels(){for(const q of tels){if(q.sc!==me.sc)continue;const p=Math.min(1,q.age/q.t),post=q.age>q.t,fl=post?Math.max(0,1-(q.age-q.t)/.3):0,pulse=.5+.5*Math.sin(time*26);
  ctx.save();
@@ -399,7 +399,7 @@ bx('世界',()=>showWL());
 bx(AU.music?'音樂:開':'音樂:關',function(){AU.setMusic(!AU.music);this.textContent=AU.music?'音樂:開':'音樂:關'});bx(AU.on?'音效:開':'音效:關',function(){AU.setOn(!AU.on);this.textContent=AU.on?'音效:開':'音效:關';if(AU.on){AU.init();AU.play('chime')}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)AU.play('click')},true);
 function wlRefresh(){const mx=WLMAX(),cur=WLV();$('wlB').innerHTML='';const p=document.createElement('p');
- p.innerHTML=(nr&&!isHost?'<b>連線中:世界等級由房主決定。</b><br>':'')+'目前世界等級:<b>Lv'+cur+'</b>(怪物生命 ×'+(cur?6*cur:1)+'、攻擊 ×'+(1+cur*.4).toFixed(1)+')<br>已解鎖上限:Lv'+mx+'(每完成一章主線 +1)<br>'+(cur<mx?'<b style="color:#ff8a7a">⚠ 世界等級未達上限,主線劇情暫停推進。</b><br>':'')+'獎勵:經驗 ×'+(1+cur*.5).toFixed(1)+'、金幣 ×'+(1+cur*.3).toFixed(1);$('wlB').appendChild(p);
+ p.innerHTML=(nr&&!isHost?'<b>連線中:世界等級由房主決定。</b><br>':'')+'目前世界等級:<b>Lv'+cur+'</b>(小怪生命 ×'+(cur?6*cur:1)+'、頭目生命 ×'+(cur?1+cur:1)+'、攻擊 ×'+(1+cur*.4).toFixed(1)+')<br>已解鎖上限:Lv'+mx+'(每完成一章主線 +1)<br>'+(cur<mx?'<b style="color:#ff8a7a">⚠ 世界等級未達上限,主線劇情暫停推進。</b><br>':'')+'獎勵:經驗 ×'+(1+cur*.5).toFixed(1)+'、金幣 ×'+(1+cur*.3).toFixed(1);$('wlB').appendChild(p);
  $('wlM').disabled=!(isHost||!nr)||(me.wl|0)<=0;$('wlP').disabled=!(isHost||!nr)||(me.wl|0)>=mx}
 function wlSet(v){const mx=WLMAX();v=Math.max(0,Math.min(mx,v));if(v===(me.wl|0))return;me.wl=v;for(const e of enemies.slice())if((e.sc==='w'||e.sc==='ug')&&!ET[e.t].dm)removeEnemy(e);updQuest();toast('世界等級設為 Lv'+v+'(生命 ×'+(v?6*v:1)+'、攻擊 ×'+(1+v*.4).toFixed(1)+')',true);dirty();wlRefresh();updGuide&&updGuide()}
 function showWL(){$('wl').style.display='flex';wlRefresh()}
@@ -451,7 +451,7 @@ function showTut(pg){const P=tutPages();tutPg=Math.max(0,Math.min(P.length-1,pg=
 function closeTut(){$('tut').style.display='none';me.flags.tut=1;dirty()}
 
 const EVT_CODE='MUSOU-TENTUI-550';
-function evtRefresh(){const n=me.bag.tticket|0;$('evtB').innerHTML='<p><b>天墜・無雙</b>(攻擊 +550,六大特性)<br>任務:擊敗任何敵人,<b>2%</b>機率掉落「天堂門票」。<br>用門票抽獎,每抽 <b>1%</b> 機率獲得天墜・無雙、<b>1%</b> 機率獲得傳說坐騎「聖焰麒麟」。</p><p>持有門票:<b>'+n+'</b> 張 ｜ 累計取得:'+(me.flags.tkTot|0)+' ｜ 累計抽獎:'+(me.flags.pulls|0)+(has('w_samurai_14')||(me.eq.w|0)===14?' ｜ <b>已擁有天墜・無雙</b>':'')+'</p><p style="opacity:.7;font-size:12px">未中獎品:金幣、經驗、妖王之魂。重複抽中改為 100000G。</p>';$('evt1').disabled=n<1;$('evt10').disabled=n<10}
+function evtRefresh(){const n=me.bag.tticket|0;$('evtB').innerHTML='<p><b>天墜・無雙</b>(攻擊 +300,六大特性)<br>任務:擊敗任何敵人,<b>2%</b>機率掉落「天堂門票」。<br>用門票抽獎,每抽 <b>1%</b> 機率獲得天墜・無雙、<b>1%</b> 機率獲得傳說坐騎「聖焰麒麟」。</p><p>持有門票:<b>'+n+'</b> 張 ｜ 累計取得:'+(me.flags.tkTot|0)+' ｜ 累計抽獎:'+(me.flags.pulls|0)+(has('w_samurai_14')||(me.eq.w|0)===14?' ｜ <b>已擁有天墜・無雙</b>':'')+'</p><p style="opacity:.7;font-size:12px">未中獎品:金幣、經驗、妖王之魂。重複抽中改為 100000G。</p>';$('evt1').disabled=n<1;$('evt10').disabled=n<10}
 function evtLog(t){const d=document.createElement('div');d.innerHTML=t;$('evtLog').prepend(d)}
 function evtPull(){me.bag.tticket=(me.bag.tticket|0)-1;if(me.bag.tticket<=0)delete me.bag.tticket;me.flags.pulls=(me.flags.pulls|0)+1;const r=Math.random()*100;let s;
  if(r<1){if(has('w_samurai_14')||(me.eq.w|0)===14){addGold(100000,true);s='<b style="color:#ffd34d">★ 天墜・無雙(已擁有,轉為 100000G)</b>'}else{addItem('w_samurai_14');s='<b style="color:#ffd34d">★★★ 天墜・無雙!!!(已放入背包)</b>';toast('獲得「天墜・無雙」!',true);AU.play('fanfare');shake(10);gs.flash=.6;burst(me.x,me.y-14,['#fff0b0','#ffd060','#fff'],50,260)}}

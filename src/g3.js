@@ -110,8 +110,8 @@ function applyHit(e,d,o){if(e.dead)return;e.hp-=d;e.hurt=.12;const B_=ET[e.t].bo
  if(ET[e.t].yld&&e.hp>0&&e.hp<emax(e)*.15)e.hp=0;
  if(e.hp<=0){e.dead=1;removeEnemy(e);send('kill',{i:e.id,t:e.t,x:e.x|0,y:e.y|0,dg:e.sc==='dg'?1:0});const sb=B_&&e.sc==='w'&&SBOSS.find(b=>b.t===e.t);if(sb)sb.bt=150;if(e.t===16&&e.sc==='ten')TB.cool=1200;if(e.t===14&&e.sc==='ug')UB.cool=40}}
 function removeEnemy(e){const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);eById.delete(e.id)}
-const STORY_OK=()=>WLV()>=WLMAX(),WLV=()=>isHost?(me.wl|0):(gs.hostWL|0),WLM=()=>{const w=WLV();return w>0?6*w:1},WLMAX=()=>me.bd.filter(Boolean).length,WLD=()=>1+WLV()*.4;
-function mkEnemy(id,t,x,y,hp){const wm=isHost&&!ET[t].dm?WLM():(ET[t].dm?1:WLM());if(isHost)hp*=wm;const e={wm,id,t,x,y,tx:x,ty:y,hp,s:0,st:0,cd:rnd(1,3),dash:0,dx:0,dy:0,sl:rnd(2,4),wx:x,wy:y,wt:0,an:Math.random()*6,hurt:0,fx:1,r:ET[t].r,kx:0,ky:0,stk:0,alt:0,altD:0,hitCd:0,px:x,py:y,sc:'w',stc:0,mv:0,mt:0,mc:2,ph:1};enemies.push(e);eById.set(id,e);return e}
+const STORY_OK=()=>WLV()>=WLMAX(),WLV=()=>isHost?(me.wl|0):(gs.hostWL|0),WLM=b=>{const w=WLV();return w>0?(b?1+w:6*w):1},WLMAX=()=>me.bd.filter(Boolean).length,WLD=()=>1+WLV()*.4;
+function mkEnemy(id,t,x,y,hp){const wm=ET[t].dm?1:WLM(!!ET[t].boss);if(isHost)hp*=wm;const e={wm,id,t,x,y,tx:x,ty:y,hp,s:0,st:0,cd:rnd(1,3),dash:0,dx:0,dy:0,sl:rnd(2,4),wx:x,wy:y,wt:0,an:Math.random()*6,hurt:0,fx:1,r:ET[t].r,kx:0,ky:0,stk:0,alt:0,altD:0,hitCd:0,px:x,py:y,sc:'w',stc:0,mv:0,mt:0,mc:2,ph:1};enemies.push(e);eById.set(id,e);return e}
 function hitArea(x,y,r,mult,o){for(const e of vis())if(dist(e.x,e.y,x,y)<r+e.r)hitE(e,mult,{...o,fx:x,fy:y})}
 const MOUSE={sx:0,sy:0,t:-99,on:0};
 function mouseW(){return[CX+MOUSE.sx/SC,CY+MOUSE.sy/SC]}
@@ -303,9 +303,9 @@ function mountSkill(){const k=me.eq.m;if(!k||k==='rdragon'||time-(me.mskT||-9)<4
   enchHit.busy=1;for(const q of vis()){const dx=q.x-me.x,dy=q.y-me.y,fw=dx*ca,pp=Math.abs(dy);if(fw>-30&&fw<300&&pp<60+q.r)hitE(q,2.2,{noRage:1,kb:120,burn:{d:Math.max(3,atkNow()*.12),t:3,c:'#ffd34d'}})}enchHit.busy=0;
   for(let i=0;i<8;i++)lateDo(i*.1,()=>{spFx('ts13',me.x,me.y,0,150,.4);vPillar(me.x-me.face*rnd(0,40),me.y+rnd(-14,14),QP,.45);burst(me.x,me.y-6,['#ffe08a','#fff','#ffb030'],14,150,-30);hitArea(me.x,me.y,90,.9,{noRage:1,burn:{d:Math.max(3,atkNow()*.12),t:3,c:'#ffd34d'}})})}
  else if(k==='dragon'){float(me.x,me.y-46,'雲雷','#9ad0ff');const ts=vis().filter(e=>!e.dead&&dist(e.x,e.y,me.x,me.y)<260).sort((p,q)=>dist(p.x,p.y,me.x,me.y)-dist(q.x,q.y,me.x,me.y)).slice(0,2);for(const e of ts){vBolt(e.x,e.y);hitE(e,1.8,{stun:.4,noRage:1})}}}
-function hurtMe(d,raw){if(me.ifr>0||me.dead||gs.mode!=='play')return;if(!raw&&me.eq.p==='komainu'&&Math.random()<.15){float(me.x,me.y-40,'狛犬格擋','#c8e8c8');snd('ice',null,null,{vol:.5});vRing(me.x,me.y-8,30,['#c8e8c8','#fff'],.25);me.ifr=.25;return}snd(raw?'bloodBig':'hurt');if(!raw)d*=WLD();
+function hurtMe(d,raw){if(me.ifr>0||me.dead||gs.mode!=='play')return;if(!raw&&me.eq.p==='komainu'&&Math.random()<.15){float(me.x,me.y-40,'狛犬格擋','#c8e8c8');snd('ice',null,null,{vol:.5});vRing(me.x,me.y-8,30,['#c8e8c8','#fff'],.25);me.ifr=.25;me.ifrMax=.25;return}snd(raw?'bloodBig':'hurt');if(!raw)d*=WLD();
  let k=raw?1:1-dmgRed();if(me.guard>0)k*=.3;if(smokeOn(me))k*=.5;
- const v=Math.max(1,Math.round(d*k));me.hp-=v;me.ifr=.6;me.ifrMax=.6;float(me.x,me.y-34,'-'+v,'#ff6a5a');burst(me.x,me.y-12,['#ff4a3a','#ffb0a0'],7,80);shake(3);gs.hs=Math.max(gs.hs,.03);
+ const v=Math.max(1,Math.round(d*k));me.hp-=v;me.ifr=.6;me.ifrMax=.6;me.ifrMax=.6;float(me.x,me.y-34,'-'+v,'#ff6a5a');burst(me.x,me.y-12,['#ff4a3a','#ffb0a0'],7,80);shake(3);gs.hs=Math.max(gs.hs,.03);
  if(me.hp<=0){if(has('gem_rev')){takeItem('gem_rev');me.hp=Math.round(me.mhp/2);me.ifr=2.5;me.ifrMax=2.5;toast('紫玉發動!你站了起來',true);vPillar(me.x,me.y,PALX.shadow,1)}else die()}}
 const smokeOn=o=>zonesFx.some(z=>z.k==='smoke'&&dist(z.x,z.y,o.x,o.y)<z.r);
 function die(){me.hp=0;me.dead=3.2;me.riding=0;me.spin=null;me.guard=0;toast('你倒下了……')}
@@ -444,7 +444,7 @@ const NH={
   burst(d.x,d.y,t.boss?PALX.gold:['#c9b8ff','#fff'],t.boss?40:10,t.boss?230:100);if(t.boss){shake(10);gs.flash=.3}
   if(!t.boss){me.sk=me.sk||{};me.sk[d.t]=(me.sk[d.t]|0)+1}
   if(d.dg&&DGC.id==='chiya'&&Math.random()<.03){addItem('rdscale');toast('獲得「血龍皇之鱗」('+(me.bag.rdscale|0)+'/25)',true);burst(me.x,me.y-14,['#ff2a3a','#fff'],40,220)}
-  if(d.dg){const mid=DGC.id==='tengu'?'tfeather':DGC.id==='kappa'?'kdish':'';if(mid&&Math.random()<.025){addItem(mid);toast('獲得稀有素材「'+ITEM[mid].n+'」!',true)}}if(t.boss&&Math.random()<.05){addItem('bsoul');toast('獲得「妖王之魂」',true)}if(t.boss&&d.dg){toast(t.n+' 被討伐!',true);shake(10);gs.flash=.3;dgReward(d.t);dirty()}else if(t.boss&&d.t>=9){snd('boom');lateDo(.3,()=>snd('holy'));const bi=d.t-9,first=!me.bd[bi];me.bd[bi]=true;if(first&&(me.wl|0)<WLMAX()){me.wl=WLMAX();lateDo(3,()=>toast('世界等級提升至 Lv'+me.wl+'(怪物生命 ×'+(6*me.wl)+'、攻擊 ×'+(1+me.wl*.4).toFixed(1)+')',true))}toast(t.n+' 被討伐!',true);addGold(t.g*.5,true);if(first){if(bi===0){addItem('letter1');toast('獲得:鬼塚的密信')}if(bi===5){addItem('secretdoc');toast('獲得:秘密文件')}}syncQuest();
+  if(d.dg){const mid=DGC.id==='tengu'?'tfeather':DGC.id==='kappa'?'kdish':'';if(mid&&Math.random()<.025){addItem(mid);toast('獲得稀有素材「'+ITEM[mid].n+'」!',true)}}if(t.boss&&Math.random()<.05){addItem('bsoul');toast('獲得「妖王之魂」',true)}if(t.boss&&d.dg){toast(t.n+' 被討伐!',true);shake(10);gs.flash=.3;dgReward(d.t);dirty()}else if(t.boss&&d.t>=9){snd('boom');lateDo(.3,()=>snd('holy'));const bi=d.t-9,first=!me.bd[bi];me.bd[bi]=true;if(first&&(me.wl|0)<WLMAX()){me.wl=WLMAX();lateDo(3,()=>toast('世界等級提升至 Lv'+me.wl+'(小怪生命 ×'+(6*me.wl)+'、頭目生命 ×'+(1+me.wl)+'、攻擊 ×'+(1+me.wl*.4).toFixed(1)+')',true))}toast(t.n+' 被討伐!',true);addGold(t.g*.5,true);if(first){if(bi===0){addItem('letter1');toast('獲得:鬼塚的密信')}if(bi===5){addItem('secretdoc');toast('獲得:秘密文件')}}syncQuest();
   if(first&&t.dl)lateDo(1.2,()=>playCut([{pan:[d.x/T,d.y/T],t:1.2},{say:[t.n,t.ti||'',t.dl]},{back:1}]));
   if(d.t===16&&me.sc==='ten'){me.flags.tenT=Math.floor(Date.now()/1000)+1200;tels.length=0;eps.length=0;lateDo(2.6,()=>{if(me.sc==='ten'&&gs.mode==='play'){if(me.trueF===1){me.trueF=2;gs.mode='end';playEndAnim('C',()=>finishEnd2('C'))}else openEnding()}})}}dirty()},
  tel:(d)=>{tels.push(Object.assign({age:0,fired:0},d))},
@@ -536,7 +536,7 @@ const CUTS={
  16:[{title:'最終章',sub:'最後的武士・神原宗信',t:3},{tint:'fire'},{pan:[162,70],t:2.4},{say:['神原宗信','最後的武士','弟弟。十四年了——我在火裡等你。']},{tint:''},{back:1}]};
 const CUT={on:0,q:[],t:0,cur:null};
 function playCut(steps){if(!steps||!steps.length)return;CUT.q.push(...steps);if(!CUT.on){CUT.on=1;nextCut()}}
-function cutEnd(){CUT.q.length=0;CUT.on=0;CUT.cur=null;gs.camT=null;$('cut').className='';$('cut').style.display='none';gs.cutTint='';if(dl&&dl.n&&dl.n.id==='_cut')endDialog(true);if(gs.mode==='dialog'&&!dl)gs.mode='play';me.ifr=Math.max(me.ifr,1);if(!me.flags.tut)setTimeout(()=>{if(gs.mode==='play'&&!CUT.on)showTut()},500)}
+function cutEnd(){CUT.q.length=0;CUT.on=0;CUT.cur=null;gs.camT=null;$('cut').className='';$('cut').style.display='none';gs.cutTint='';if(dl&&dl.n&&dl.n.id==='_cut')endDialog(true);if(gs.mode==='dialog'&&!dl)gs.mode='play';me.ifr=1;me.ifrMax=1;if(!me.flags.tut)setTimeout(()=>{if(gs.mode==='play'&&!CUT.on)showTut()},500)}
 function nextCut(){const s=CUT.q.shift();if(!s){cutEnd();return}CUT.cur=s;CUT.t=0;gs.mode='dialog';me.ifr=Math.max(me.ifr,99);const el=$('cut');el.style.display='flex';
  if(s.title){snd('boom');lateDo(.2,()=>snd('chime'));$('cutT').textContent=s.title;$('cutS').textContent=s.sub||'';el.className='show';CUT.t=s.t||2.6}
  else if(s.pan){el.className='';gs.camT={x:s.pan[0]*T,y:s.pan[1]*T};CUT.t=s.t||2}
