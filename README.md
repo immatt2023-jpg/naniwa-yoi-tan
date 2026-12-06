@@ -14,3 +14,8 @@
 - 連線合作:使用 PeerJS(WebRTC)點對點連線,需能連到 unpkg.com 與 PeerJS 公共配對伺服器(0.peerjs.com)。一人按「開創世界」取得代碼,朋友輸入代碼加入;第一個進入的人當中繼主機,主機離開時其他人會自動接手。少數嚴格 NAT 網路可能連不上。連線層程式在 `src/netshim.js`(已內嵌於 index.html)。
 - 操作:WASD 移動、J 攻擊、1–4 技能、Shift 閃避、F 祖靈、E 互動、R 上馬。
 - `src/` 為原始碼,`bash src/build.sh` 可重新組合(需 Node 做語法檢查);build.sh 輸出 `naniwa2.html`。
+
+## 手機全螢幕遊玩
+- **Android(Chrome)**:開啟網頁後點選單「全螢幕」;或瀏覽器選單「加入主畫面 / 安裝應用程式」,之後從主畫面圖示開啟即為無網址列的橫向全螢幕。
+- **iPhone(Safari)**:iPhone 瀏覽器不支援網頁全螢幕。請按下方「分享」→「加入主畫面」,從主畫面圖示開啟,就不會有上下網址列與工具列。
+- 全螢幕需要 `manifest.webmanifest`、`sw.js` 與 `icon*.png` 和 `index.html` 放在同一個資料夾(本壓縮檔已附)。

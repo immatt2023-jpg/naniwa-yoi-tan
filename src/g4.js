@@ -400,6 +400,10 @@ const bx=(t,f)=>{const b=document.createElement('button');b.className='mb';b.tex
  fsBtn.onclick=()=>{const d=document.documentElement;try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
   const rq=d.requestFullscreen||d.webkitRequestFullscreen;if(!rq)throw 0;const p=rq.call(d,{navigationUI:'hide'});Promise.resolve(p).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>fsFail())}catch(_){fsFail()}};
  const fsFail=()=>toast(/iPhone|iPod/.test(navigator.userAgent)?'iPhone 的瀏覽器不支援網頁全螢幕:請按 Safari 下方「分享」→「加入主畫面」,從主畫面圖示開啟就是全螢幕。':'此頁面無法切換全螢幕(可能被內嵌頁面限制)。請用 GitHub 版直接開啟,或「加入主畫面」後開啟。',true)}
+{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),sa=navigator.standalone||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches;
+ if(sa)document.body.classList.add('standalone');
+ try{if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
+ if(document.body.classList.contains('touch')&&!sa){let shown=0;try{shown=sessionStorage.getItem('fsHint')}catch(_){}if(!shown){try{sessionStorage.setItem('fsHint',1)}catch(_){}setTimeout(()=>{if(gs.mode!=='title')toast(ios?'想要無網址列的全螢幕:Safari「分享」→「加入主畫面」,從主畫面圖示開啟。':'點選單「全螢幕」即可隱藏上下列;或用瀏覽器「加入主畫面」安裝後開啟。',true)},9000)}}}
 bx('副本',()=>$('menuTrain').click());
 bx('教學',()=>showTut());
 bx('活動',()=>showEvt());

@@ -4,6 +4,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="卅九殘刃">
+<meta name="theme-color" content="#0e0b14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon180.png">
 <title>卅九殘刃</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;700&display=swap">
@@ -1585,7 +1588,7 @@ const DUNGEON=[{id:'yako',n:'百鬼夜行・無緣塚地下',d:'幽靈、烏天�
  {id:'oni',n:'鬼之巢・大江山洞窟',d:'小鬼與河童的巢穴,盤踞著酒吞童子。',mon:[3,2,1],boss:6,lv:[10,20,30]},
  {id:'nue',n:'雷獸研究所・地下層',d:'失控的實驗體不斷湧出,深處有鵺。',mon:[4,3],boss:7,lv:[15,25,35]},
  {id:'kappa',n:'河童淵・水底洞穴',d:'河童與幽靈盤踞的水底洞窟,守著餓者髑髏。',mon:[2,0],boss:5,lv:[8,18,28]},
- {id:'chiya',n:'血獄・赤夜之淵',d:'血池與白骨堆成的深淵,紅夜叉在此狩獵。牠的招式每擊削去你 25% 生命,生命低於 10% 即遭處決。傳說妖刀「血獄・赤夜」由此掉落。',mon:[3,4,0],boss:18,lv:[30],legend:1},
+ {id:'chiya',n:'血獄・赤夜之淵',d:'血池與白骨堆成的深淵,紅夜叉在此狩獵。牠的招式每擊削去你 25% 生命,生命低於 10% 即遭處決。傳說妖刀「血獄・赤夜」由此掉落。【首領滿血出場,但防禦 -60%(受到傷害 +60%)】',mon:[3,4,0],boss:18,lv:[30],legend:1},
  {id:'tengu',n:'烏天狗之嶺・雲上',d:'烏天狗與雷獸巡山,山頂有鵺坐鎮。',mon:[1,4],boss:7,lv:[12,22,32]}];
 const GK=.6;const DG_HM=[0,1,2,3.5],DG_DM=[0,1.6,2.6,4],DG_TN=['','常','修羅','羅刹'];
 Object.assign(MODN,{});
@@ -1694,7 +1697,7 @@ function hitE(e,mult,o={}){
  burst(e.x,e.y-e.r*.8,o.hc||['#fff','#c8d8ff'],3,70);vfx.push({k:'spark',x:e.x,y:e.y-e.r*.8,a:Math.random()*6,t:crit?.24:.16,m:crit?.24:.16,big:crit?1:0});if(ET[e.t].dm&&(!me.trT||time-me.trT>.25)){me.trT=time;gain(Math.ceil(1+me.lv*.25),true)}if(!o.noRage||crit){spFx(crit?'sk18':'sk7',e.x,e.y-e.r*.8,crit?0:Math.random()*.6-.3,crit?150:85,crit?.3:.2);const hc2=o.hc||['#fff','#ffe9a8'];burst(e.x,e.y-e.r*.8,hc2,crit?10:4,crit?220:150);if(crit){vfx.push({k:'shock',x:e.x,y:e.y-e.r*.8,r:54,pal:hc2,t:.25,m:.25});spFx('sk5',e.x,e.y-e.r*.8,Math.random()*6.28,120,.25);gs.hs=Math.max(gs.hs,.035)}}
  if(isHost)applyHit(e,d,{stun:o.stun,slow:o.slow,burn:o.burn,kx,ky});
  else{e.hp=Math.max(1,e.hp-d);hitBuf.push([e.id,d,o.stun||0,o.slow||0,o.burn?+o.burn.d.toFixed(1):0,o.burn?o.burn.t:0,Math.round(kx),Math.round(ky)])}}
-function applyHit(e,d,o){if(e.dead)return;e.hp-=d;e.hurt=.12;const B_=ET[e.t].boss;
+function applyHit(e,d,o){if(e.dead)return;if(e.t===18&&e.sc==='dg')d*=1.6;e.hp-=d;e.hurt=.12;const B_=ET[e.t].boss;
  if(o){if(o.stun)e.stun=Math.max(e.stun||0,B_?Math.min(o.stun,.4):o.stun);if(o.slow)e.slow=Math.max(e.slow||0,o.slow);if(o.burn&&o.burn.d)e.burn={d:o.burn.d,t:o.burn.t,c:o.burn.c};
   if(o.kx||o.ky){const k=B_?.08:1;e.kx=(e.kx||0)+o.kx*k*6;e.ky=(e.ky||0)+o.ky*k*6}}
  if(ET[e.t].dm){if(e.hp<1)e.hp=ET[e.t].hp;return}
@@ -2578,7 +2581,7 @@ function dgOpen(id,tier){const d=DUNGEON.find(x=>x.id===id);if(!d)return;trainIn
 function dgLeave(){const r=me.ret||{x:162*T,y:134*T};me.sc='w';cur=WORLD;const f=freeNear(r.x,r.y,9,WORLD);me.x=f[0];me.y=f[1];gs.fade=.35}
 NH.dg=(d)=>{DGC.id=d.id;DGC.tier=d.tier;if(isHost&&!DG.on){DG.on=true;DG.id=d.id;DG.tier=d.tier;DG.wave=0;DG.t=2.2;DG.idle=0;for(const e of enemies.slice())if(e.sc==='dg')removeEnemy(e)}};
 function dgSpawn(t,boss){const s=scn('dg'),D=DUNGEON.find(x=>x.id===DG.id);let x,y,n=0;do{x=(boss?s.W/2:rnd(2,s.W-2))*T;y=(boss?4.2:rnd(4,s.H-2))*T;n++}while(n<40&&(hitsSolid(x,y,14,s)||targetsIn('dg').some(p=>dist(p.x,p.y,x,y)<(boss?60:130))));
- const big=boss&&(D.lv[DG.tier-1]|0)>=30,hm=big?15:10,e=mkEnemy(nextId++,t,x,y,ET[t].hp*DG_HM[DG.tier]*hm*(t===18?.5:1));e.hm=hm;e.sc='dg';e.hx=x;e.hy=y;e.dm=DG_DM[DG.tier]*(big?15:1);if(boss){e.mc=2.2}return e}
+ const big=boss&&(D.lv[DG.tier-1]|0)>=30,hm=big?15:10,e=mkEnemy(nextId++,t,x,y,ET[t].hp*DG_HM[DG.tier]*hm);e.hm=hm;e.sc='dg';e.hx=x;e.hy=y;e.dm=DG_DM[DG.tier]*(big?15:1);if(boss){e.mc=2.2}return e}
 function dgStep(dt){if(!DG.on)return;const ts=targetsIn('dg');
  if(!ts.length){DG.idle+=dt;if(DG.idle>4){for(const e of enemies.slice())if(e.sc==='dg')removeEnemy(e);DG.on=false}return}DG.idle=0;
  if(DG.t>0){DG.t-=dt;return}const D=DUNGEON.find(x=>x.id===DG.id),alive=enemies.filter(e=>e.sc==='dg');
@@ -3218,6 +3221,10 @@ const bx=(t,f)=>{const b=document.createElement('button');b.className='mb';b.tex
  fsBtn.onclick=()=>{const d=document.documentElement;try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
   const rq=d.requestFullscreen||d.webkitRequestFullscreen;if(!rq)throw 0;const p=rq.call(d,{navigationUI:'hide'});Promise.resolve(p).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>fsFail())}catch(_){fsFail()}};
  const fsFail=()=>toast(/iPhone|iPod/.test(navigator.userAgent)?'iPhone 的瀏覽器不支援網頁全螢幕:請按 Safari 下方「分享」→「加入主畫面」,從主畫面圖示開啟就是全螢幕。':'此頁面無法切換全螢幕(可能被內嵌頁面限制)。請用 GitHub 版直接開啟,或「加入主畫面」後開啟。',true)}
+{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),sa=navigator.standalone||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches;
+ if(sa)document.body.classList.add('standalone');
+ try{if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
+ if(document.body.classList.contains('touch')&&!sa){let shown=0;try{shown=sessionStorage.getItem('fsHint')}catch(_){}if(!shown){try{sessionStorage.setItem('fsHint',1)}catch(_){}setTimeout(()=>{if(gs.mode!=='title')toast(ios?'想要無網址列的全螢幕:Safari「分享」→「加入主畫面」,從主畫面圖示開啟。':'點選單「全螢幕」即可隱藏上下列;或用瀏覽器「加入主畫面」安裝後開啟。',true)},9000)}}}
 bx('副本',()=>$('menuTrain').click());
 bx('教學',()=>showTut());
 bx('活動',()=>showEvt());
