@@ -56,7 +56,7 @@ function dgOpen(id,tier){const d=DUNGEON.find(x=>x.id===id);if(!d)return;trainIn
 function dgLeave(){const r=me.ret||{x:162*T,y:134*T};me.sc='w';cur=WORLD;const f=freeNear(r.x,r.y,9,WORLD);me.x=f[0];me.y=f[1];gs.fade=.35}
 NH.dg=(d)=>{DGC.id=d.id;DGC.tier=d.tier;if(isHost&&!DG.on){DG.on=true;DG.id=d.id;DG.tier=d.tier;DG.wave=0;DG.t=2.2;DG.idle=0;for(const e of enemies.slice())if(e.sc==='dg')removeEnemy(e)}};
 function dgSpawn(t,boss){const s=scn('dg'),D=DUNGEON.find(x=>x.id===DG.id);let x,y,n=0;do{x=(boss?s.W/2:rnd(2,s.W-2))*T;y=(boss?4.2:rnd(4,s.H-2))*T;n++}while(n<40&&(hitsSolid(x,y,14,s)||targetsIn('dg').some(p=>dist(p.x,p.y,x,y)<(boss?60:130))));
- const big=boss&&(D.lv[DG.tier-1]|0)>=30,hm=big?15:10,e=mkEnemy(nextId++,t,x,y,ET[t].hp*DG_HM[DG.tier]*hm);e.hm=hm;e.sc='dg';e.hx=x;e.hy=y;e.dm=DG_DM[DG.tier]*(big?15:1);if(boss){e.mc=2.2}return e}
+ const big=boss&&(D.lv[DG.tier-1]|0)>=30,hm=big?15:10,e=mkEnemy(nextId++,t,x,y,ET[t].hp*DG_HM[DG.tier]*hm*(t===18?.5:1));e.hm=hm;e.sc='dg';e.hx=x;e.hy=y;e.dm=DG_DM[DG.tier]*(big?15:1);if(boss){e.mc=2.2}return e}
 function dgStep(dt){if(!DG.on)return;const ts=targetsIn('dg');
  if(!ts.length){DG.idle+=dt;if(DG.idle>4){for(const e of enemies.slice())if(e.sc==='dg')removeEnemy(e);DG.on=false}return}DG.idle=0;
  if(DG.t>0){DG.t-=dt;return}const D=DUNGEON.find(x=>x.id===DG.id),alive=enemies.filter(e=>e.sc==='dg');
@@ -67,7 +67,7 @@ function dgStep(dt){if(!DG.on)return;const ts=targetsIn('dg');
 function dgReward(t){trainInit();const id=DGC.id,tier=DGC.tier;const D=DUNGEON.find(x=>x.id===id);const first=(me.dgc[id]|0)<tier;if(first)me.dgc[id]=tier;
  const g=Math.round(ET[t].g*(1+tier*.8)*GK);addGold(g);toast('副本通關!'+D.n+'「'+DG_TN[tier]+'」'+(first?'(首次通關獎勵)':''),true);
  if(first){addItem('gem_rev',1);me.sp++;toast('獲得:紫玉 ×1、技能點 +1')}else{addItem(['gem_hp','gem_atk','gem_inv'][tier-1],1)}
- {const pool=Object.keys(WDG).map(Number).filter(w=>WDG[w]===id&&!has('w_samurai_'+w)),ch=.15;if(pool.length&&Math.random()<ch){const w=pool[0];addItem('w_samurai_'+w,1);toast('副本掉落名刀:「'+WN.samurai[w]+'」!(已放入背包)',true);burst(me.x,me.y-14,['#fff','#ffd34d'],24,160)}}
+ {const pool=Object.keys(WDG).map(Number).filter(w=>WDG[w]===id&&!has('w_samurai_'+w)),ch=id==='chiya'?.015:.15;if(pool.length&&Math.random()<ch){const w=pool[0];addItem('w_samurai_'+w,1);toast('副本掉落名刀:「'+WN.samurai[w]+'」!(已放入背包)',true);burst(me.x,me.y-14,['#fff','#ffd34d'],24,160)}}
  if(SPI_OK('takeda',me)&&!me.spr.lv.takeda){me.spr.lv.takeda=1;toast('祖靈「武田信玄」回應了你的呼喚!',true)}
  for(const p of SPIRIT)if(SPI_OK(p.id,me)&&!(me.spr.lv[p.id]|0)){me.spr.lv[p.id]=1;if(!me.spr.sel)me.spr.sel=p.id}
  lateDo(4,()=>{if(me.sc==='dg')dgLeave()})}
@@ -90,8 +90,18 @@ function renderTrain(box){trainInit();const C=UI.chip=UI.chip||'adv',wrap=el('di
    if(ok){b.appendChild(mkb(l?(l>=SPI_MAX?'已滿級':'升級 '+SPI_COST(l+1)+'G'):'契約 '+SPI_COST(1)+'G',()=>doSpi(p.id),l>=SPI_MAX));if(l){b.appendChild(document.createTextNode(' '));b.appendChild(mkb(me.spr.sel===p.id?'出戰中':'出戰',()=>selSpi(p.id),me.spr.sel===p.id))}}
    card(p.n+(l?' Lv.'+l:''),ok?mods(p.m)+'(每級)':'解鎖條件:'+p.need,p.d,ok?b:null,me.spr.sel===p.id,p.c)}}
  else{body.appendChild(el('p','sm','進入專屬副本:三波怪物後迎戰首領。難度越高,首領越強,獎勵越多。首次通關獲得紫玉與技能點。'));
-  for(const d of DUNGEON){const row=el('div');for(let t=1;t<=3;t++){const lock=me.lv<d.lv[t-1]||(t>1&&(me.dgc[d.id]|0)<t-1),b=mkb(DG_TN[t]+' Lv.'+d.lv[t-1]+((me.dgc[d.id]|0)>=t?' ✓':''),()=>dgOpen(d.id,t),lock);row.appendChild(b);row.appendChild(document.createTextNode(' '))}
-   card(d.n,'首領:'+ET[d.boss].n+(Object.keys(WDG).filter(t=>WDG[t]===d.id).length?'  ｜  可能掉落:'+Object.keys(WDG).filter(t=>WDG[t]===d.id).map(t=>WN.samurai[t]).join('、'):''),d.d,row,false)}}
+  const DROPS=d=>{const L=[];const ws=Object.keys(WDG).filter(t=>WDG[t]===d.id);if(ws.length)L.push('名刀「'+ws.map(t=>WN.samurai[t]).join('、')+'」:每次通關 '+(d.id==='chiya'?'1.5%':'15%')+'(未持有時)');
+   if(d.id==='chiya')L.push('血龍皇之鱗:每隻妖物 3%(集 25 片換血龍皇)');if(d.id==='tengu')L.push('天狗之羽:每隻妖物 2.5%');if(d.id==='kappa')L.push('河童の秘皿:每隻妖物 2.5%');
+   L.push('妖王之魂:首領 5%');L.push('天堂門票:每隻敵人 2%');L.push('通關獎勵:首次 紫玉×1+技能點+1;之後 寶玉×1(100%)');return L};
+  const dcard=(d,row)=>{const c=el('div','tcard');if(d.legend)c.style.cssText='border-color:#c8282a;background:linear-gradient(90deg,#3a0a10cc,#1a0a10cc)';
+   c.appendChild(el('b','',(d.legend?'【傳說】':'')+d.n));c.appendChild(el('div','sm','首領:'+ET[d.boss].n));c.appendChild(el('p','sm',d.d));
+   const dl=el('div','sm');dl.style.cssText='margin:6px 0;padding:6px 8px;background:#0006;border-left:3px solid #d4a72c;line-height:1.6';dl.innerHTML='<b style="color:#d4a72c">掉落機率</b><br>'+DROPS(d).map(x=>'・'+x).join('<br>');c.appendChild(dl);c.appendChild(row);body.appendChild(c)};
+  const tbl=el('div','tcard');tbl.style.cssText='border-color:#d4a72c;grid-column:1/-1;flex-basis:100%;width:100%;box-sizing:border-box';tbl.innerHTML='<b>掉落機率一覽(主地圖)</b><div class="sm" style="line-height:1.7;margin-top:4px">・天堂門票:擊敗任何敵人 2%<br>・活動卡池(每抽):天墜・無雙 1%、聖焰麒麟 1%、妖王之魂 5%、金幣 1500G 37%、金幣 4000G 30%、經驗 +2000 15%、金幣 20000G 11%<br>・妖王之魂:擊敗任何 Boss 5%<br>・主線頭目:首次擊敗必定獲得劇情道具<br>・彼岸花:地圖上採摘 100%<br>・寶箱:金幣 100%(依寶箱等級)<br>・所有敵人:金幣與經驗 100%(依世界等級加成)</div>';body.appendChild(tbl);
+  const h1=el('h4','','一般副本');h1.style.cssText='margin:12px 0 4px;color:#d4a72c;grid-column:1/-1;flex-basis:100%;width:100%;box-sizing:border-box';body.appendChild(h1);
+  for(const d of DUNGEON.filter(d=>!d.legend)){const row=el('div');for(let t=1;t<=3;t++){const lock=me.lv<d.lv[t-1]||(t>1&&(me.dgc[d.id]|0)<t-1),b=mkb(DG_TN[t]+' Lv.'+d.lv[t-1]+((me.dgc[d.id]|0)>=t?' ✓':''),()=>dgOpen(d.id,t),lock);row.appendChild(b);row.appendChild(document.createTextNode(' '))}dcard(d,row)}
+  const h2=el('h4','','傳說副本');h2.style.cssText='margin:14px 0 4px;color:#ff6a5a;grid-column:1/-1;flex-basis:100%;width:100%;box-sizing:border-box';body.appendChild(h2);
+  for(const d of DUNGEON.filter(d=>d.legend)){const row=el('div'),lock=me.lv<d.lv[0],b=mkb('挑戰 Lv.'+d.lv[0]+((me.dgc[d.id]|0)>=1?' ✓':''),()=>dgOpen(d.id,1),lock);row.appendChild(b);dcard(d,row)}
+}
  box.appendChild(wrap)}
 
 /* ================= 特效・動作大幅強化 ================= */
