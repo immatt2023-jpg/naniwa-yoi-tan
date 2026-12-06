@@ -1,4 +1,9 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="卅九殘刃">
 <title>卅九殘刃</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;700&display=swap">
@@ -206,6 +211,7 @@ body.touch .mb::after{display:none}
 @keyframes rotph{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 #rot button{background:#c8402c;color:#fff;border:0;border-radius:8px;padding:10px 20px;font-size:16px}
 @media (orientation:portrait){body.touch #rot{display:flex}}
+body.touch #bigmap{width:250%;max-width:none}
 </style>
 
 <div id="rot"><div class="ph"></div><div>請將手機橫放遊玩<br><small style="opacity:.7">若仍是直的,請關閉系統的「螢幕旋轉鎖定」</small></div><button id="rotFs">全螢幕並鎖定橫向</button></div>
@@ -3154,13 +3160,15 @@ function renderQuest(box){const wrap=el('div','qw'),L=el('div','qlist');L.append
  if(!any)R.appendChild(el('div','qbox','目前沒有委託。和城下町的居民聊聊,也許有人需要幫忙。'));
  wrap.appendChild(R);box.appendChild(wrap)}
 function renderMap(box){const cv=document.createElement('canvas');cv.id='bigmap';cv.width=W*5;cv.height=H*5;box.appendChild(cv);UI.cv=cv;
- const lg=el('div','legend');for(const[c,t]of[['#ffd34d','主線目標'],['#7ae0f0','委託目標'],['#ff3a3a','Boss'],['#7ad0ff','主線居民'],['#fff','你'],['#6aff8a','同伴']]){const s=el('span','');const i=el('i');i.style.background=c;s.appendChild(i);s.appendChild(document.createTextNode(t));lg.appendChild(s)}box.appendChild(lg);drawBigMap(cv)}
+ const lg=el('div','legend');for(const[c,t]of[['#ffd34d','主線目標'],['#7ae0f0','委託目標'],['#ff3a3a','Boss'],['#7ad0ff','主線居民'],['#fff','你'],['#6aff8a','同伴']]){const s=el('span','');const i=el('i');i.style.background=c;s.appendChild(i);s.appendChild(document.createTextNode(t));lg.appendChild(s)}box.appendChild(lg);drawBigMap(cv);requestAnimationFrame(()=>{drawBigMap(cv);if(document.body.classList.contains('touch')){const p=box.closest('#uiBody')||box;const r=cv.clientWidth/cv.width;let px=me.x,py=me.y;if(me.sc!=='w'){const b=B[me.bx|0];if(b&&b.door){px=b.door.x;py=b.door.y}}p.scrollLeft=px/T*5*r-p.clientWidth/2;p.scrollTop=py/T*5*r-p.clientHeight/2}})}
 function drawBigMap(cv){const c=cv.getContext('2d'),k=5;c.imageSmoothingEnabled=false;c.drawImage(MM,0,0,cv.width,cv.height);
- c.font='11px "DotGothic16","Noto Sans TC",sans-serif';c.textAlign='center';
- const lab=(s,x,y,col)=>{c.fillStyle='#000';c.fillText(s,x+1,y+1);c.fillStyle=col||'#fff';c.fillText(s,x,y)};
- for(const z of ZONES)lab(z.n,(z.x0+z.x1)/2*k,z.y0*k+12,'#f0e6d0');
- const kb=B.find(b=>b.k==='keep');if(kb)lab('天守閣',(kb.tx+kb.tw/2)*k,kb.ty*k-3,'#ffd34d');
- for(const b of B)if(b.role&&b.role!=='home'&&b.k!=='keep')lab(({tea:'茶',gem:'玉',smith:'鍛',stable:'馬',gear:'裝',dojo:'道',office:'役'})[b.role]||'',(b.tx+b.tw/2)*k,b.ty*k+2,'#9ad8ff');
+ const sc=Math.max(1,cv.width/Math.max(200,cv.clientWidth||700)),F=(px,b)=>(b?'bold ':'')+Math.round(px*sc)+'px "DotGothic16","Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';
+ const lab=(s,x,y,col,px,b)=>{c.font=F(px||13,b);c.lineWidth=Math.max(3,3.2*sc);c.strokeStyle='rgba(0,0,0,.85)';c.lineJoin='round';c.strokeText(s,x,y);c.fillStyle=col||'#fff';c.fillText(s,x,y)};
+ for(const z of ZONES)lab(z.n,(z.x0+z.x1)/2*k,z.y0*k+11*sc,'#ffb0a0',15,1);
+ for(const a of AREAS)lab(a.n,(a.x0+a.x1)/2*k,(a.y0+a.y1)/2*k,'#f4ecd8',14,1);
+ const kb=B.find(b=>b.k==='keep');if(kb)lab('大坂城・天守閣',(kb.tx+kb.tw/2)*k,kb.ty*k-8*sc,'#ffd34d',16,1);
+ {const seen=[];for(const b of B)if(b.role&&b.role!=='home'&&b.role!=='ug'&&b.k!=='keep'){const n=({tea:'茶屋',gem:'寶玉屋',smith:'鍛冶屋',stable:'坐騎屋',gear:'裝束屋',dojo:'道場',office:'奉行所'})[b.role];if(!n)continue;const x=(b.tx+b.tw/2)*k,y=b.ty*k;if(seen.some(p=>Math.abs(p[0]-x)<60*sc&&Math.abs(p[1]-y)<16*sc))continue;seen.push([x,y]);lab(n,x,y,'#9ad8ff',12)}}
+ {const sb=B.find(b=>b.k==='stairs');if(sb)lab('地下入口',(sb.tx+sb.tw/2)*k,sb.ty*k-6*sc,'#c8a8ff',13,1)}
  for(const n of npcs)if(n.main&&n.sc==='w'){c.fillStyle='#7ad0ff';c.fillRect(n.x/T*k-2,n.y/T*k-2,4,4)}
  for(const e of enemies)if(ET[e.t].boss&&e.sc==='w'){c.fillStyle='#ff3a3a';c.fillRect(e.x/T*k-4,e.y/T*k-4,8,8)}
  for(const r of remotes.values())if(r.sc==='w'){c.fillStyle='#6aff8a';c.fillRect(r.x/T*k-2,r.y/T*k-2,5,5)}
@@ -3204,6 +3212,12 @@ $('copyBtn').onclick=()=>{safe(()=>navigator.clipboard.writeText(netCode));toast
 $('menuBag').onclick=()=>toggleUI('bag');$('menuSkill').onclick=()=>toggleUI('skill');$('ride').onclick=toggleMount;
 $('menuSave').onclick=async()=>{if(!acct){toast('訪客無法存檔(請先登入帳號)',true);return}toast('存檔中…');const b0=$('menuSave');b0.textContent='存檔中…';let se='';try{await Promise.race([saveNow(),new Promise(r=>setTimeout(r,6000))])}catch(e){se=e&&e.message||String(e)}b0.textContent='存檔';if(se){toast('存檔錯誤:'+se,true);return}const ok=Store.localOk,cl=Store.cloudOk;toast(ok||cl?'已存檔'+(ok?'(本機)':'')+(cl?'(雲端)':Store.coll?'(雲端失敗)':''):'存檔失敗:瀏覽器不允許儲存('+(LS.err||Store.cerr||'未知')+')。請用「匯出存檔」備份',true)};
 const bx=(t,f)=>{const b=document.createElement('button');b.className='mb';b.textContent=t;b.onclick=f;$('menu').appendChild(b)};
+{const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ const fsBtn=document.createElement('button');fsBtn.className='mb';fsBtn.id='menuFs';fsBtn.textContent='全螢幕';$('menu').insertBefore(fsBtn,$('menu').firstChild);
+ const upd=()=>{fsBtn.textContent=fsEl()?'離開全螢幕':'全螢幕';setTimeout(()=>{try{resize()}catch(_){}},200)};document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);
+ fsBtn.onclick=()=>{const d=document.documentElement;try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  const rq=d.requestFullscreen||d.webkitRequestFullscreen;if(!rq)throw 0;const p=rq.call(d,{navigationUI:'hide'});Promise.resolve(p).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>fsFail())}catch(_){fsFail()}};
+ const fsFail=()=>toast(/iPhone|iPod/.test(navigator.userAgent)?'iPhone 的瀏覽器不支援網頁全螢幕:請按 Safari 下方「分享」→「加入主畫面」,從主畫面圖示開啟就是全螢幕。':'此頁面無法切換全螢幕(可能被內嵌頁面限制)。請用 GitHub 版直接開啟,或「加入主畫面」後開啟。',true)}
 bx('副本',()=>$('menuTrain').click());
 bx('教學',()=>showTut());
 bx('活動',()=>showEvt());
