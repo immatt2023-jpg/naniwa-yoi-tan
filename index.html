@@ -215,6 +215,13 @@ body.touch .mb::after{display:none}
 #rot button{background:#c8402c;color:#fff;border:0;border-radius:8px;padding:10px 20px;font-size:16px}
 @media (orientation:portrait){body.touch #rot{display:flex}}
 body.touch #bigmap{width:250%;max-width:none}
+#menuTg{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:calc(max(10px,env(safe-area-inset-top,0px)) + 150px);z-index:31;font-size:15px;padding:7px 14px}
+body.touch #menuTg{top:calc(max(10px,env(safe-area-inset-top,0px)) + 112px);font-size:14px;padding:6px 12px}
+#menu{display:none!important;z-index:30;background:#0e0b14f2;border:2px solid var(--line);box-shadow:0 0 0 2px var(--hi),0 8px 24px #000a;padding:8px;width:min(300px,70vw)!important;max-height:calc(100vh - 220px);overflow:auto;margin-top:42px}
+body.menuOpen #menu:not([hidden]){display:flex!important}
+body.menuOpen #menuTg{background:#3a2a5a;color:var(--gold)}
+#menu .mb{flex:1 1 calc(33% - 6px);font-size:14px;padding:7px 6px}
+body.touch #menu{width:min(380px,62vw)!important;max-height:calc(100vh - 150px);margin-top:36px;padding:6px}body.touch #menu .mb{flex:1 1 calc(25% - 6px);font-size:12px;padding:5px 3px;white-space:nowrap}
 </style>
 
 <div id="rot"><div class="ph"></div><div>請將手機橫放遊玩<br><small style="opacity:.7">若仍是直的,請關閉系統的「螢幕旋轉鎖定」</small></div><button id="rotFs">全螢幕並鎖定橫向</button></div>
@@ -227,7 +234,7 @@ body.touch #bigmap{width:250%;max-width:none}
   <small><span id="hZone">大坂城下</span></small>
   <span id="hSp">技能點</span>
 </div>
-<div id="menu" hidden><button class="mb" id="menuBag" data-k="B">背包</button><button class="mb" id="menuSkill" data-k="K">技能</button><button class="mb" id="menuQuest" data-k="Q">任務</button><button class="mb" id="menuMap" data-k="M">地圖</button><button class="mb" id="menuTrain" data-k="U">修行</button><button class="mb" id="menuCode">代碼</button><button class="mb" id="ride">坐騎</button><button class="mb" id="menuSave">存檔</button><button class="mb" id="menuOut">離開</button></div>
+<button id="menuTg" class="mb" hidden>☰ 選單</button><div id="menu" hidden><button class="mb" id="menuBag" data-k="B">背包</button><button class="mb" id="menuSkill" data-k="K">技能</button><button class="mb" id="menuQuest" data-k="Q">任務</button><button class="mb" id="menuMap" data-k="M">地圖</button><button class="mb" id="menuTrain" data-k="U">修行</button><button class="mb" id="menuCode">代碼</button><button class="mb" id="ride">坐騎</button><button class="mb" id="menuSave">存檔</button><button class="mb" id="menuOut">離開</button></div>
 <div id="code" class="panel"><span>世界代碼</span><b id="codeTxt">------</b><button class="btn alt sm" id="copyBtn">複製</button><span id="peerN">1 人</span></div>
 <div id="side" hidden>
   <div id="quest" class="panel"><h4 id="qh">—</h4><div class="qt" id="qt"></div><div class="qg" id="qg"></div><div class="qp" id="qp"></div></div>
@@ -3225,6 +3232,11 @@ const bx=(t,f)=>{const b=document.createElement('button');b.className='mb';b.tex
  if(sa)document.body.classList.add('standalone');
  try{if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
  if(document.body.classList.contains('touch')&&!sa){let shown=0;try{shown=sessionStorage.getItem('fsHint')}catch(_){}if(!shown){try{sessionStorage.setItem('fsHint',1)}catch(_){}setTimeout(()=>{if(gs.mode!=='title')toast(ios?'想要無網址列的全螢幕:Safari「分享」→「加入主畫面」,從主畫面圖示開啟。':'點選單「全螢幕」即可隱藏上下列;或用瀏覽器「加入主畫面」安裝後開啟。',true)},9000)}}}
+{const tg=$('menuTg'),mn=$('menu');const sync=()=>{tg.hidden=mn.hidden;if(mn.hidden)document.body.classList.remove('menuOpen')};new MutationObserver(sync).observe(mn,{attributes:true,attributeFilter:['hidden']});sync();
+ tg.onclick=e=>{e.stopPropagation();document.body.classList.toggle('menuOpen')};
+ mn.addEventListener('click',e=>{if(e.target.closest('.mb'))setTimeout(()=>document.body.classList.remove('menuOpen'),0)});
+ addEventListener('pointerdown',e=>{if(document.body.classList.contains('menuOpen')&&!e.target.closest('#menu,#menuTg'))document.body.classList.remove('menuOpen')},true);
+ addEventListener('keydown',e=>{if(e.code==='Escape')document.body.classList.remove('menuOpen')})}
 bx('副本',()=>$('menuTrain').click());
 bx('教學',()=>showTut());
 bx('活動',()=>showEvt());

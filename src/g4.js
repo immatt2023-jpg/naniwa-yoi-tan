@@ -404,6 +404,11 @@ const bx=(t,f)=>{const b=document.createElement('button');b.className='mb';b.tex
  if(sa)document.body.classList.add('standalone');
  try{if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
  if(document.body.classList.contains('touch')&&!sa){let shown=0;try{shown=sessionStorage.getItem('fsHint')}catch(_){}if(!shown){try{sessionStorage.setItem('fsHint',1)}catch(_){}setTimeout(()=>{if(gs.mode!=='title')toast(ios?'想要無網址列的全螢幕:Safari「分享」→「加入主畫面」,從主畫面圖示開啟。':'點選單「全螢幕」即可隱藏上下列;或用瀏覽器「加入主畫面」安裝後開啟。',true)},9000)}}}
+{const tg=$('menuTg'),mn=$('menu');const sync=()=>{tg.hidden=mn.hidden;if(mn.hidden)document.body.classList.remove('menuOpen')};new MutationObserver(sync).observe(mn,{attributes:true,attributeFilter:['hidden']});sync();
+ tg.onclick=e=>{e.stopPropagation();document.body.classList.toggle('menuOpen')};
+ mn.addEventListener('click',e=>{if(e.target.closest('.mb'))setTimeout(()=>document.body.classList.remove('menuOpen'),0)});
+ addEventListener('pointerdown',e=>{if(document.body.classList.contains('menuOpen')&&!e.target.closest('#menu,#menuTg'))document.body.classList.remove('menuOpen')},true);
+ addEventListener('keydown',e=>{if(e.code==='Escape')document.body.classList.remove('menuOpen')})}
 bx('副本',()=>$('menuTrain').click());
 bx('教學',()=>showTut());
 bx('活動',()=>showEvt());
