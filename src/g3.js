@@ -122,7 +122,7 @@ function skPt(maxd){const a=skAng();if(MOUSE.on){const[wx,wy]=mouseW(),d=Math.mi
 function aimAngle(){const ax=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyV.x,ay=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyV.y;
  if(Math.hypot(ax,ay)>.25)return Math.atan2(ay,ax);const t=near(me.x,me.y,320);return t?Math.atan2(t.y-me.y,t.x-me.x):(me.face>0?0:Math.PI)}
 function wpal(){return wfx().pal}
-function swing(){const sd=Math.max(.24,Math.min(.4,(st.rate/(me.buff.rate>0?1.3:1))*.85));me.atkT=sd;me.atkM=sd;me.atkN=(me.atkN|0)+1}
+function swing(){const sd=Math.max(.24,Math.min(.4,(st.rate/(me.buff.rate>0?1.3:1))*.85));me.atkT=sd;me.atkM=sd;me.atkN=(me.atkN|0)+1;scareNpcs(150)}
 /* ================= 點按攻擊 / 蓄力攻擊 ================= */
 const CHG={down:0,t:0};const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(_){}};
 function atkPress(){if(gs.mode!=='play'||me.dead)return;CHG.down=1;CHG.t=0;me.atkQ=.4}
@@ -250,7 +250,7 @@ const pose=(k,t)=>{me.pose={k,t,m:t}};
 const xcut=(x,y,pal)=>vfx.push({k:'xcut',x,y,t:.32,m:.32,pal:pal||PALX.sam});
 const crack=(x,y,r)=>vfx.push({k:'crack',x,y,r,t:.7,m:.7,seed:Math.random()*100});
 const SKS={iai:['heavy','shine'],batto:['heavy','shine'],whirl:['wind','heavy'],wave:['heavy','wind'],fudo:['magic','boom'],ryu:['heavy','ice'],rai:['thunder','heavy'],amat:['holy'],raijin:['thunder','boom'],hinotori:['fire','boom'],kekkai:['magic'],fuma:['wind'],kage2:['magic'],ansatsu:['heavy'],kage:['magic'],kunai:['slash'],clone:['magic'],smoke:['wind'],chidori:['thunder'],thunder:['thunder'],fireball:['fire'],shiki:['magic'],ice:['ice'],meteor:['fire','boom']};
-function castSkill(id){if(gs.mode!=='play'||me.dead||(me.cd[id]|0)>0.001||!SKF[id]||!(me.learned[id]|0))return;(SKS[id]||['heavy']).forEach((n,i)=>lateDo(i*.06,()=>snd(n)));
+function castSkill(id){if(gs.mode!=='play'||me.dead||(me.cd[id]|0)>0.001||!SKF[id]||!(me.learned[id]|0))return;(SKS[id]||['heavy']).forEach((n,i)=>lateDo(i*.06,()=>snd(n)));scareNpcs(230);
  if(MOUSE.on){const a=skAng();me.face=Math.cos(a)>=0?1:-1;me.skA=a}else me.skA=undefined;const rk=me.learned[id],m=1+.25*(rk-1),cd=Math.max(.8,SK[id].cd*(1-.08*(rk-1))*(1-st.cdr));me.cd[id]=cd;me.cdM[id]=cd;const rp=me.cls==='mage'?PALX.thunder:me.cls==='ninja'?PALX.shadow:PALX.sam;vfx.push({k:'rune',x:me.x,y:me.y,r:34,t:.55,m:.55,pal:rp});vRays(me.x,me.y,64,rp,.35,10);vShock(me.x,me.y,52,rp,.3);shake(2);burst(me.x,me.y-6,rp,10,90,-10);me.ga=.4;if(!['iai','batto','ryu','rai','fuma','kage2','ansatsu','raijin','hinotori','kekkai','amat','meteor'].includes(id))pose('cast',.3);SKF[id](rk,m);skBuff(id,rk)}
 function castSlot(i){const h=hotbar();if(h[i])castSkill(h[i])}
 function updateSkills(dt){
@@ -490,7 +490,17 @@ let festT=1.5;function festStep(dt){if(me.sc!=='w')return;const fx=FEST.cx*T,fy=
  const x=fx+rnd(-430,430),y=fy-rnd(200,620),cs=pick([['#ff5a4a','#ffd34d','#fff6d0'],['#6ad0ff','#e8f6ff','#9a8aff'],['#7aff9a','#f4ffd0','#ffd34d'],['#ff8ad0','#ffe0f0','#c08aff'],['#ffb03a','#fff0b0','#ff5a2a']],Math.random);
  const n=34+(Math.random()*20|0),sp=rnd(90,150);for(let i=0;i<n;i++){const a=i/n*6.2832+Math.random()*.2,s=sp*(i%3===0?.55:1)*rnd(.9,1.05);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.9,t:rnd(.9,1.4),m:1.4,c:cs[i%3],g:60,s:i%4===0?3:2})}
  for(let i=0;i<7;i++)parts.push({x:x+rnd(-3,3),y:y+60+i*22,vx:0,vy:-30,t:.35,m:.35,c:'#ffe9a0',g:0,s:2});snd('pop',x,y+300)}
+const SCARE={def:['呀——!','別、別過來!','殺、殺人啦!','武士大人饒命!','快跑啊!','刀、刀……!','救命!','我什麼都沒看見!'],kid:['嗚哇——!','媽媽——!','好可怕!'],stay:['咿……!','請、請別在這裡動刀!','客、客官冷靜!','(縮成一團)']};
+function scareNpcs(r){if(me.sc==='ten'||me.sc==='dg'||me.sc==='ug')return;let said=0;for(const n of npcs){if(n.sc!==me.sc||n.main)continue;const d=dist(n.x,n.y,me.x,me.y);if(d>r)continue;const fresh=!(n.fear>0);
+  n.scT=time;n.talk=0;if(n.wander&&!n.dance){n.fear=Math.max(n.fear||0,rnd(2.2,3.2));n.flee=1}else{n.fear=Math.max(n.fear||0,rnd(1.6,2.4));n.flee=0;if(fresh)n.bx0=n.x}
+  if(fresh){n.fa=Math.atan2(n.y-me.y,n.x-me.x)+rnd(-.5,.5);if(said<4&&Math.random()<.75){said++;const L=n.flee?(n.look&&n.look.small?SCARE.kid:SCARE.def):SCARE.stay;float(n.x,n.y-46,pick(L,Math.random),'#ffe9a0')}
+   for(let i=0;i<3;i++)parts.push({x:n.x+rnd(-5,5),y:n.y-34,vx:rnd(-30,30),vy:rnd(-60,-30),t:.5,m:.5,c:'#9ad8ff',g:200,s:1})}}}
+function fearStep(n,dt){n.fear-=dt;if(Math.random()<dt*5)parts.push({x:n.x+rnd(-6,6),y:n.y-32,vx:rnd(-14,14),vy:rnd(-40,-20),t:.45,m:.45,c:'#9ad8ff',g:160,s:1});
+ if(n.flee){const pd=dist(n.x,n.y,me.x,me.y);if(pd<150)n.fa=n.fa*.9+Math.atan2(n.y-me.y,n.x-me.x)*.1;const sp=pd>260?0:104,vx=Math.cos(n.fa),vy=Math.sin(n.fa)*.8,mv=sp?moveC(n,vx*sp*dt,vy*sp*dt,9,scn(n.sc)):0;if(sp&&mv<sp*dt*.3)n.fa+=rnd(.8,1.6)*(Math.random()<.5?-1:1);n.mv=mv>.01?1:0;n.wk+=dt*14;if(sp){if(Math.abs(vx)>.2)n.dir=vx>0?1:-1}else n.dir=me.x>n.x?1:-1}
+ else{n.mv=0;if(!n.dance&&n.bx0!=null)n.x=n.bx0+Math.sin(time*46)*1.3;n.dir=me.x>n.x?1:-1}
+ if(n.fear<=0){n.fear=0;if(!n.flee&&!n.dance&&n.bx0!=null){n.x=n.bx0;n.bx0=null}n.walking=0;n.wait=rnd(.8,2);n.stk=0}}
 function updNpcs(dt){festStep(dt);for(const n of npcs)if(n.cond)n.sc=n.cond()?'w':'_';for(const n of npcs){if(n.sc!==me.sc)continue;
+ if(n.fear>0){fearStep(n,dt);continue}
  if(n.talk>0){n.talk-=dt;n.mv=0;continue}
  if(n.dance){const d=n.dance;d.a+=dt*.42;const nx=FEST.cx*T+Math.cos(d.a)*118,ny=FEST.cy*T+Math.sin(d.a)*70+Math.sin(time*5+d.a*3)*2;n.dir=nx>n.x?1:-1;n.x=nx;n.y=ny;n.mv=1;n.wk+=dt*6;continue}
  if(!n.wander){n.mv=0;continue}
@@ -535,7 +545,7 @@ function scriptFor(n){
    const pr=q.need?'('+(me.bag[q.need.item]|0)+'/'+q.need.n+')':q.kill?'('+Math.min(q.kill.n,me.sk&&me.sk[q.kill.t]|0)+'/'+q.kill.n+')':'';
    return{lines:['還沒好嗎?'+q.hint+pr]}}
   if(s===2)return{lines:q.done,done:()=>completeSQ(id)}}
- let lines=n.d[me.q]||n.d.def||['……'],opts=[];if(typeof lines==='function')lines=lines();
+ let lines=n.d[me.q]||n.d.def||['……'],opts=[];if(typeof lines==='function')lines=lines();if(n.fear>0){n.fear=0;if(n.bx0!=null&&!n.dance){n.x=n.bx0;n.bx0=null}}if(n.scT&&time-n.scT<8&&!n.main)lines=['(還在發抖)……請、請先把刀收起來。'].concat(lines);
  const mc=MC[n.id];if(mc)for(let i=0;i<mc.length;i++){const[t,r,eff]=mc[i];opts.push({t,lines:[r],act:()=>{const key='mc:'+n.id+':'+i;if(eff&&(eff.spi||eff.train||eff.rdx))applyEff(eff);else if(eff&&!me.chOpen[key]){me.chOpen[key]=1;applyEff(eff)}else if(eff&&eff.heal)applyEff({heal:1})}})}
  if(n.shop)opts.unshift({t:'看看商品。',act:()=>openShop(n.shop,n)});
  if(n.shop==='smith'){const own=has('w_samurai_12')||(me.eq.w|0)===12;const dgOk=DUNGEON.filter(d=>d.id!=='chiya').every(d=>(me.dgc[d.id]|0)>=3),storyOk=!!(me.end||me.flags.oldEnd),pre=!!me.flags.yumeiPre;
