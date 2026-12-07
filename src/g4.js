@@ -191,6 +191,7 @@ function drawScene(){tclear();
  for(const r of remotes.values())if(r.sc===me.sc)ents.push({y:r.y,f:()=>drawRemote(r)});
  for(const a of allies)ents.push({y:a.y,f:()=>{if(a.k==='clone'){ctx.globalAlpha=.7;drawActor({hero:1,hd:me.eq.h,x:a.x,y:a.y,spec:personSpec(me),face:a.face||1,mv:1,wk:time*8,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:0});ctx.globalAlpha=1}else{const im=SPR.crane(Math.floor(time*8)%2);ctx.drawImage(im,SX(a.x)-11,SY(a.y)-9+Math.round(Math.sin(time*6+a.ang)*2));ctx.globalAlpha=.3;disc(SX(a.x),SY(a.y),9,'#ffd34d');ctx.globalAlpha=1}}});
  if(me.eq.p&&PET[me.eq.p])ents.push({y:pet.y,f:drawPetX});
+ if(me.chg>0)ents.push({y:me.y-2,f:drawChg});
  if(me.ghost){const gh=me.ghost,gx=me.x-26*me.face,gy=me.y-4+Math.sin(time*3)*2;ents.push({y:gy+.3,f:()=>{ctx.globalAlpha=.25+.1*Math.sin(time*6);ctx.fillStyle=gh.c;ctx.beginPath();ctx.ellipse(SX(gx),SY(gy)-14,18,26,0,0,6.2832);ctx.fill();ctx.globalAlpha=Math.min(.6,gh.t);drawActor({x:gx,y:gy,spec:personSpec(me),face:me.face,mv:0,wk:0,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:0,ga:.6,seed:0});ctx.globalAlpha=1}})}
  if(me.ghosts)for(const g of me.ghosts)ents.push({y:g.y-.2,f:()=>{drawActor({hero:1,x:g.x,y:g.y,spec:personSpec(me),face:g.f,mv:0,wk:0,atk:0,cls:me.cls,w:me.eq.w|0,noWpn:1,mt:g.mt||'',ga:.32*g.t/.22,seed:0})}});
  if(!me.dead||me.dead>2.8)ents.push({y:me.y+.1,f:()=>{drawActor(actorMe());if(me.ga>0){ctx.globalAlpha=me.ga*.8;ctx.strokeStyle='#fff6c0';ctx.beginPath();ctx.ellipse(SX(me.x),SY(me.y)-14,16+(.4-me.ga)*30,20+(.4-me.ga)*30,0,0,6.2832);ctx.stroke();ctx.globalAlpha=1}
@@ -379,7 +380,7 @@ async function begin(mode,code){const msg=$('smsg');
  gs.mode='play';$('start').style.display='none';for(const id of['hud','side','menu'])$(id).hidden=false;lastHot='';enemies.length=0;eById.clear();
  if(isHost)seedWorld();cam.x=me.x-LW/2;cam.y=me.y-LH/2;pet.x=me.x;pet.y=me.y;syncQuest();updQuest();gs.saveT=3;dirty();
  if(!me.flags.tut)setTimeout(()=>{if(gs.mode==='play'&&!CUT.on&&!CUT.q.length)showTut()},2200);
- if(!me.flags.seen){me.flags.seen=1;toast(document.body.classList.contains('touch')?'左下搖桿移動 ・ 右下「攻」普攻 ・ 技能鈕放技能':'WASD 移動 ・ J 攻擊 ・ 空白/1–4 技能 ・ E 互動 ・ R 上馬 ・ Shift 閃避(騎乘時衝刺) · F 祖靈 · U 修行 ・ Q 任務 ・ M 地圖')}}
+ if(!me.flags.seen){me.flags.seen=1;toast(document.body.classList.contains('touch')?'左下搖桿移動 ・ 右下「攻」普攻 ・ 技能鈕放技能':'WASD 移動 ・ J/滑鼠 點按攻擊、長按蓄力 ・ 空白/1–4 技能 ・ E 互動 ・ R 上馬 ・ Shift 閃避(騎乘時衝刺) · F 祖靈 · U 修行 ・ Q 任務 ・ M 地圖')}}
 
 /* ================= 事件綁定 ================= */
 $('tabLogin').onclick=()=>{$('tabLogin').classList.add('on');$('tabReg').classList.remove('on');$('regOnly').style.display='none';$('bAuth').textContent='登入';sm('')};
@@ -428,8 +429,8 @@ bx('匯入存檔',()=>{const i=document.createElement('input');i.type='file';i.a
 $('menuOut').onclick=async()=>{try{await Promise.race([saveNow(),new Promise(r=>setTimeout(r,3000))])}catch(e){}location.reload()};
 $('ui').addEventListener('pointerdown',e=>{if(e.target===$('ui'))closeUI()});
 cv.addEventListener('pointerdown',e=>{if(gs.mode==='dialog'){advance();return}if(gs.mode!=='play')return;const wx=CX+e.clientX/SC,wy=CY+e.clientY/SC;
- const n=nearNpcs().find(n=>dist(n.x,n.y-14,wx,wy)<22);if(n&&dist(n.x,n.y,me.x,me.y)<90)talk(n);else if(e.pointerType==='mouse')keys.atkBtn=1});
-addEventListener('pointerup',e=>{if(e.pointerType==='mouse')keys.atkBtn=0});$('cutK').onclick=e=>{e.stopPropagation();cutEnd()};
+ const n=nearNpcs().find(n=>dist(n.x,n.y-14,wx,wy)<22);if(n&&dist(n.x,n.y,me.x,me.y)<90)talk(n);else if(e.pointerType==='mouse'&&e.button===0)atkPress()});
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse')atkRelease()});addEventListener('blur',()=>atkRelease());$('cutK').onclick=e=>{e.stopPropagation();cutEnd()};
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){MOUSE.sx=e.clientX;MOUSE.sy=e.clientY;MOUSE.on=1}});addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){MOUSE.sx=e.clientX;MOUSE.sy=e.clientY;MOUSE.on=1}else MOUSE.on=0});
 $('dlg').addEventListener('pointerdown',e=>{if(e.target.classList.contains('choice'))return;e.preventDefault();advance()});
 if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)document.body.classList.add('touch');
@@ -441,7 +442,7 @@ try{addEventListener('orientationchange',()=>setTimeout(()=>{try{resize()}catch(
  const set=e=>{const r=joy.getBoundingClientRect(),cx=bx,cy=by;let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joyV.x=dx;joyV.y=dy;k.style.transform='translate('+dx*34+'px,'+dy*34+'px)'};
  addEventListener('pointerdown',e=>{if(id!==null||e.target!==zone||!document.body.classList.contains('touch')||e.clientX>innerWidth*.5||gs.mode!=='play')return;e.preventDefault();e.stopImmediatePropagation();id=e.pointerId;bx=e.clientX;by=e.clientY;const w=joy.offsetWidth||120;joy.style.left=(bx-w/2)+'px';joy.style.top=(by-w/2)+'px';joy.style.bottom='auto';joy.classList.add('act');set(e)});addEventListener('pointermove',e=>{if(e.pointerId===id){set(e);e.stopImmediatePropagation()}},true);
  const up=e=>{if(e.pointerId===id){id=null;joyV.x=joyV.y=0;k.style.transform='';joy.style.left='';joy.style.top='';joy.style.bottom='';joy.classList.remove('act')}};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
- $('tbD').addEventListener('pointerdown',e=>{e.preventDefault();dodge()});$('tbS').addEventListener('pointerdown',e=>{e.preventDefault();castSlot(0)});{const a=$('tbA');a.addEventListener('pointerdown',e=>{e.preventDefault();a.setPointerCapture(e.pointerId);keys.atkBtn=1});const u=()=>{keys.atkBtn=0};a.addEventListener('pointerup',u);a.addEventListener('pointercancel',u)}$('tbT').addEventListener('pointerdown',e=>{e.preventDefault();interact()});$('tbR').addEventListener('pointerdown',e=>{e.preventDefault();toggleMount()});{const s=$('tbSp');s.addEventListener('pointerdown',e=>{e.preventDefault();s.setPointerCapture(e.pointerId);keys.sprintBtn=1});const u=()=>{keys.sprintBtn=0};s.addEventListener('pointerup',u);s.addEventListener('pointercancel',u)}$('quest').addEventListener('click',()=>$('quest').classList.toggle('open'))}
+ $('tbD').addEventListener('pointerdown',e=>{e.preventDefault();dodge()});$('tbS').addEventListener('pointerdown',e=>{e.preventDefault();castSlot(0)});{const a=$('tbA');a.addEventListener('pointerdown',e=>{e.preventDefault();a.setPointerCapture(e.pointerId);keys.atkBtn=1});const u=()=>{keys.atkBtn=0};a.addEventListener('pointerup',u);a.addEventListener('pointercancel',u)}{const c=$('tbC');c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);c.classList.add('on');chgPress()});const u=()=>{c.classList.remove('on');atkRelease()};c.addEventListener('pointerup',u);c.addEventListener('pointercancel',u)}$('tbT').addEventListener('pointerdown',e=>{e.preventDefault();interact()});$('tbR').addEventListener('pointerdown',e=>{e.preventDefault();toggleMount()});{const s=$('tbSp');s.addEventListener('pointerdown',e=>{e.preventDefault();s.setPointerCapture(e.pointerId);keys.sprintBtn=1});const u=()=>{keys.sprintBtn=0};s.addEventListener('pointerup',u);s.addEventListener('pointercancel',u)}$('quest').addEventListener('click',()=>$('quest').classList.toggle('open'))}
 
 /* ================= 主迴圈 ================= */
 let last=performance.now();

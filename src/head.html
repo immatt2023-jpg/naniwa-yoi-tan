@@ -309,6 +309,9 @@ input[type=text],input[type=password]{box-shadow:none}input:focus{box-shadow:0 0
 #wx b{text-shadow:3px 3px 0 #000,-2px 0 0 #000,0 -2px 0 #000,2px 0 0 #000,0 2px 0 #000}
 #wx b::before,#wx b::after{height:2px;background:linear-gradient(90deg,transparent 0 15%,#8a744a 15% 30%,#f0c45a 30% 70%,#8a744a 70% 85%,transparent 85%)}
 #menu{box-shadow:0 0 0 2px var(--hi),4px 4px 0 #000a}
+#tbC{right:calc(max(14px,env(safe-area-inset-right,0px)) + 290px);bottom:max(36px,env(safe-area-inset-bottom,0px));width:58px;height:58px;background:#c8862a;font-size:15px}#tbC.on{background:#ffb03a;box-shadow:inset 0 0 0 3px #fff,inset 0 -6px 0 #0004}
+.tb:active{filter:brightness(1.3);transform:translate(1px,1px)}
+#tbC{right:calc(max(14px,env(safe-area-inset-right,0px)) + 92px)}#touch #tbT{right:calc(max(14px,env(safe-area-inset-right,0px)) + 290px)!important}#touch #tbR{right:calc(max(14px,env(safe-area-inset-right,0px)) + 290px)!important}
 </style>
 
 <div id="rot"><div class="ph"></div><div>請將手機橫放遊玩<br><small style="opacity:.7">若仍是直的,請關閉系統的「螢幕旋轉鎖定」</small></div><button id="rotFs">全螢幕並鎖定橫向</button></div>
@@ -332,7 +335,7 @@ input[type=text],input[type=password]{box-shadow:none}input:focus{box-shadow:0 0
 <div id="dlg"><div class="dn"><span id="dnm"></span><em id="drole"></em></div><div class="dt" id="dtx"></div><div id="dch"></div><div class="dk" id="dk">▼ 點擊或按 E / Enter 繼續</div></div>
 <div id="toasts"></div><div id="tipx"></div>
 <div id="codeBox" style="display:none"><div class="cbx"><b>輸入代碼</b><input id="codeIn" maxlength="24" placeholder="在此輸入代碼" autocomplete="off" autocapitalize="characters"><div class="cbr"><button class="btn" id="codeOk">兌換</button><button class="btn alt" id="codeX">關閉</button></div><p id="codeMsg"></p></div></div>
-<div id="touch"><div id="joy"><i id="joyk"></i></div><button class="tb" id="tbA">攻</button><button class="tb" id="tbS">技</button><button class="tb" id="tbT">話</button><button class="tb" id="tbR">騎</button><button class="tb" id="tbSp">衝</button><button class="tb" id="tbF">祖靈</button><button class="tb" id="tbD">閃</button><div id="rage"><i></i><span>祖靈之怒</span></div></div>
+<div id="touch"><div id="joy"><i id="joyk"></i></div><button class="tb" id="tbA">攻</button> <button class="tb" id="tbC">蓄</button><button class="tb" id="tbS">技</button><button class="tb" id="tbT">話</button><button class="tb" id="tbR">騎</button><button class="tb" id="tbSp">衝</button><button class="tb" id="tbF">祖靈</button><button class="tb" id="tbD">閃</button><div id="rage"><i></i><span>祖靈之怒</span></div></div>
 <div id="ui"><div class="card"><div id="uiTabs"></div><div id="uiBody"></div></div></div>
 <div id="evt"><div class="card"><h3>活動卡池・天墜之門</h3><div id="evtB"></div><div class="row" style="margin:8px 0;gap:8px"><button class="btn" id="evt1">抽 1 次(1 張)</button><button class="btn" id="evt10">抽 10 次(10 張)</button></div><div id="evtLog"></div><div class="row" style="gap:6px;align-items:center;display:none"><input id="evtCode" placeholder="輸入兌換碼" autocomplete="off"><button class="btn alt" id="evtGo">兌換</button></div><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn alt" id="evtX">關閉</button></div></div></div>
 <div id="wl" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60;background:#0a0810d8"><div class="card" style="width:min(420px,94vw)"><h3 style="font-weight:400;margin:0 0 8px;color:var(--gold);letter-spacing:.12em">世界等級</h3><div id="wlB" style="line-height:1.8;font-size:14px"></div><div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="wlM">− 降低</button><button class="btn" id="wlP">＋ 提高</button><span style="flex:1"></span><button class="btn alt" id="wlX">關閉</button></div></div></div>
