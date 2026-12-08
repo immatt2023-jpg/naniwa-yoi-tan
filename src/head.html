@@ -264,6 +264,18 @@ body.touch #menu{width:min(380px,62vw)!important;max-height:calc(100vh - 150px);
 *::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-track{background:#0c0812}*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#8a744a,#5a4a30);border:2px solid #0c0812}
 input[type=text],input[type=password]{background:#0a0710;border:2px solid #5a4a30;box-shadow:inset 0 2px 6px #000}input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 8px #f0c45a55}
 .tb{border-radius:50%;border:2px solid #000a!important;box-shadow:inset 0 0 0 2px #ffffff33,inset 0 -8px 12px #0005,0 3px 0 #0008;text-shadow:0 1px 0 #000}
+body.menuOpen #menu:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start;width:min(310px,72vw)!important;padding:10px 12px 12px}
+#menu .mgrp{min-width:0}
+#menuCl{display:none}body.touch #menuCl{display:block;grid-column:1/-1;justify-self:end;margin:-2px 0 -6px;font-size:13px;padding:5px 14px;background:#5a2020;color:#ffd9c8}
+body.menuOpen #menuTg{background:#3a2a5a!important}
+#menu .mgh{font:12px 'DotGothic16','Noto Sans TC',sans-serif;color:var(--gold);letter-spacing:.2em;padding:0 2px 3px;border-bottom:2px solid #6b5a8a;margin-bottom:6px}
+#menu .mgr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#menu .mb{flex:none;width:auto;min-width:0;margin:0;font-size:13px;padding:7px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#menu [hidden]{display:none!important}
+body.touch.menuOpen #menu:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;width:min(600px,94vw)!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);margin:0!important;max-height:94vh!important;padding:10px 12px}
+body.touch #menu .mb{font-size:13px;padding:8px 2px}
+#lbcv,#lbov{position:fixed;left:0;top:0;display:none;pointer-events:none}body.lbhi #lbcv,body.lbhi #lbov{display:block}body.lbhi #cv{background:transparent}
+#lbHud{display:none;position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:13;pointer-events:none;background:#1a1210;border:2px solid #d4a72c;box-shadow:0 0 0 2px #000;color:#f0e6d0;font:12px 'DotGothic16','Noto Sans TC',sans-serif;padding:3px 10px;white-space:nowrap}
 #wx{position:fixed;left:0;right:0;top:15%;z-index:14;pointer-events:none;text-align:center;opacity:0}
 #wx.show{animation:wxIn 7.5s ease-in-out forwards}
 @keyframes wxIn{0%{opacity:0;transform:translateY(-10px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
@@ -312,6 +324,22 @@ input[type=text],input[type=password]{box-shadow:none}input:focus{box-shadow:0 0
 #tbC{right:calc(max(14px,env(safe-area-inset-right,0px)) + 290px);bottom:max(36px,env(safe-area-inset-bottom,0px));width:58px;height:58px;background:#c8862a;font-size:15px}#tbC.on{background:#ffb03a;box-shadow:inset 0 0 0 3px #fff,inset 0 -6px 0 #0004}
 .tb:active{filter:brightness(1.3);transform:translate(1px,1px)}
 #tbC{right:calc(max(14px,env(safe-area-inset-right,0px)) + 92px)}#touch #tbT{right:calc(max(14px,env(safe-area-inset-right,0px)) + 290px)!important}#touch #tbR{right:calc(max(14px,env(safe-area-inset-right,0px)) + 290px)!important}
+#ann{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#07050be0}
+#ann .card{width:min(560px,92vw);max-height:84vh;overflow:auto;padding:16px 18px}
+#ann h3{text-align:center;color:var(--gold);font-size:22px;letter-spacing:.3em;text-shadow:2px 2px 0 #000;margin-bottom:10px;border-bottom:2px solid #8a744a;padding-bottom:8px}
+.annI{padding:10px 10px 8px;margin-bottom:8px;background:#120d1a;box-shadow:inset 0 0 0 2px #3a2f4a}
+.annI.new{box-shadow:inset 0 0 0 2px var(--gold)}.annI.new b::before{content:"NEW";background:#cf4030;color:#fff;font-size:11px;padding:0 5px;margin-right:6px}
+.annI b{color:#f6eee0;font-size:16px}.annI span{float:right;color:#8a7a9a;font-size:12px}.annI p{margin-top:6px;color:#cfc4aa;font-size:14px;line-height:1.7;white-space:pre-wrap}
+#chat{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:12px;width:min(360px,80vw);height:min(280px,56vh);z-index:32;display:none;flex-direction:column;background:#120d1af0;border:2px solid var(--line);box-shadow:inset 0 0 0 2px #c9a24e,4px 4px 0 #000a;padding:6px}
+body.touch #chat{left:50%;transform:translateX(-50%);bottom:auto;top:8px;width:min(420px,62vw);height:min(230px,62vh)}
+#chatH{display:flex;align-items:center;gap:8px;padding:2px 4px 6px;border-bottom:2px solid #5a4a30}#chatH b{color:var(--gold);letter-spacing:.2em}#chatN{flex:1;font-size:12px;color:#9ad8a0}#chatX{padding:0 8px;font-size:16px}
+#chatL{flex:1;overflow:auto;padding:6px 4px;font-size:14px;line-height:1.6}
+.cl{word-break:break-all;color:#efe6d2;text-shadow:1px 1px 0 #000}.cl b{color:#9ad8ff;font-weight:400}.cl.me b{color:var(--gold)}.cl.sys{color:#b8a888;font-size:12px}
+#chatF{display:flex;gap:6px}#chatI{flex:1;min-width:0;padding:6px 8px;font:14px inherit;color:#fff;font-family:inherit}#chatS{padding:4px 12px;font-size:14px}
+#chatT{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:12px;width:min(340px,46vw);z-index:13;pointer-events:none;font-size:13px;line-height:1.5}
+#chatT .cl{background:#07050bb0;padding:1px 6px;margin-top:2px}
+body.touch #chatT{bottom:auto;top:calc(max(10px,env(safe-area-inset-top,0px)) + 150px);width:min(300px,40vw)}
+.mb.dot::after,#menuTg.dot::after{content:"";display:inline-block;width:8px;height:8px;background:#ff4a3a;margin-left:6px;box-shadow:0 0 0 2px #000}
 </style>
 
 <div id="rot"><div class="ph"></div><div>請將手機橫放遊玩<br><small style="opacity:.7">若仍是直的,請關閉系統的「螢幕旋轉鎖定」</small></div><button id="rotFs">全螢幕並鎖定橫向</button></div>

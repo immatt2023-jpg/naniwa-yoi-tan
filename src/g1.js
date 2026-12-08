@@ -416,3 +416,33 @@ function buildInterior(b){if(b.k==='stairs')return buildUG(b);if(b.k==='dg')retu
  else{const[w,h]=PDIM[plan],fl=PFLOOR[plan],nm=INTN[plan];F=[];for(let f=0;f<NF;f++)F.push(mkScene('i'+b.id+(f?'f'+(f+1):''),w,f?h-1:h,f&&fl===IWOOD?IFLOOR:fl,nm+(f?'・'+['','二','三','四'][f]+'樓':''),b,plan,!f));furnish(plan,F,b,r)}
  for(let i=0;i<F.length-1;i++)ilink(F[i],F[i+1]);F[0].all=F;return F[0]}
 
+
+/* ---- 畫中世界 v4(公共世界,玩家提供的場景圖,高解析底圖層) ---- */
+const LBS=.75,LBIW=1402,LBIH=1122,LBW=Math.ceil(LBIW*LBS/T),LBH=Math.ceil(LBIH*LBS/T),LBR=(x,y,w,h)=>({x:x*LBS,y:y*LBS,w:w*LBS,h:h*LBS}),
+ LBA=LBR(400,365,602,322),LBT=LBR(1030,275,308,540),LBX={x0:600*LBS,x1:800*LBS,y:903*LBS},LBROOF=[524,776,352,86],
+ LBD=[[1075,541,3],[1177,541,3],[1292,541,3],[1297,684,3]].map(d=>[d[0]*LBS,d[1]*LBS,d[2]]);
+function buildLobby(){if(INT.lobby)return INT.lobby;const w=LBW,h=LBH,K=LBS,s=mkScene('lobby',w,h,IWOOD,'畫中世界',{id:0},'lobby',false);
+ s.spawn={x:700*K,y:765*K};s.deco=[];
+ const SOL=(x,y,cw,d)=>s.B.push({x:x*K,y:y*K,w:cw*K,h:d*K}),seat=(x,y,f,tea)=>s.ints.push({k:'seat',x:x*K,y:y*K,f,tea:tea?1:0}),note=(x,y,text)=>s.ints.push({k:'note',x:x*K,y:y*K,text});
+ /* 外牆 */
+ SOL(0,0,LBIW,186);SOL(0,0,64,LBIH+80);SOL(1337,0,120,LBIH+80);SOL(0,912,397,300);SOL(397,862,208,340);SOL(797,862,600,340);SOL(600,975,200,240);
+ SOL(1005,186,172,58);SOL(1177,186,108,16);SOL(1285,186,55,156);SOL(64,186,56,88);SOL(375,186,25,14);SOL(880,186,22,8);SOL(500,186,16,8);
+ /* 和室・庭園・休憩 */
+ SOL(142,216,225,52);SOL(64,290,238,222);SOL(226,512,74,30);SOL(85,505,115,42);SOL(116,592,80,36);
+ SOL(105,674,190,58);SOL(90,762,210,20);SOL(90,868,190,38);SOL(365,816,32,100);
+ /* 茶席 */
+ SOL(523,207,85,36);SOL(792,207,80,36);SOL(694,214,14,16);SOL(470,176,28,22);SOL(903,176,24,22);SOL(980,190,20,24);
+ /* 擂台 */
+ SOL(386,300,14,455);SOL(400,310,48,120);SOL(400,592,48,112);SOL(952,310,48,120);SOL(952,592,48,112);SOL(1005,272,22,474);
+ /* 訓練區 */
+ for(const[dx,dy]of LBD)s.B.push({x:dx-9,y:dy-12,w:18,h:12});SOL(1150,735,184,64);SOL(1005,816,335,60);SOL(1320,420,18,60);SOL(1120,392,118,18);
+ /* 座位 */
+ seat(492,232,1,1);seat(642,232,-1,1);seat(519,263,1,1);seat(621,263,-1,1);seat(757,232,1,1);seat(910,232,-1,1);seat(780,261,1,1);seat(886,261,-1,1);
+ seat(108,538,1,1);seat(142,538,1,1);seat(177,538,-1,1);seat(83,612,1,1);seat(234,610,-1,1);
+ for(const sx of[130,170,210,250])seat(sx,726,1,0);seat(118,776,1,0);seat(272,776,-1,0);for(const sx of[120,160,200,240])seat(sx,890,1,0);
+ note(700,196,'畫中世界:所有連線中的浪人都會來到這裡。上方是交流區,中央是切磋擂台,右側是訓練區。按 T 可以在公頻說話;靠近坐墊、沙發或長椅可以坐下,茶席旁還能喝茶。');
+ note(1178,436,'訓練區:木人樁與沙袋都不會還手,可以盡情試招,也能得到少量經驗。');
+ note(1170,806,'切磋規矩:雙方都站上中央擂台才會開打。傷害依招式倍率換算成最大生命的比例,等級高低不影響勝負。倒下不會掉金幣,走下擂台會自動回血。');
+ const[c,x]=mk(w*T,h*T);x.fillStyle='#15121a';x.fillRect(0,0,w*T,h*T);Object.defineProperty(s,'bg',{value:c,configurable:true});
+ const im=new Image();im.onload=()=>{x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,LBIW*K,LBIH*K);s.hi=im};im.src=LBIMG;
+ return s}
