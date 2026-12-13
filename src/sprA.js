@@ -1,7 +1,7 @@
 /* ===== SPR: procedural pixel-art library (all sprites face RIGHT) ===== */
 const SPR=(()=>{
 const cache=new Map(),wmW=new WeakMap(),wmF=new WeakMap();
-const CW={};let PORT=null;try{for(const t of[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]){const a=ASSETS[t];if(!a)continue;const frs=a.fr||[a.hand],ims=frs.map(()=>new Image()),ic=new Image(),o={im:ims[0],ims,ic,a,ok:false};let n=0;ims.forEach((im,k)=>{im.onload=()=>{if(++n===ims.length){o.ok=true;for(const k of[...cache.keys()])if(/^I?Wsamurai/.test(k))cache.delete(k);try{for(const k in IUC)delete IUC[k]}catch(e){}}};im.src=frs[k]});ic.src=a.icon;CW[t]=o}PORT=new Image();PORT.src=ASSETS.por}catch(e){}
+const CW={};let PORT=null;try{for(const t of[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]){const a=ASSETS[t];if(!a)continue;const frs=a.fr||[a.hand],ims=frs.map(()=>new Image()),ic=new Image(),o={im:ims[0],ims,ic,a,ok:false};let n=0;ims.forEach((im,k)=>{im.onload=()=>{if(++n===ims.length){o.ok=true;for(const k of[...cache.keys()])if(/^I?Wsamurai/.test(k))cache.delete(k);try{for(const k in IUC)delete IUC[k]}catch(e){}}};im.src=frs[k]});ic.src=a.icon;CW[t]=o}PORT=new Image();PORT.src=ASSETS.por}catch(e){}
 let X;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;return[c,x]};
 const R=(x,y,w,h,c)=>{if(w<=0||h<=0)return;X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -36,7 +36,7 @@ function person(spec){return memo('P'+JSON.stringify(spec),()=>{
  return out})}
 function drawPerson(s,p,fi,kind){
  const[c,x]=mk(32,40);X=x;
- const sm=s.small,legH=sm?3:5,skH=sm?4:6,toH=sm?6:9,heH=sm?10:9,heW=sm?12:10,feetB=36,legTop=feetB-legH+1,skTop=legTop-skH,toTop=skTop-toH;
+ const sm=s.small,legH=sm?3:5,skH=sm?4:6,toH=sm?6:9,heH=10,heW=sm?12:10,feetB=36,legTop=feetB-legH+1,skTop=legTop-skH,toTop=skTop-toH;
  const b=p.b|0,lean=p.lean|0,fax=p.fax|0,fay=p.fay|0,bay=p.bay|0,lfx=p.lfx|0,lfy=p.lfy|0,rfx=p.rfx|0,rfy=p.rfy|0;
  const cl=s.cls,robe=s.robe,r2=s.robe2,skin=s.skin,pants=s.pants||(cl==='ninja'?'#23212c':cl==='mage'?'#7a4aaa':cl==='samurai'?'#3d4a7a':drk(robe,.32));
  const female=s.female;
@@ -74,28 +74,40 @@ function drawPerson(s,p,fi,kind){
   R(cx-9,sy+1,2,6,'#1b1824');P(cx-9,sy+1,'#d4a72c');P(cx-9,sy+6,'#d4a72c')}
  if(cl==='ninja'){R(cx-6,toTop+b,12,2,'#b3282d');R(cx-5,toTop+b+3,10,1,drk('#23212c',.1));P(cx-2,toTop+b+5,'#4a4858');P(cx+2,toTop+b+5,'#4a4858')}
  if(cl==='mage'){R(cx-6,toTop+b,3,toH-1,'#6f3fa5');R(cx+3,toTop+b,3,toH-1,'#6f3fa5');R(cx-1,sy+2,2,5,'#efe8d8');P(cx,sy+4,'#b3282d');R(cx+3,sy+2,2,5,'#efe8d8');P(cx+4,sy+4,'#b3282d')}
- // head
- sh(hl,hy,heW,heH,skin);R(hl,hy,1,1,'#0000');R(hr,hy,1,1,'#0000');
- const ey=hy+(sm?5:4);
- P(hl+heW-4,ey,'#2a1a22');P(hl+heW-4,ey+1,'#2a1a22');P(hl+heW-7,ey,'#2a1a22');P(hl+heW-7,ey+1,'#2a1a22');P(hl+heW-4,ey,'#fff');
- R(hl+heW-8,ey+3,2,1,'#e8908a');R(hl+heW-3,ey+3,2,1,'#e8908a');P(hl+heW-5,ey+4,'#a8483a');
- P(hl+1,ey+2,lit(skin,.25));R(hl+1,hy+heH-1,heW-2,1,drk(skin,.16));
- const hair=s.hair,hat=s.hat;
- const cap=()=>{R(hl-1,hy-1,heW+2,4,hair);R(hl-1,hy+3,2,3,hair);R(hr,hy+3,1,2,hair);for(let i=0;i<heW;i+=2)P(hl+i,hy+3,hair);R(hl+1,hy-1,4,1,lit(hair,.4));R(hl+6,hy,2,1,drk(hair,.0))};
- if(female&&hat!=='kasa'&&hat!=='hood'){R(hl-3,hy+2,3,14,hair);R(hl-3,hy+2,1,14,lit(hair,.3))}
+ // head(圓臉、尖下巴、2×2 眼睛、腮紅、瀏海)
+ const H=heH,hsh=(()=>{let q=7;const t=JSON.stringify(s);for(let i=0;i<t.length;i++)q=(q*31+t.charCodeAt(i))>>>0;return q})(),lum=c=>{const a=hx(c);return a[0]*.3+a[1]*.59+a[2]*.11};
+ const ins=j=>j===0?2:j===1?1:j===H-1?3:j===H-2?1:0;
+ for(let j=0;j<H;j++){const k=ins(j);R(hl+k,hy+j,heW-2*k,1,skin)}
+ for(let j=3;j<H-2;j++)P(hl,hy+j,drk(skin,.18));R(hl+3,hy+H-1,heW-6,1,drk(skin,.13));P(hl+1,hy+H-2,drk(skin,.16));P(hr-1,hy+3,lit(skin,.32));P(hr-2,hy+4,lit(skin,.16));
+ R(cx-1,hy+H,3,1,drk(skin,.26));
+ const hair=s.hair,hat=s.hat,old=lum(hair)>150,cute=female||sm;
+ const ey=hy+5,fe=hl+heW-(sm?4:3),re=fe-(sm?5:4),DK='#231520',IR=['#7a4a2a','#6a4028','#3a5a8a','#4a6a4a','#8a5a3a','#5a3a6a'][hsh%6],BL=mix(skin,'#f0708a',cute?.5:.18);
+ const eyes=()=>{for(const ex of[re,fe]){R(ex,ey,2,1,DK);P(ex,ey+1,IR);P(ex+1,ey+1,DK);P(ex,ey,'#ffffff')}
+  if(cute){if(fe+2<=hr)P(fe+2,ey-1,DK);P(re,ey-1,mix(skin,DK,.45));P(fe,ey-1,mix(skin,DK,.45))}else{const bw=old?mix(hair,skin,.35):drk(mix(hair,skin,.2),.15);R(re,ey-2,2,1,bw);R(fe,ey-2,2,1,bw);if(hsh%4===0){P(re-1,ey-1,bw)}}};
+ eyes();
+ P(re-1,ey+2,BL);P(re,ey+2,mix(skin,BL,.5));P(fe+1,ey+2,BL);if(fe+2<=hr)P(fe+2,ey+2,mix(skin,BL,.5));
+ if(female){P(fe-2,ey+3,'#d0465a');P(fe-3,ey+3,mix(skin,'#d0465a',.35))}else if(sm)P(fe-2,ey+3,'#c2584e');else{R(fe-3,ey+3,2,1,mix(skin,'#8a4238',.7));if(old)P(fe+1,ey+3,drk(skin,.26))}
+ const cap=()=>{const h2=lit(hair,old?.5:.42),h1=lit(hair,.2),st=hsh%3;
+  R(hl+1,hy-1,heW-2,1,hair);R(hl,hy,heW,3,hair);R(hl-1,hy+1,1,5,hair);R(hl,hy+3,1,4,hair);
+  if(st===0){R(hl+1,hy+3,heW-2,1,hair);for(let i=2;i<heW-1;i+=2)P(hl+i,hy+4,hair)}
+  else if(st===1){R(hl+1,hy+3,heW-4,1,hair);R(hl+1,hy+4,2,1,hair);P(hr,hy+3,hair);P(hr,hy+4,hair)}
+  else{R(hl+1,hy+3,2,1,hair);R(hr-2,hy+3,3,1,hair);P(hr,hy+4,hair);P(hl+1,hy+4,hair)}
+  R(hl+3,hy,heW-6,1,h2);P(hl+2,hy+1,h1);P(hr-2,hy+1,h1);P(hl+4,hy-1,h1);P(hl-1,hy+4,drk(hair,.25))};
+ if(female&&hat!=='kasa'&&hat!=='hood'){R(hl-3,hy+2,3,sm?10:13,hair);R(hl-2,hy+(sm?12:15),2,1,hair);R(hl-3,hy+3,1,sm?8:11,lit(hair,.3));P(hl-2,hy+5,lit(hair,.45));P(hl-2,hy+6,lit(hair,.45))}
  if(hat==='topknot'){cap();R(hl-3,hy-4,4,4,hair);R(hl-3,hy-4,2,1,lit(hair,.4));R(hl-3,hy,4,1,'#e8e0cc');}
  else if(hat==='kasa'){R(hl-1,hy+1,2,6,hair);for(let i=0;i<6;i++){const w=6+i*4,yy=hy-3+i;R(cx-(w>>1),yy,w,1,i%2?'#d6b86c':'#e4c97e');R(cx-(w>>1),yy,1,1,'#a98a44');R(cx+(w>>1)-1,yy,1,1,'#a98a44')}R(hl+1,hy+2,1,6,'#8a3b2e');R(hr-1,hy+2,1,6,'#8a3b2e')}
  else if(hat==='eboshi'){cap();const hc=s.hatc||'#17141f';R(hl+2,hy-8,6,3,hc);R(hl+1,hy-5,8,5,hc);R(hl+2,hy-8,2,1,lit(hc,.5));R(hl+1,hy-5,8,1,lit(hc,.3));R(hl,hy,heW,1,s.cord||'#6f3fa5')}
- else if(hat==='bald'){R(hl+2,hy+1,2,1,lit(skin,.5));R(hl+1,ey-1,3,1,drk(skin,.35));R(hl+5,ey-1,3,1,drk(skin,.35));if(hair&&hair!=='#1a1418')R(hl,hy+4,1,3,hair)}
+ else if(hat==='bald'){R(hl+2,hy+1,3,1,lit(skin,.5));P(hl+2,hy+2,lit(skin,.3));if(hair&&hair!=='#1a1418')R(hl,hy+4,1,3,hair)}
  else if(hat==='ornament'){cap();R(hl+3,hy-5,5,5,hair);R(hl+3,hy-5,2,1,lit(hair,.4));R(hl+7,hy-6,1,4,'#ffd34d');P(hl+8,hy-6,'#b3282d');R(hl-1,hy+2,2,2,'#b3282d')}
  else if(hat==='bun'){cap();R(hl+2,hy-4,6,4,hair);R(hl+3,hy-5,4,1,hair);R(hl+3,hy-4,2,1,lit(hair,.4));R(hl+8,hy-3,3,1,'#b3282d')}
  else if(hat==='tenugui'){cap();R(hl-1,hy-1,heW+2,3,s.hatc||'#2a4a8a');for(let i=0;i<heW;i+=3)P(hl+i,hy,'#f4f0e8');R(hl-3,hy+1,3,2,s.hatc||'#2a4a8a')}
  else if(hat==='mask'){cap();R(hl-4,hy-2,6,7,'#f4f0e8');R(hl-4,hy-4,2,3,'#f4f0e8');R(hl,hy-4,2,3,'#f4f0e8');P(hl-3,hy,'#b3282d');P(hl,hy,'#b3282d');P(hl-2,hy+3,'#b3282d');R(hl-3,hy+1,1,1,'#17141f');R(hl,hy+1,1,1,'#17141f')}
  else if(hat==='straw'){cap();for(let i=0;i<3;i++){const w=10+i*5;R(cx-(w>>1),hy-3+i,w,1,i%2?'#c8a850':'#e0c068')}R(hl,hy-5,heW,2,'#d8b860')}
  else if(hat==='headband'){cap();R(hl-1,hy+1,heW+2,2,'#f0e8d4');R(hl-4,hy+2,3,1,'#f0e8d4');R(hl-5,hy+3,2,1,'#f0e8d4')}
- else if(hat==='hood'){const hc='#23212c';R(hl-1,hy-2,heW+2,heH+1,hc);R(hl,hy-3,heW,1,hc);R(hl+2,hy-2,4,1,'#4a4858');R(hl+1,ey-1,heW-1,3,skin);R(hl,ey+2,heW,5,hc);R(hl+1,ey+2,heW-3,1,'#4a4858');R(hl-1,hy+heH-1,heW+2,2,'#b3282d');P(hl+heW-4,ey,'#2a1a22');P(hl+heW-4,ey+1,'#2a1a22');P(hl+heW-7,ey,'#2a1a22');P(hl+heW-7,ey+1,'#2a1a22');P(hl+heW-4,ey,'#fff')}
+ else if(hat==='hood'){const hc='#23212c';R(hl-1,hy-2,heW+2,heH+1,hc);R(hl,hy-3,heW,1,hc);R(hl+2,hy-2,4,1,'#4a4858');R(hl+1,ey-1,heW-1,3,skin);R(hl,ey+2,heW,5,hc);R(hl+1,ey+2,heW-3,1,'#4a4858');R(hl-1,hy+heH-1,heW+2,2,'#b3282d');eyes()}
  else if(hat==='helmet'){cap();R(hl-1,hy-3,heW+2,4,'#3a3a4a');R(hl,hy-4,heW,1,'#5a5a6a');R(hl-2,hy+1,2,5,'#8a2a30');R(hr+1,hy+1,2,5,'#8a2a30');ln(cx,hy-4,cx+3,hy-10,'#d4a72c');ln(cx,hy-4,cx-3,hy-10,'#d4a72c')}
- else cap();
+ else{cap();if(female){const oc=['#e8486a','#f0b030','#6ab0e8','#f4f0e8'][hsh%4];R(hl+1,hy+1,2,2,oc);P(hl+1,hy+1,lit(oc,.5));P(hl+2,hy+2,'#ffd34d')}}
+ if(female&&hat!=='kasa'&&hat!=='hood'&&hat!=='mask'&&hsh%2)R(hr,hy+3,1,5,hair);
  if(cl==='samurai'&&!hat.length){}
  if(cl==='samurai'&&hat==='topknot'){R(hl-1,hy+1,heW+2,2,'#efe8d8');R(hl-4,hy+2,3,1,'#efe8d8')}
  if(cl==='mage'&&hat==='eboshi'){R(hl+2,hy-8,6,3,'#17141f');R(hl+1,hy-9,8,1,'#17141f');R(hl+3,hy-9,2,1,'#6f3fa5')}

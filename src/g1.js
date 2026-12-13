@@ -7,8 +7,14 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const mini=$('mini'),mctx=mini.getContext('2d');
 let VW=innerWidth,VH=innerHeight,SC=3,LW=400,LH=240;
-function resize(){VW=innerWidth;VH=innerHeight;SC=(matchMedia('(pointer:coarse)').matches&&Math.min(VW,VH)<700)?Math.max(1.5,Math.min(3,Math.floor(Math.min(VW/280,VH/190)*2)/2)):Math.max(2,Math.min(4,Math.floor(Math.min(VW/400,VH/236))));LW=Math.ceil(VW/SC);LH=Math.ceil(VH/SC);cv.width=LW;cv.height=LH;cv.style.width=LW*SC+'px';cv.style.height=LH*SC+'px';ctx.imageSmoothingEnabled=false}
-addEventListener('resize',resize);resize();
+const RT={on:false,w:innerWidth,h:innerHeight};
+function rtSync(){const de=document.documentElement,touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window,port=innerHeight>innerWidth;let opt=false;try{opt=localStorage.getItem('rotL')==='1'}catch(_){opt=!!RT.opt}
+ RT.on=touch&&port&&(opt||!!RT.opt);de.classList.toggle('rotL',RT.on);de.classList.toggle('portrait',port&&!RT.on);
+ const w=RT.on?innerHeight:innerWidth,h=RT.on?innerWidth:innerHeight;RT.w=w;RT.h=h;const S=de.style;S.setProperty('--vw',w/100+'px');S.setProperty('--vh',h/100+'px');S.setProperty('--rw',w+'px');S.setProperty('--rh',h+'px');S.setProperty('--rx',innerWidth+'px');
+ de.classList.toggle('vshort',h<=460);de.classList.toggle('vtiny',h<=330);de.classList.toggle('w640',w<=640);de.classList.toggle('w520',w<=520)}
+const PT=e=>RT.on?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
+function resize(){rtSync();VW=RT.w;VH=RT.h;SC=(matchMedia('(pointer:coarse)').matches&&Math.min(VW,VH)<700)?Math.max(1.5,Math.min(3,Math.floor(Math.min(VW/280,VH/190)*2)/2)):Math.max(2,Math.min(4,Math.floor(Math.min(VW/400,VH/236))));LW=Math.ceil(VW/SC);LH=Math.ceil(VH/SC);cv.width=LW;cv.height=LH;cv.style.width=LW*SC+'px';cv.style.height=LH*SC+'px';ctx.imageSmoothingEnabled=false}
+addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(innerWidth!==(RT.on?RT.h:RT.w)||innerHeight!==(RT.on?RT.w:RT.h))resize()});resize();
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
@@ -419,7 +425,7 @@ function buildInterior(b){if(b.k==='stairs')return buildUG(b);if(b.k==='dg')retu
 
 /* ---- 畫中世界 v4(公共世界,玩家提供的場景圖,高解析底圖層) ---- */
 const LBS=.75,LBIW=1402,LBIH=1122,LBW=Math.ceil(LBIW*LBS/T),LBH=Math.ceil(LBIH*LBS/T),LBR=(x,y,w,h)=>({x:x*LBS,y:y*LBS,w:w*LBS,h:h*LBS}),
- LBA=LBR(400,365,602,322),LBT=LBR(1030,275,308,540),LBX={x0:600*LBS,x1:800*LBS,y:903*LBS},LBROOF=[524,776,352,86],
+ LBA=LBR(400,302,605,452),LBT=LBR(1030,275,308,540),LBX={x0:600*LBS,x1:800*LBS,y:903*LBS},LBROOF=[524,776,352,86],
  LBD=[[1075,541,3],[1177,541,3],[1292,541,3],[1297,684,3]].map(d=>[d[0]*LBS,d[1]*LBS,d[2]]);
 function buildLobby(){if(INT.lobby)return INT.lobby;const w=LBW,h=LBH,K=LBS,s=mkScene('lobby',w,h,IWOOD,'畫中世界',{id:0},'lobby',false);
  s.spawn={x:700*K,y:765*K};s.deco=[];
@@ -442,7 +448,7 @@ function buildLobby(){if(INT.lobby)return INT.lobby;const w=LBW,h=LBH,K=LBS,s=mk
  for(const sx of[130,170,210,250])seat(sx,726,1,0);seat(118,776,1,0);seat(272,776,-1,0);for(const sx of[120,160,200,240])seat(sx,890,1,0);
  note(700,196,'畫中世界:所有連線中的浪人都會來到這裡。上方是交流區,中央是切磋擂台,右側是訓練區。按 T 可以在公頻說話;靠近坐墊、沙發或長椅可以坐下,茶席旁還能喝茶。');
  note(1178,436,'訓練區:木人樁與沙袋都不會還手,可以盡情試招,也能得到少量經驗。');
- note(1170,806,'切磋規矩:雙方都站上中央擂台才會開打。傷害依招式倍率換算成最大生命的比例,等級高低不影響勝負。倒下不會掉金幣,走下擂台會自動回血。');
+ note(1170,806,'切磋規矩:雙方都站上中央擂台(含上下階梯)才會開打。傷害依招式倍率換算成最大生命的比例,等級高低不影響勝負。倒下不會掉金幣,走下擂台會自動回血。');
  const[c,x]=mk(w*T,h*T);x.fillStyle='#15121a';x.fillRect(0,0,w*T,h*T);Object.defineProperty(s,'bg',{value:c,configurable:true});
  const im=new Image();im.onload=()=>{x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,LBIW*K,LBIH*K);s.hi=im};im.src=LBIMG;
  return s}
