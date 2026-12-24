@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon180.png">
 <title>卅九殘刃</title>
+<meta name="claude:search" content="卅九殘刃是一款江戶時代大坂城背景的像素風動作 RPG,可單人或用世界代碼多人連線。玩家操作復仇的浪人打怪升級、推進主線與支線、刷副本與傳說武器,並可進入公共大廳「畫中世界」交流與 PvP。支援電腦鍵鼠與手機觸控橫向遊玩,類似 2D 俯視角 ARPG。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;700&display=swap">
 <style>
@@ -351,6 +352,120 @@ body.touch #chat{left:50%;transform:translateX(-50%);bottom:auto;top:8px;width:m
 #chatT .cl{background:#07050bb0;padding:1px 6px;margin-top:2px}
 body.touch #chatT{bottom:auto;top:calc(max(10px,env(safe-area-inset-top,0px)) + 150px);width:min(300px,calc(var(--vw)*40))}
 .mb.dot::after,#menuTg.dot::after{content:"";display:inline-block;width:8px;height:8px;background:#ff4a3a;margin-left:6px;box-shadow:0 0 0 2px #000}
+/* ================= 手機 UI v3 ================= */
+body.touch{--sl:max(10px,env(safe-area-inset-left,0px));--sr:max(12px,env(safe-area-inset-right,0px));--st:max(8px,env(safe-area-inset-top,0px));--sb:max(12px,env(safe-area-inset-bottom,0px))}
+/* --- 左上:狀態欄 + 選單鍵 --- */
+html body.touch #hud{left:var(--sl);top:var(--st);width:184px;padding:6px 9px 6px;gap:3px}
+html body.touch #hud .nm{font-size:14px}
+html body.touch #hud small{font-size:11px}
+html body.touch #hud small:nth-of-type(2){display:none}
+html body.touch #hSp{font-size:11px;padding:1px 6px;align-self:flex-start}
+html body.touch #menuTg{left:calc(var(--sl) + 190px);top:var(--st)!important;font-size:13px;padding:8px 10px;min-height:36px;zoom:1}
+#quick{display:none}
+html body.touch #quick{display:flex;gap:6px;position:fixed;left:var(--sl);top:calc(var(--st) + 108px);z-index:6}
+html body.touch #quick .tb{position:static!important;width:42px!important;height:42px!important;font-size:13px;flex:none}
+html body.touch #quick .qk{position:relative!important;display:none;color:#fff}
+html body.touch #quick .qk em{position:absolute;right:3px;bottom:1px;font-style:normal;font-size:10px;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
+html body.touch #mini{pointer-events:auto}
+html body.touch #chatT{left:var(--sl);top:calc(var(--st) + 158px);bottom:auto;width:min(250px,calc(var(--vw)*32));font-size:11px;line-height:1.45}
+html body.touch #chatT .cl:nth-last-child(n+4){display:none}
+/* --- 右上:任務 + 小地圖 --- */
+html body.touch #side{right:var(--sr);top:var(--st);width:196px;gap:5px}
+html body.touch #quest{padding:5px 8px;font-size:12px}
+html body.touch #quest h4{font-size:13px}
+html body.touch #mini{width:132px;height:103px}
+/* --- 右下:戰鬥鍵 --- */
+html body.touch #touch .tb{opacity:.96;font-size:13px}
+html body.touch #touch #tbA{right:var(--sr)!important;bottom:calc(var(--sb) + 4px)!important;width:88px;height:88px;font-size:24px}
+html body.touch #touch #tbD,html body.touch #touch #tbSp{right:calc(var(--sr) + 98px)!important;bottom:var(--sb)!important;width:64px;height:64px;font-size:18px}
+html body.touch #touch #tbC{right:calc(var(--sr) + 97px)!important;bottom:calc(var(--sb) + 72px)!important;width:56px;height:56px;font-size:16px}
+html body.touch #touch #tbF{right:var(--sr)!important;bottom:calc(var(--sb) + 102px)!important;width:48px;height:48px;font-size:12px;opacity:1!important;background:linear-gradient(0deg,#9a5af0 var(--rg,0%),#2a1c44 var(--rg,0%))}
+html body.touch #touch #tbF.full{background:#ffd34d;color:#2a1808;text-shadow:none}
+html body.touch #touch #tbT{right:calc(var(--sr) + 52px)!important;bottom:calc(var(--sb) + 104px)!important;width:42px;height:42px;font-size:14px;opacity:.5}
+html body.touch #touch #tbT.hot{opacity:1;background:#3a6ad0;box-shadow:inset 0 0 0 3px #fff,inset 0 -6px 0 #0004;animation:tbfP .7s infinite alternate}
+html body.touch #rage{display:none!important}
+html body.touch #hot{left:auto;top:auto;transform:none;right:calc(var(--sr) + 170px);bottom:var(--sb);display:grid;grid-template-columns:repeat(2,50px);gap:6px;align-content:end;justify-content:end}
+html body.touch .slot{width:50px;height:50px}
+html body.touch .slot img{width:36px;height:36px;margin:5px}
+html body.touch .slot em{font-size:10px;opacity:.7}
+/* --- 中央:提示、互動、大廳人數 --- */
+html body.touch:not(.uiopen) #toasts{top:calc(var(--st) + 44px);width:min(400px,calc(var(--vw)*100 - 430px));gap:3px}
+html body.touch.lbhi:not(.uiopen) #toasts{top:calc(var(--st) + 44px)}
+html body.touch .toast{font-size:12px;padding:3px 9px;letter-spacing:0;line-height:1.4}
+html body.touch .toast.big{font-size:14px;letter-spacing:.08em;padding:4px 10px}
+html body.touch #toasts .toast:nth-last-child(n+4){display:none}
+html body.touch #prompt{left:calc((var(--vw)*100 - 300px)/2);bottom:calc(var(--sb) + 2px);font-size:13px;padding:7px 14px;pointer-events:auto;z-index:8;max-width:min(300px,calc(var(--vw)*100 - 430px));min-width:120px;white-space:normal;text-align:center;box-shadow:inset 0 0 0 2px var(--gold),3px 3px 0 #000a}
+html body.touch #lbHud{top:calc(var(--st) + 2px);left:calc(50% + 30px);font-size:11px;padding:2px 8px;max-width:calc(var(--vw)*100 - 500px);overflow:hidden;text-overflow:ellipsis}
+/* --- 對話框 --- */
+html body.touch #dlg{bottom:var(--sb);width:min(660px,calc(var(--vw)*100 - 24px));padding:9px 14px 8px;max-height:calc(var(--vh)*72);overflow:auto}
+html body.touch #dlg .dt{font-size:14px;line-height:1.65;min-height:2.8em}
+html body.touch #dlg .dn{font-size:13px;margin-bottom:5px}
+html body.touch #dch button,html body.touch #dch .btn{min-height:38px;font-size:14px}
+/* --- 面板(背包/技能/任務/地圖/坐騎/修行) --- */
+html body.touch #ui{padding:5px max(5px,env(safe-area-inset-right,0px)) 5px max(5px,env(safe-area-inset-left,0px))}
+html body.touch #ui .card{width:100%;height:100%;max-height:none;padding:8px 10px}
+html body.touch #uiTabs{gap:6px;margin-bottom:7px;padding-bottom:7px;scrollbar-width:none}
+html body.touch #uiTabs::-webkit-scrollbar{display:none}
+html body.touch .tab{padding:8px 13px;font-size:13px;min-height:36px;flex:none}
+html body.touch .tab.x{position:sticky;right:0;min-width:40px;background:#6a2020;color:#ffd9c8}
+html body.touch #uiTabs .gold{font-size:13px;white-space:nowrap;padding-left:8px}
+html body.touch .chip{padding:6px 12px;font-size:12px;min-height:32px}
+html body.touch .btn.sm{min-height:32px;padding:5px 12px}
+html body.touch .bagw{display:grid;grid-template-columns:minmax(180px,25%) minmax(0,1fr) minmax(200px,31%);grid-template-rows:auto minmax(0,1fr);gap:8px;height:100%;align-items:stretch}
+html body.touch .bagw>.left{display:contents}
+html body.touch .bagw .eqrow{grid-column:1;grid-row:1;margin:0;gap:4px}
+html body.touch .bagw .eqrow .eq{min-height:58px;min-width:0;font-size:11px}
+html body.touch .bagw .stats{grid-column:1;grid-row:2;grid-template-columns:1fr;margin:0;align-content:start;overflow:auto;font-size:12px;gap:3px}
+html body.touch .bagw .chips{grid-column:2;grid-row:1;margin:0;align-self:start}
+html body.touch .bagw .grid{grid-column:2;grid-row:1/3;margin-top:40px;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));align-content:start;overflow:auto;gap:5px;padding-right:2px}
+html body.touch .bagw .detail{grid-column:3;grid-row:1/3;min-width:0;overflow:auto;font-size:12px;padding:9px}
+html body.touch .skw{flex-wrap:nowrap}
+html body.touch .skw .detail{position:sticky;top:0;min-width:0;flex:1 1 200px;font-size:12px}
+html body.touch .trb>p{flex:1 1 100%;margin:0 0 2px}
+html body.touch .tcard{flex:1 1 240px}
+/* --- 彈出視窗 --- */
+html body.touch .card{max-height:calc(var(--vh)*96)}
+html body.touch #evt .card{max-height:calc(var(--vh)*96);padding:10px 14px}
+html body.touch #evt h3{font-size:16px;margin-bottom:4px}
+html body.touch #evtB{line-height:1.55;font-size:12.5px}
+html body.touch #evtLog{min-height:28px;max-height:54px;margin:5px 0}
+html body.touch #start{padding:6px max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px))}
+html body.touch #start .card{width:min(780px,100%);max-height:100%;overflow:auto;padding:12px 16px;display:grid;grid-template-columns:minmax(150px,26%) minmax(0,1fr);column-gap:18px;align-content:start}
+html body.touch #start .card>h1{grid-column:1;grid-row:1;font-size:clamp(26px,calc(var(--vw)*4.4),40px);margin:12px 0 0;align-self:end;line-height:1.15;letter-spacing:.04em;white-space:nowrap}
+html body.touch #start .card>.sub{grid-column:1;grid-row:2;align-self:start;font-size:10px;letter-spacing:.06em;line-height:1.7;margin-top:6px;word-break:keep-all}
+html body.touch #start .card>#stAuth,html body.touch #start .card>#stSetup{grid-column:2;grid-row:1/3;min-width:0}
+html body.touch #start .card>#smsg,html body.touch #start .card>#keysNote{grid-column:1/3}
+.tk{display:none}body.touch .tk{display:inline}body.touch .kb{display:none}
+html body.touch #start input{min-height:38px;font-size:15px}
+html body.touch #start .btn{min-height:38px}
+html body.touch #start .note{font-size:11px}
+html body.touch .cls{flex:1 1 160px;padding:6px 8px}
+html body.touch .cls canvas{width:40px;height:50px}
+html body.touch .cls b{font-size:15px}
+/* --- 過場與對話時收起操作鍵 --- */
+body.touch.cine #touch,body.touch.cine #hot,body.touch.cine #prompt,body.touch.cine #chatT,body.touch.cine #menuTg,body.touch.talk #touch,body.touch.talk #hot,body.touch.talk #prompt{display:none!important}
+html body.touch #cutK{right:var(--sr);bottom:var(--sb);padding:9px 16px;font-size:14px}
+html body.touch #chat{top:var(--st);width:min(440px,calc(var(--vw)*60));height:min(240px,calc(var(--vh)*66))}
+/* --- 矮畫面(Google / App 內瀏覽器) --- */
+html.vtiny body.touch #hot{zoom:.8;top:auto;bottom:var(--sb);right:calc(var(--sr) + 170px);grid-template-columns:repeat(2,50px);gap:6px}
+html.vtiny body.touch .slot{width:50px;height:50px}
+html.vtiny body.touch #menuTg{zoom:.8;left:calc(var(--sl) + 190px)}
+html.vtiny body.touch #prompt{zoom:.85}
+html.vtiny body.touch #chatT{top:calc(var(--st) + 128px)}
+html.vtiny body.touch #quick{zoom:1}
+/* ---- 武器耐久與交易 ---- */
+#hDur{align-self:flex-start;font-size:11px;padding:1px 6px;border:2px solid var(--line);background:#5a4410;color:#ffe9a8}
+#hDur.bad{background:#7a1c1c;color:#ffd0c8;animation:bl 1s steps(2) infinite}
+.durw{margin:6px 0}.durb{height:8px;background:#0c0a12;border:2px solid var(--line);margin-top:3px}.durb i{display:block;height:100%;background:#5ac86a}
+#trade{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:#0a0810cc;padding:10px}
+#trade .card{width:min(420px,100%);max-height:calc(var(--vh)*94);overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+#trade h3{margin:0;color:var(--gold);letter-spacing:.15em;font-weight:400}
+#trade .trit{display:flex;gap:10px;align-items:center;background:var(--ink2);border:2px solid var(--line);padding:8px}
+#trade .trpl{display:flex;flex-wrap:wrap;gap:6px}
+#trade .lbl{font-size:12px;color:var(--dim)}
+#trade input{font:inherit;font-size:16px;padding:8px 10px;background:#0c0a12;color:var(--paper);border:2px solid var(--line);width:100%;box-sizing:border-box}
+#trade .row{display:flex;gap:8px;flex-wrap:wrap}
+#trade p{margin:0;line-height:1.6}
 </style>
 
 <div id="rot"><div class="ph"></div><div>請將手機橫放遊玩</div><button id="rotGo">畫面轉成橫向,直接開始</button><button id="rotFs">全螢幕並鎖定橫向</button><div class="rh">如果畫面不會跟著手機旋轉(開了旋轉鎖定,或是從 LINE、Google 等 App 內開啟),按「畫面轉成橫向」後把手機橫著拿就能玩。</div></div>
@@ -361,7 +476,7 @@ body.touch #chatT{bottom:auto;top:calc(max(10px,env(safe-area-inset-top,0px)) + 
   <div class="bar" id="xpb"><i></i></div>
   <small><span id="hHp"></span><span id="hGold"></span></small>
   <small><span id="hZone">大坂城下</span></small>
-  <span id="hSp">技能點</span>
+  <span id="hDur" style="display:none"></span><span id="hSp">技能點</span>
 </div>
 <button id="menuTg" class="mb" hidden>☰ 選單</button><div id="menu" hidden><button class="mb" id="menuBag" data-k="B">背包</button><button class="mb" id="menuSkill" data-k="K">技能</button><button class="mb" id="menuQuest" data-k="Q">任務</button><button class="mb" id="menuMap" data-k="M">地圖</button><button class="mb" id="menuTrain" data-k="U">修行</button><button class="mb" id="menuCode">代碼</button><button class="mb" id="ride">坐騎</button><button class="mb" id="menuSave">存檔</button><button class="mb" id="menuOut">離開</button></div>
 <div id="code" class="panel"><span>世界代碼</span><b id="codeTxt">------</b><button class="btn alt sm" id="copyBtn">複製</button><span id="peerN">1 人</span></div>
@@ -404,6 +519,6 @@ body.touch #chatT{bottom:auto;top:calc(max(10px,env(safe-area-inset-top,0px)) + 
       <div class="note" id="cloud"></div>
     </div>
     <div id="smsg"></div>
-    <div class="note">移動 WASD/方向鍵 ・ 攻擊 J/滑鼠左鍵(按住連擊) ・ 技能 空白、1–5 ・ 互動 E ・ 背包 B ・ 技能樹 K ・ 上下馬 R ・ 任務 Q ・ 地圖 M。手機有虛擬搖桿與技能鍵。<br>朋友要開啟同一個頁面連結才能加入(請在分享設定給予可互動權限)。</div>
+    <div class="note" id="keysNote"><span class="kb">移動 WASD/方向鍵 ・ 攻擊 J/滑鼠左鍵(按住連擊) ・ 技能 空白、1–5 ・ 互動 E ・ 背包 B ・ 技能樹 K ・ 上下馬 R ・ 任務 Q ・ 地圖 M。手機有虛擬搖桿與技能鍵。<br></span><span class="tk">在螢幕左半邊拖曳移動,右下按鍵攻擊、閃避與放技能;左上「☰ 選單」開背包與任務。<br></span>朋友要開啟同一個頁面連結才能加入(請在分享設定給予可互動權限)。</div>
   </div>
 </div>

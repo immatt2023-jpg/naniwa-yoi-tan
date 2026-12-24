@@ -163,10 +163,10 @@ function wfxAtk(cm,px,py,a,r,fin,tw){{const tt=Math.min(16,(tw===undefined?me.eq
  if(t===6){vRays(px+ca*50,py+sa*50,r*.9,p,.3,10);for(let i=0;i<8;i++)parts.push({x:px+ca*(20+i*12),y:py+sa*(20+i*12),vx:Math.cos(a+rnd(-1,1))*90,vy:Math.sin(a+rnd(-1,1))*90,t:.5,m:.5,c:pick(p),g:0,s:2});return}
  if(t===7){for(let i=0;i<14;i++){const aa=Math.random()*6.28;parts.push({x:px+Math.cos(aa)*r*.7,y:py+Math.sin(aa)*r*.5,vx:0,vy:-rnd(40,90),t:.8,m:.8,c:pick(p),g:-20,s:2})}}}
 function wForceCrit(o){if((me.eq.w|0)===14&&o&&o.fin){me.tcF=1;return true}if((me.eq.w|0)===0&&(me.tc|0)>=5){me.tc=0;me.tcF=1;return true}return false}
-function wTraitMul(e,crit){const t=me.eq.w|0,B=ET[e.t].boss;let m=1;
+function wTraitMul(e,crit){if(wBroken())return 1;const t=me.eq.w|0,B=ET[e.t].boss;let m=1;
  if(t===0&&crit&&me.tcF){m*=1.5;me.tcF=0}
  if(t===14)m*=1.25;if(t===15){m*=1.25;if(me.hp<me.mhp*.5)m*=1.3}if(t===16){m*=1.25;if(e.slow>0)m*=1.15}if(t===2&&e.slow>0)m*=1.2;if(t===4&&B)m*=1.25;if(t===9&&me.hp<me.mhp*.5)m*=1.4;return m}
-function wfxHit(e,o,d){const t=Math.min(16,me.eq.w|0),r=Math.random();o=Object.assign({},o);o.hc=o.hc||WFXT[t].pal;const A=atkNow(),pal=WFXT[t].pal,ex=e.x,ey=e.y-e.r*.8;
+function wfxHit(e,o,d){if(wBroken())return Object.assign({},o);const t=Math.min(16,me.eq.w|0),r=Math.random();o=Object.assign({},o);o.hc=o.hc||WFXT[t].pal;const A=atkNow(),pal=WFXT[t].pal,ex=e.x,ey=e.y-e.r*.8;
  me.tc=(me.tc|0)+1;d=d|0;const a0=Math.atan2(e.y-me.y,e.x-me.x),SU=(['','_P','_B','_R','','_P','','','_P','_R','','_B','_P','_B','','','_B'][t]||''),tf=(n,x,y,a,w,tt)=>spFx('ts'+n+(n===0||n===1||n===2||n===8||n===10?'':SU),x,y,a,w,tt);
  const heal=f=>{if(!me.dead)me.hp=Math.min(me.mhp,me.hp+Math.max(1,d*f))};
  const extra=(m,dl)=>lateDo(dl,()=>{if(e.dead||enchHit.busy)return;enchHit.busy=1;hitE(e,m,{hc:pal,noRage:1});enchHit.busy=0});

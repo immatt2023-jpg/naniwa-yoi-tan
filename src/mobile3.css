@@ -1,0 +1,81 @@
+/* ================= 手機 UI v3 ================= */
+body.touch{--sl:max(10px,env(safe-area-inset-left,0px));--sr:max(12px,env(safe-area-inset-right,0px));--st:max(8px,env(safe-area-inset-top,0px));--sb:max(12px,env(safe-area-inset-bottom,0px))}
+/* --- 左上:狀態欄 + 選單鍵 --- */
+html body.touch #hud{left:var(--sl);top:var(--st);width:184px;padding:6px 9px 6px;gap:3px}
+html body.touch #hud .nm{font-size:14px}
+html body.touch #hud small{font-size:11px}
+html body.touch #hud small:nth-of-type(2){display:none}
+html body.touch #hSp{font-size:11px;padding:1px 6px;align-self:flex-start}
+html body.touch #menuTg{left:calc(var(--sl) + 190px);top:var(--st)!important;font-size:13px;padding:8px 10px;min-height:36px;zoom:1}
+html body.touch #touch #tbR{left:var(--sl)!important;right:auto!important;top:calc(var(--st) + 108px);bottom:auto!important;width:44px;height:44px;font-size:13px}
+html body.touch #chatT{left:calc(var(--sl) + 52px);top:calc(var(--st) + 110px);bottom:auto;width:min(250px,calc(var(--vw)*32));font-size:11px;line-height:1.45}
+html body.touch #chatT .cl:nth-last-child(n+4){display:none}
+/* --- 右上:任務 + 小地圖 --- */
+html body.touch #side{right:var(--sr);top:var(--st);width:196px;gap:5px}
+html body.touch #quest{padding:5px 8px;font-size:12px}
+html body.touch #quest h4{font-size:13px}
+html body.touch #mini{width:132px;height:103px}
+/* --- 右下:戰鬥鍵 --- */
+html body.touch #touch .tb{opacity:.96;font-size:13px}
+html body.touch #touch #tbA{right:var(--sr)!important;bottom:calc(var(--sb) + 4px)!important;width:88px;height:88px;font-size:24px}
+html body.touch #touch #tbD,html body.touch #touch #tbSp{right:calc(var(--sr) + 98px)!important;bottom:var(--sb)!important;width:64px;height:64px;font-size:18px}
+html body.touch #touch #tbC{right:calc(var(--sr) + 97px)!important;bottom:calc(var(--sb) + 72px)!important;width:56px;height:56px;font-size:16px}
+html body.touch #touch #tbF{right:var(--sr)!important;bottom:calc(var(--sb) + 102px)!important;width:48px;height:48px;font-size:12px;opacity:1!important;background:linear-gradient(0deg,#9a5af0 var(--rg,0%),#2a1c44 var(--rg,0%))}
+html body.touch #touch #tbF.full{background:#ffd34d;color:#2a1808;text-shadow:none}
+html body.touch #touch #tbT{right:calc(var(--sr) + 52px)!important;bottom:calc(var(--sb) + 104px)!important;width:42px;height:42px;font-size:14px;opacity:.5}
+html body.touch #touch #tbT.hot{opacity:1;background:#3a6ad0;box-shadow:inset 0 0 0 3px #fff,inset 0 -6px 0 #0004;animation:tbfP .7s infinite alternate}
+html body.touch #rage{display:none!important}
+html body.touch #hot{left:auto;top:auto;transform:none;right:calc(var(--sr) + 170px);bottom:var(--sb);display:grid;grid-template-columns:repeat(2,50px);gap:6px;align-content:end;justify-content:end}
+html body.touch .slot{width:50px;height:50px}
+html body.touch .slot img{width:36px;height:36px;margin:5px}
+html body.touch .slot em{font-size:10px;opacity:.7}
+/* --- 中央:提示、互動、大廳人數 --- */
+html body.touch:not(.uiopen) #toasts{top:calc(var(--st) + 2px);width:min(380px,calc(var(--vw)*100 - 470px));gap:3px}
+html body.touch.lbhi:not(.uiopen) #toasts{top:calc(var(--st) + 28px)}
+html body.touch .toast{font-size:12px;padding:3px 9px;letter-spacing:0;line-height:1.4}
+html body.touch .toast.big{font-size:14px;letter-spacing:.08em;padding:4px 10px}
+html body.touch #toasts .toast:nth-last-child(n+4){display:none}
+html body.touch #prompt{bottom:calc(var(--sb) + 2px);font-size:13px;padding:7px 14px;pointer-events:auto;z-index:8;max-width:calc(var(--vw)*100 - 560px);min-width:120px;white-space:normal;text-align:center;box-shadow:inset 0 0 0 2px var(--gold),3px 3px 0 #000a}
+html body.touch #lbHud{top:calc(var(--st) + 2px);font-size:11px;padding:2px 8px}
+/* --- 對話框 --- */
+html body.touch #dlg{bottom:var(--sb);width:min(660px,calc(var(--vw)*100 - 24px));padding:9px 14px 8px;max-height:calc(var(--vh)*72);overflow:auto}
+html body.touch #dlg .dt{font-size:14px;line-height:1.65;min-height:2.8em}
+html body.touch #dlg .dn{font-size:13px;margin-bottom:5px}
+html body.touch #dch button,html body.touch #dch .btn{min-height:38px;font-size:14px}
+/* --- 面板(背包/技能/任務/地圖/坐騎/修行) --- */
+html body.touch #ui{padding:5px max(5px,env(safe-area-inset-right,0px)) 5px max(5px,env(safe-area-inset-left,0px))}
+html body.touch #ui .card{width:100%;height:100%;max-height:none;padding:8px 10px}
+html body.touch #uiTabs{gap:6px;margin-bottom:7px;padding-bottom:7px;scrollbar-width:none}
+html body.touch #uiTabs::-webkit-scrollbar{display:none}
+html body.touch .tab{padding:8px 13px;font-size:13px;min-height:36px;flex:none}
+html body.touch .tab.x{position:sticky;right:0;min-width:40px;background:#6a2020;color:#ffd9c8}
+html body.touch #uiTabs .gold{font-size:13px;white-space:nowrap;padding-left:8px}
+html body.touch .chip{padding:6px 12px;font-size:12px;min-height:32px}
+html body.touch .btn.sm{min-height:32px;padding:5px 12px}
+html body.touch .bagw{display:grid;grid-template-columns:minmax(180px,25%) minmax(0,1fr) minmax(200px,31%);grid-template-rows:auto minmax(0,1fr);gap:8px;height:100%;align-items:stretch}
+html body.touch .bagw>.left{display:contents}
+html body.touch .bagw .eqrow{grid-column:1;grid-row:1;margin:0;gap:4px}
+html body.touch .bagw .eqrow .eq{min-height:58px;min-width:0;font-size:11px}
+html body.touch .bagw .stats{grid-column:1;grid-row:2;grid-template-columns:1fr;margin:0;align-content:start;overflow:auto;font-size:12px;gap:3px}
+html body.touch .bagw .chips{grid-column:2;grid-row:1;margin:0;align-self:end}
+html body.touch .bagw .grid{grid-column:2;grid-row:2;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));align-content:start;overflow:auto;gap:5px;padding-right:2px}
+html body.touch .bagw .detail{grid-column:3;grid-row:1/3;min-width:0;overflow:auto;font-size:12px;padding:9px}
+html body.touch .skw{flex-wrap:nowrap}
+html body.touch .skw .detail{position:sticky;top:0;min-width:0;flex:1 1 200px;font-size:12px}
+html body.touch .trb>p{flex:1 1 100%;margin:0 0 2px}
+html body.touch .tcard{flex:1 1 240px}
+/* --- 彈出視窗 --- */
+html body.touch .card{max-height:calc(var(--vh)*96)}
+html body.touch #evt .card{max-height:calc(var(--vh)*96);padding:10px 14px}
+html body.touch #evt h3{font-size:16px;margin-bottom:4px}
+html body.touch #evtB{line-height:1.55;font-size:12.5px}
+html body.touch #evtLog{min-height:28px;max-height:54px;margin:5px 0}
+html body.touch #start .card{max-height:calc(var(--vh)*96);overflow:auto;padding:12px 16px}
+html body.touch #chat{top:var(--st);width:min(440px,calc(var(--vw)*60));height:min(240px,calc(var(--vh)*66))}
+/* --- 矮畫面(Google / App 內瀏覽器) --- */
+html.vtiny body.touch #hot{zoom:.8;top:auto;bottom:var(--sb);right:calc(var(--sr) + 170px);grid-template-columns:repeat(2,50px);gap:6px}
+html.vtiny body.touch .slot{width:50px;height:50px}
+html.vtiny body.touch #menuTg{zoom:.8;left:calc(var(--sl) + 190px)}
+html.vtiny body.touch #prompt{zoom:.85}
+html.vtiny body.touch #chatT{top:calc(var(--st) + 90px)}
+html.vtiny body.touch #touch #tbR{top:calc(var(--st) + 108px)}

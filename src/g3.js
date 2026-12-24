@@ -12,14 +12,14 @@ const vis=()=>enemies.filter(e=>e.sc===me.sc);
 const TB={t:3,idle:0,cool:0},UB={t:2,idle:0,cool:0};
 const dirty=()=>{gs.dirty=true};
 const need=lv=>40+lv*28;
-const LVMAX=60;
+const LVMAX=60;const LVCAP=()=>Math.min(LVMAX,20+5*Math.max(me.wl|0,(me.flags&&me.flags.wlTop)|0));
 function recalc(){const C=CLS[me.cls],m={};
  for(const n of TREE[me.cls]){const r=me.learned[n.id]|0;if(r&&n.mod)for(const k in n.mod)m[k]=(m[k]||0)+n.mod[k]*r}
  const pt=PET[me.eq.p];if(pt)for(const k in pt.m)m[k]=(m[k]||0)+pt.m[k];
  const mt=MOUNT[me.eq.m];if(mt&&mt.m)for(const k in mt.m)m[k]=(m[k]||0)+mt.m[k];
  const gr=GEAR[me.eq.h];if(gr)for(const k in gr.m)m[k]=(m[k]||0)+gr.m[k];
  for(const id of RELIC_IDS)if(me.bag[id])for(const k in RELIC[id].m)m[k]=(m[k]||0)+RELIC[id].m[k];
- trainMods(m);st.mods=m;st.atk=(C.atk+(me.lv-1)*C.atkP+WATK[me.eq.w|0])*(1+(m.dmg||0));
+ trainMods(m);st.mods=m;st.atk=(C.atk+(me.lv-1)*C.atkP+WATK[me.eq.w|0]*(wBroken()?.5:1))*(1+(m.dmg||0));
  st.mhp=Math.round(C.hp+(me.lv-1)*C.hpP+(m.hp||0));st.def=C.def+(me.lv-1)*C.defP+(m.def||0);st.spd=C.spd*(1+(m.spd||0));
  st.crit=.06+(m.crit||0);st.rate=C.rate/(1+(m.rate||0));st.cdr=Math.min(.5,m.cdr||0);st.life=m.life||0;st.gold=m.gold||0;st.xp=m.xp||0;st.regen=m.regen||0;
  me.mhp=st.mhp;me.hp=Math.min(me.hp,me.mhp)}
@@ -82,10 +82,10 @@ function buy(id){const it=ITEM[id];if(!it)return;UI.msg='';if(id==='gem_rev'&&(m
  dirty();if(window.__ui)window.__ui.refresh()}
 
 /* ================= 升級 / 技能樹 ================= */
-function giftHorse(){if(me.lv>=5&&me.flags&&!me.flags.gotHorse&&gs.mode==='play'){me.flags.gotHorse=1;if(!has('mt_horse')){addItem('mt_horse');if(!me.eq.m){me.eq.m='horse';recalc()}toast('獲贈坐騎「駿馬」!按 R 上馬,按住 Shift 閃避(騎乘時衝刺) · F 祖靈 · U 修行',true);dirty()}}}
+function giftHorse(){if(me.lv>=5&&me.flags&&!me.flags.gotHorse&&gs.mode==='play'){me.flags.gotHorse=1;if(!has('mt_horse')){addItem('mt_horse');if(!me.eq.m){me.eq.m='horse';recalc()}toast(document.body.classList.contains('touch')?'獲贈坐騎「駿馬」!點左側「騎」上馬,騎乘時「閃」會變成衝刺':'獲贈坐騎「駿馬」!按 R 上馬,按住 Shift 閃避(騎乘時衝刺) · F 祖靈 · U 修行',true);dirty()}}}
 function gain(n,raw){let v=raw?n:n*(1+st.xp)*(me.buff.xp>0?2:1);me.xp+=Math.round(v);let up=0;
- while(me.xp>=need(me.lv)&&me.lv<LVMAX){me.xp-=need(me.lv);me.lv++;me.sp++;up++}
- if(me.lv>=LVMAX)me.xp=Math.min(me.xp,need(me.lv)-1);
+ const cap=LVCAP();while(me.xp>=need(me.lv)&&me.lv<cap){me.xp-=need(me.lv);me.lv++;me.sp++;up++}
+ if(me.lv>=cap){me.xp=Math.min(me.xp,need(me.lv)-1);if(cap<LVMAX&&v>0&&time-(gs.capT||-99)>45){gs.capT=time;toast('已達等級上限 Lv.'+cap+':提升世界等級可再突破 5 級(選單 → 世界)')}}
  if(up){snd('level');recalc();me.hp=me.mhp;vRays(me.x,me.y,160,PALX.gold,.9,20);vShock(me.x,me.y,140,PALX.gold,.6);for(let i=1;i<4;i++)lateDo(i*.18,()=>vRing(me.x,me.y,60+i*50,PALX.gold,.5));gs.flash=Math.max(gs.flash,.25);shake(5);toast('Lv.'+me.lv+' 升級!血量・攻擊・防禦提升,獲得技能點 +'+up,true);vPillar(me.x,me.y,PALX.gold,1);vRing(me.x,me.y,120,PALX.gold,.7);burst(me.x,me.y-12,['#ffd34d','#fff6c0'],26,140,-40);dirty()}}
 function nodeOf(id){return TREE[me.cls].find(n=>n.id===id)}
 function canLearn(n){const r=me.learned[n.id]|0;if(r>=n.max)return'滿級';if(n.req&&!(me.learned[n.req]|0))return'需先學會前置技能';if(me.sp<n.cost)return'技能點不足';return''}
@@ -122,7 +122,7 @@ function skPt(maxd){const a=skAng();if(MOUSE.on){const[wx,wy]=mouseW(),d=Math.mi
 function aimAngle(){const ax=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyV.x,ay=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyV.y;
  if(Math.hypot(ax,ay)>.25)return Math.atan2(ay,ax);const t=near(me.x,me.y,320);return t?Math.atan2(t.y-me.y,t.x-me.x):(me.face>0?0:Math.PI)}
 function wpal(){return wfx().pal}
-function swing(){const sd=Math.max(.24,Math.min(.4,(st.rate/(me.buff.rate>0?1.3:1))*.85));me.atkT=sd;me.atkM=sd;me.atkN=(me.atkN|0)+1;scareNpcs(150)}
+function swing(){const sd=Math.max(.24,Math.min(.4,(st.rate/(me.buff.rate>0?1.3:1))*.85));me.atkT=sd;me.atkM=sd;me.atkN=(me.atkN|0)+1;scareNpcs(150);wearW(DUR.swing)}
 /* ================= 點按攻擊 / 蓄力攻擊 ================= */
 const CHG={down:0,t:0};const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(_){}};
 function atkPress(){if(gs.mode!=='play'||me.dead)return;CHG.down=1;CHG.t=0;me.atkQ=.4}
@@ -133,6 +133,54 @@ function chargeStep(dt){me.atkQ=Math.max(0,(me.atkQ||0)-dt);if(!CHG.down)return;
  if(p<.4&&me.chg>=.4){snd('shine');vRing(me.x,me.y-10,34,PALX.gold,.3);vib(12)}
  if(p<1&&me.chg>=1){snd('holy');vRing(me.x,me.y-10,54,PALX.fire,.4);float(me.x,me.y-58,'蓄力 MAX','#ffd34d',true);shake(3);vib(28)}
  if(Math.random()<dt*(18+lv*16)){const a=Math.random()*6.283,r=30+Math.random()*26;parts.push({x:me.x+Math.cos(a)*r,y:me.y-12+Math.sin(a)*r*.7,vx:-Math.cos(a)*r*2.6,vy:-Math.sin(a)*r*1.8,t:.36,m:.36,c:lv===2?(Math.random()<.5?'#ff5a3a':'#ffd34d'):lv===1?'#ffd34d':'#ffffff',g:0,s:lv===2?2:1})}}
+/* ================= 武器耐久 ================= */
+const DUR={max:100,swing:.025,charge:.1,death:4};
+function durFree(id){const it=ITEM[id];return !it||!it.w||!it.p||it.p>=100000}
+function durOf(id){if(durFree(id))return null;const D=me.flags&&me.flags.dur;const v=D&&D[id];return typeof v==='number'?Math.max(0,Math.min(DUR.max,v)):DUR.max}
+function durSet(id,v){if(durFree(id))return;me.flags=me.flags||{};const D=me.flags.dur=me.flags.dur||{};v=Math.max(0,Math.min(DUR.max,v));if(v>=DUR.max)delete D[id];else D[id]=Math.round(v*1000)/1000}
+const wEqId=()=>'w_'+me.cls+'_'+(me.eq.w|0);
+function wBroken(){const d=durOf(wEqId());return d!==null&&d<=0}
+function wearW(n){const id=wEqId(),d=durOf(id);if(d===null||d<=0)return;const v=Math.max(0,d-n);durSet(id,v);
+ if(v<=0){recalc();toast('「'+ITEM[id].n+'」已經損壞:攻擊加成減半、特性失效,請找鍛冶屋修理',true);snd('heavy');dirty()}
+ else if(d>20&&v<=20){toast('「'+ITEM[id].n+'」耐久只剩 20%,記得找鍛冶屋修理');dirty()}
+ else if(d>50&&v<=50)dirty()}
+function repairCost(id){const d=durOf(id);if(d===null||d>=DUR.max)return 0;return Math.max(10,Math.ceil((DUR.max-d)/DUR.max*Math.max(300,ITEM[id].p*.08)))}
+function repairList(){const L=[];for(const id in me.bag){if(ITEM[id]&&ITEM[id].w&&repairCost(id)>0)L.push(id)}const e=wEqId();if(ITEM[e]&&!L.includes(e)&&repairCost(e)>0)L.push(e);return L}
+/* ================= 玩家武器交易 ================= */
+const TR={out:null,pay:null,inq:[],seq:1};
+function trPeers(){const L=[];if(me.sc==='lobby'){if(typeof LB!=='undefined')for(const o of LB.rem.values())L.push({id:o.peer,n:o.n||'旅人',ch:'pub'})}else if(nr){for(const[k,r]of remotes)L.push({id:k,n:r.n||'旅人',ch:'nr'})}return L}
+function trEmit(ch,o){try{const r=ch==='pub'?PUB.r:nr;if(!r)return false;const q=r.emit('fx',o);if(q&&q.catch)q.catch(()=>{});return true}catch(_){return false}}
+function trMyId(ch){try{if(ch==='pub')return LB.me;const p=nr&&nr.peers().find(p=>p.isMe&&p.sameTab);return p?p.peer:null}catch(_){return null}}
+function trCanSell(id){const it=ITEM[id];if(!it||!it.w||!has(id))return'沒有這把武器';if(isEquipped(id)&&(me.bag[id]|0)<2)return'請先卸下再交易';return''}
+function trClose(){const m=$('trade');if(m)m.remove()}
+function trModal(title){trClose();const w=el('div');w.id='trade';const c=el('div','card');c.appendChild(el('h3','',title));w.appendChild(c);document.body.appendChild(w);w.addEventListener('pointerdown',e=>e.stopPropagation());return c}
+function trItemRow(id,du){const r=el('div','trit');r.appendChild(imgEl(itemIcon(id),'px big'));const h=el('div');h.appendChild(el('b','rar'+rarOf(id),ITEM[id].n));h.appendChild(el('div','sm','+'+WATK[ITEM[id].w[1]]+' 攻擊 ・ '+(durFree(id)?'無耐久限制':'耐久 '+Math.ceil(du==null?durOf(id):du)+'/'+DUR.max)));r.appendChild(h);return r}
+function openTrade(id){const why=trCanSell(id),c=trModal('武器交易');c.appendChild(trItemRow(id));
+ const P=trPeers();if(why||!P.length||TR.out){c.appendChild(el('p','sm warn',why||(TR.out?'上一筆交易還在等對方回覆。':'現在沒有可以交易的玩家。請到「畫中世界」或多人世界,和其他玩家在同一個世界裡才能交易。')));const x=el('button','btn alt','關閉');x.onclick=trClose;c.appendChild(x);return}
+ c.appendChild(el('div','lbl','交易對象'));const sel=el('div','trpl');let pick=P[0];P.slice(0,12).forEach((p,i)=>{const b=el('button','chip'+(i===0?' on':''),p.n);b.onclick=()=>{pick=p;for(const k of sel.children)k.classList.remove('on');b.classList.add('on')};sel.appendChild(b)});c.appendChild(sel);
+ c.appendChild(el('div','lbl','價格(金幣,0 = 贈送)'));const inp=el('input');inp.type='number';inp.id='trPrice';inp.min='0';inp.max='9999999';inp.step='100';inp.value=String(Math.round((ITEM[id].p||50000)*.5));inp.inputMode='numeric';c.appendChild(inp);
+ c.appendChild(el('p','sm','對方同意後,武器會從你的背包移到對方背包,金幣同時入帳。附魔等級不會跟著武器轉移。'));
+ const row=el('div','row'),ok=el('button','btn','送出交易'),x=el('button','btn alt','取消');
+ ok.onclick=()=>{const price=Math.max(0,Math.min(9999999,Math.floor(+inp.value||0)));if(trCanSell(id)){toast(trCanSell(id));return}const oid=Date.now().toString(36)+(TR.seq++);if(!trEmit(pick.ch,{tr:1,to:pick.id,oid,it:id,du:durOf(id),price,n:String(me.name||'').slice(0,10)})){toast('連線中斷,無法交易');return}TR.out={oid,it:id,to:pick.id,price,ch:pick.ch,t:time,n:pick.n};trClose();toast('已向 '+pick.n+' 提出交易,等待回覆……')};
+ x.onclick=trClose;row.appendChild(ok);row.appendChild(x);c.appendChild(row)}
+function trShowIn(){if($('trade')||!TR.inq.length)return;const o=TR.inq[0],c=trModal('交易邀請');c.appendChild(trItemRow(o.it,o.du));
+ const p=el('p','');p.appendChild(el('b','',o.n));p.appendChild(document.createTextNode(o.price>0?' 想以 '+o.price+' G 把這把武器賣給你。':' 想把這把武器送給你。'));c.appendChild(p);
+ c.appendChild(el('p','sm','你的金幣:'+Math.floor(me.gold)+' G'+(me.gold<o.price?'(不足)':'')+(ITEM[o.it].w[0]!==me.cls?' ・ 注意:這是其他職業的武器,你無法裝備。':'')));
+ const row=el('div','row'),ok=el('button','btn',o.price>0?'買下('+o.price+' G)':'收下'),x=el('button','btn alt','拒絕');ok.disabled=me.gold<o.price;
+ const done=()=>{TR.inq.shift();trClose();trShowIn()};
+ ok.onclick=()=>{if(me.gold<o.price||TR.pay)return;me.gold-=o.price;TR.pay={oid:o.oid,it:o.it,du:o.du,price:o.price,from:o.from,ch:o.ch,t:time,n:o.n};trEmit(o.ch,{tr:2,to:o.from,oid:o.oid,ok:1});dirty();done()};
+ x.onclick=()=>{trEmit(o.ch,{tr:2,to:o.from,oid:o.oid,ok:0});done()};row.appendChild(ok);row.appendChild(x);c.appendChild(row)}
+function tradeRx(d,m,ch){if(!m||(m.isMe&&m.sameTab)||typeof d.oid!=='string'||d.oid.length>24)return;const my=trMyId(ch);if(!my||d.to!==my)return;const from=m.peer;
+ if(d.tr===1){const it=ITEM[d.it];if(typeof d.it!=='string'||!/^w_[a-z]+_\d+$/.test(d.it)||!it||!it.w)return;const price=Math.floor(+d.price);if(!(price>=0&&price<=9999999))return;if(TR.inq.length>=3||gs.mode==='title'){trEmit(ch,{tr:2,to:from,oid:d.oid,ok:0});return}
+  const nm=(typeof chatFilter==='function'?chatFilter(String(d.n||'旅人').replace(/\s+/g,' ').slice(0,10)).t:'旅人')||'旅人';TR.inq.push({oid:d.oid,it:d.it,du:typeof d.du==='number'?Math.max(0,Math.min(DUR.max,d.du)):null,price,from,ch,n:nm,t:time});snd('chime');trShowIn();return}
+ if(d.tr===2){const o=TR.out;if(!o||o.oid!==d.oid||o.to!==from)return;TR.out=null;if(!d.ok){toast(o.n+' 拒絕了交易');return}
+  if(trCanSell(o.it)){trEmit(ch,{tr:3,to:from,oid:o.oid,ok:0});toast('交易失敗:'+trCanSell(o.it));return}
+  const du=durOf(o.it);takeItem(o.it,1);if(!has(o.it)&&me.flags&&me.flags.dur)delete me.flags.dur[o.it];me.gold+=o.price;trEmit(ch,{tr:3,to:from,oid:o.oid,ok:1,du});AU.play('fanfare');toast('交易完成:「'+ITEM[o.it].n+'」已交給 '+o.n+(o.price?',獲得 '+o.price+' G':''),true);dirty();if(typeof saveNow==='function')saveNow();if(gs.mode==='ui')renderUI();return}
+ if(d.tr===3){const p=TR.pay;if(!p||p.oid!==d.oid||p.from!==from)return;TR.pay=null;if(!d.ok){me.gold+=p.price;toast('交易取消,金幣已退回');dirty();return}
+  const had=has(p.it);addItem(p.it,1);if(!had&&p.du!=null)durSet(p.it,p.du);AU.play('fanfare');toast('交易完成:獲得「'+ITEM[p.it].n+'」!(已放入背包)',true);dirty();if(typeof saveNow==='function')saveNow();if(gs.mode==='ui')renderUI()}}
+function tradeStep(){if(TR.out&&time-TR.out.t>40){toast(TR.out.n+' 沒有回應,交易已取消');TR.out=null}
+ if(TR.pay&&time-TR.pay.t>15){me.gold+=TR.pay.price;TR.pay=null;toast('交易逾時,金幣已退回');dirty()}
+ if(TR.inq.length&&time-TR.inq[0].t>35){TR.inq.shift();trClose();trShowIn()}}
 /* ---- 各武器專屬蓄力技 ---- */
 const CHGW={samurai:[
  {n:['蓄力斬','蓄力・極斬'],d:'前方扇形重斬',f:C=>{const rg=C.big?190:140;C.cone(rg,C.big?1.75:1.25,C.big?5.2:2.8);C.sp('ts13',rg*.45,C.big?330:230,.42);C.sp('ts11',30,C.big?200:140,.3);xcut(C.px+C.ca*rg*.5,C.py+C.sa*rg*.4,C.big?PALX.fire:PALX.gold);vRing(C.px+C.ca*40,C.py+C.sa*30,C.big?120:80,C.big?PALX.fire:PALX.gold,.4);burst(C.px+C.ca*50,C.py+C.sa*40,['#fff','#ffd34d'],C.big?40:22,C.big?300:220,-20)}},
@@ -167,7 +215,7 @@ mage:[
  {n:['日輪','日輪・墜'],d:'在目標位置降下烈日',lu:-.3,f:C=>{const e=near(me.x,me.y,340),x=e?e.x:me.x+C.ca*150,y=e?e.y:me.y+C.sa*120,r=C.big?170:120;vRing(x,y,r,PALX.fire,.35);spFx('n_flareW',x,y-120,0,120,.35);lateDo(.32,()=>{C.circ(x,y,r,C.big?7:4,{burn:{d:Math.max(3,atkNow()*.14),t:4},stun:.6,kb:80});spFx('n_impactAB',x,y-14,0,r*2,.5);spFx('star_K',x,y-10,0,r*1.4,.45);vShock(x,y,r,PALX.fire,.45);burst(x,y-8,['#fff0a0','#ff8a2a','#b02a10'],C.big?50:30,300,-30);shake(C.big?15:9);snd('boom');snd('fire')})}}]};
 for(const c in CHGW)CHGW[c].forEach((T,t)=>{const it=ITEM['w_'+c+'_'+t];if(it)it.d+='【蓄力技・'+T.n[0]+'/'+T.n[1]+'】'+T.d+'。'});
 function chargeAtk(lv){const big=lv===2,c=me.cls,w=me.eq.w|0,TB=CHGW[c]||CHGW.samurai,T=TB[Math.min(TB.length-1,w)]||TB[0],tg=near(me.x,me.y,(big?190:140)+60),a=document.body.classList.contains('touch')&&tg?Math.atan2(tg.y-me.y,tg.x-me.x):(typeof skAng==='function'?skAng():aimAngle());
- me.aim=a;me.face=Math.cos(a)>=0?1:-1;me.cdA=.35;swing();me.atkT=me.atkM=Math.max(.44,me.atkM);me.cmb=2;me.cmbT=0;me.ifr=Math.max(me.ifr,.25);me.ifrMax=1;
+ me.aim=a;me.face=Math.cos(a)>=0?1:-1;me.cdA=.35;swing();wearW(DUR.charge);me.atkT=me.atkM=Math.max(.44,me.atkM);me.cmb=2;me.cmbT=0;me.ifr=Math.max(me.ifr,.25);me.ifrMax=1;
  const lu=T.lu===undefined?1:T.lu,ca=Math.cos(a),sa=Math.sin(a);if(lu)me.lun={vx:ca*(big?430:300)*lu,vy:sa*(big?430:300)*.8*lu,t:.2};gs.hs=Math.max(gs.hs,big?.12:.07);shake(big?12:7);snd('heavy');snd('slash');if(big)lateDo(.08,()=>snd('boom'));vib(big?45:20);
  const ep=enchPal(),pal=c==='samurai'?(WFXT[Math.min(WFXT.length-1,w)]||WFXT[0]).pal:c==='ninja'?PALX.shadow:PALX.thunder,px=me.x,py=me.y-10,ox=me.x,oy=me.y;
  const H=(e,m,o)=>hitE(e,m,Object.assign({kb:big?190:120,stun:big?.7:.35,hc:ep||pal,wf:1,cm:2,fin:1},o||{},c==='samurai'?null:{wf:0}));
@@ -371,7 +419,7 @@ function hurtMe(d,raw){if(me.ifr>0||me.dead||gs.mode!=='play')return;if(!raw&&me
  const v=Math.max(1,Math.round(d*k));me.hp-=v;me.ifr=.6;me.ifrMax=.6;me.ifrMax=.6;float(me.x,me.y-34,'-'+v,'#ff6a5a');burst(me.x,me.y-12,['#ff4a3a','#ffb0a0'],7,80);shake(3);gs.hs=Math.max(gs.hs,.03);
  if(me.hp<=0){if(has('gem_rev')){takeItem('gem_rev');me.hp=Math.round(me.mhp/2);me.ifr=2.5;me.ifrMax=2.5;toast('紫玉發動!你站了起來',true);vPillar(me.x,me.y,PALX.shadow,1)}else die()}}
 const smokeOn=o=>zonesFx.some(z=>z.k==='smoke'&&dist(z.x,z.y,o.x,o.y)<z.r);
-function die(){me.hp=0;me.dead=3.2;me.riding=0;me.spin=null;me.guard=0;toast('你倒下了……')}
+function die(){wearW(DUR.death);me.hp=0;me.dead=3.2;me.riding=0;me.spin=null;me.guard=0;toast('你倒下了……')}
 function respawn(){me.dead=0;if(me.sc==='lobby')return lobbyRespawn();if(me.sc!=='w'){me.sc='w';cur=WORLD}const f=freeSpot(162,134,11,WORLD);me.x=f[0];me.y=f[1];me.hp=Math.round(me.mhp*.6);me.ifr=2;me.ifrMax=2;
  const lost=Math.min(200,Math.floor(me.gold*.05));if(lost){me.gold-=lost;toast('在城門醒來……遺失了 '+lost+' 金幣')}else toast('在城門醒來');gs.fade=.5;dirty()}
 function updateMe(dt){
@@ -523,7 +571,8 @@ const NH={
   else if(d.k==='proj')projs.push({x:d.x,y:d.y,vx:Math.cos(d.a)*d.s,vy:Math.sin(d.a)*d.s,life:.9,vis:1,kind:d.n,a:d.a,hits:new Set(),trail:d.n==='f'?'#ff8a2a':undefined});
   else if(d.k==='ring')vRing(d.x,d.y,d.r,PALX[d.p]||PALX.sam,.5);
   else if(d.k==='nova'){gs.flash=Math.max(gs.flash,.3);for(let i=0;i<6;i++)vSlash(d.x,d.y-8,i*1.047,270,PALX.gold,2.6,.45);vRing(d.x,d.y,270,PALX.gold,.6)}}};
-function send(tp,d){if(nr){nr.emit(tp,d).catch(()=>{})}else if(['kill','slam','hit','tel','ep','say','dg'].includes(tp))NH[tp](d,{isMe:true,peer:'me'})}
+const NHX=['tel','ep','say','dg'];
+function send(tp,d){if(nr){if(NHX.includes(tp)){try{nr.emit('fx',{_t:tp,d}).catch(()=>{})}catch(_){}NH[tp](d,{isMe:true,peer:'me'})}else nr.emit(tp,d).catch(()=>{})}else if(['kill','slam','hit','tel','ep','say','dg'].includes(tp))NH[tp](d,{isMe:true,peer:'me'})}
 
 /* ================= NPC ================= */
 let festT=1.5;function festStep(dt){if(me.sc!=='w')return;const fx=FEST.cx*T,fy=FEST.cy*T,d=dist(fx,fy,me.x,me.y);if(d>1100)return;festT-=dt;if(festT>0)return;festT=rnd(.5,1.7);
@@ -589,7 +638,9 @@ function scriptFor(n){
  let lines=n.d[me.q]||n.d.def||['……'],opts=[];if(typeof lines==='function')lines=lines();if(n.fear>0){n.fear=0;if(n.bx0!=null&&!n.dance){n.x=n.bx0;n.bx0=null}}if(n.scT&&time-n.scT<8&&!n.main)lines=['(還在發抖)……請、請先把刀收起來。'].concat(lines);
  const mc=MC[n.id];if(mc)for(let i=0;i<mc.length;i++){const[t,r,eff]=mc[i];opts.push({t,lines:[r],act:()=>{const key='mc:'+n.id+':'+i;if(eff&&(eff.spi||eff.train||eff.rdx))applyEff(eff);else if(eff&&!me.chOpen[key]){me.chOpen[key]=1;applyEff(eff)}else if(eff&&eff.heal)applyEff({heal:1})}})}
  if(n.shop)opts.unshift({t:'看看商品。',act:()=>openShop(n.shop,n)});
- if(n.shop==='smith'){const own=has('w_samurai_12')||(me.eq.w|0)===12;const dgOk=DUNGEON.filter(d=>d.id!=='chiya').every(d=>(me.dgc[d.id]|0)>=3),storyOk=!!(me.end||me.flags.oldEnd),pre=!!me.flags.yumeiPre;
+ if(n.shop==='smith'){{const RL=repairList(),tot=RL.reduce((s,id)=>s+repairCost(id),0);
+  opts.push({t:'【修理】武器'+(RL.length?'('+tot+' G)':''),lines:RL.length?['刀用久了會鈍、會裂。讓我看看……'].concat(RL.map(id=>'「'+ITEM[id].n+'」耐久 '+Math.ceil(durOf(id))+'/'+DUR.max+' → 修理費 '+repairCost(id)+' G'),['全部修好一共 '+tot+' G(你有 '+Math.floor(me.gold)+' G)。金幣不夠的話,我會從最便宜的開始修。']):['你的武器狀態都很好,不用修。(副本與活動的傳說武器、十萬金以上的名刀不會損耗。)'],act:()=>{if(!RL.length)return;let n=0,paid=0;for(const id of RL.slice().sort((a,b)=>repairCost(a)-repairCost(b))){const c=repairCost(id);if(me.gold<c)continue;me.gold-=c;paid+=c;durSet(id,DUR.max);n++}if(!n){toast('金幣不足,無法修理',true);return}recalc();snd('heavy');AU.play('fanfare');toast('修理完成:'+n+' 把武器,花費 '+paid+' G',true);dirty()}})}
+  const own=has('w_samurai_12')||(me.eq.w|0)===12;const dgOk=DUNGEON.filter(d=>d.id!=='chiya').every(d=>(me.dgc[d.id]|0)>=3),storyOk=!!(me.end||me.flags.oldEnd),pre=!!me.flags.yumeiPre;
   opts.push({t:'【前置任務】妖刀的試煉',lines:pre?['你已通過試煉。']:['想鍛造「幽冥・紫煙丸」,得先證明自己:','①通關全部 '+DUNGEON.filter(d=>!d.legend).length+' 個一般副本的「修羅」難度:'+(dgOk?'已完成 ✓':'未完成'),'②通關主線劇情(天守閣結局):'+(storyOk?'已完成 ✓':'未完成'),'③等級達 Lv.40:'+(me.lv>=40?'已完成 ✓':'未完成(目前 Lv.'+me.lv+')')],act:()=>{if(pre)return;if(!(dgOk&&storyOk&&me.lv>=40)){toast('試煉條件尚未滿足',true);return}me.flags.yumeiPre=1;toast('通過試煉!可以合成「幽冥・紫煙丸」',true);dirty()}});
   opts.push({t:'【合成】幽冥・紫煙丸',lines:own?['這把刀你已經有了。']:!pre?['你還沒通過「妖刀的試煉」。']:['要合成「幽冥・紫煙丸」,需要:妖王之魂 ×4(Boss 掉落,機率 5%)、彼岸花 ×25、80000G。','你目前有:妖王之魂 '+(me.bag.bsoul|0)+'、彼岸花 '+(me.bag.flower|0)+'、'+Math.floor(me.gold)+'G。'],act:()=>{if(own||!pre)return;if(!has('bsoul',4)||!has('flower',25)||me.gold<80000){toast('素材或金幣不足',true);return}takeItem('bsoul',4);takeItem('flower',25);me.gold-=80000;addItem('w_samurai_12');burst(me.x,me.y-10,['#d89aff','#fff','#6a2ab0'],26,140);toast('合成成功:幽冥・紫煙丸!',true);dirty()}})
   {const own16=has('w_samurai_16')||(me.eq.w|0)===16,h11=has('w_samurai_11')||(me.eq.w|0)===11,h13=has('w_samurai_13')||(me.eq.w|0)===13;
@@ -926,7 +977,7 @@ function finishEnd2(k){$('end').style.display='flex';gs.mode='end';me.trueF=0;me
 function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 async function connect(code,create){try{const rm=window.claude&&window.claude.use?await window.claude.use('room'):null;if(!rm)return false;
  nr=await rm.join('rpg-'+code.toLowerCase());netCode=code;isHost=!!create;joinT=performance.now();
- for(const tp of['st','hit','kill','slam','fx'])nr.on(tp,m=>{NH[tp](m.data,m)});return true}catch(e){nr=null;return false}}
+ for(const tp of['st','hit','kill','slam','fx'])nr.on(tp,m=>{const d=m.data;if(tp==='fx'&&d&&d.tr){tradeRx(d,m,'nr');return}if(tp==='fx'&&d&&d._t){if(NHX.includes(d._t)&&!(m.isMe&&m.sameTab))NH[d._t](d.d,m);return}NH[tp](d,m)});return true}catch(e){nr=null;return false}}
 function netStep(dt){if(!nr)return;
  const ps=nr.peers().filter(p=>p.kind==='viewer'),mp=ps.find(p=>p.isMe&&p.sameTab),seen=new Set();
  for(const p of ps){if(p.isMe&&p.sameTab)continue;const pr=p.presence;if(!pr||typeof pr.x!=='number')continue;seen.add(p.peer);
@@ -1041,7 +1092,7 @@ function update(dt){bgmPick(dt);wxStep(dt);ambStep(dt);if(gs.tsT>0){gs.tsT-=dt;i
   if(!me.dead&&me.hp>0&&me.hp<me.mhp*.1&&HELL()){me.ifr=0;gs.flash=.5;shake(14);toast('紅夜叉:「……汝之血,吾收下了。」(處決)',true);snd('roar');spFx('bx5',me.x,me.y-20,0,300,.6);hurtMe(me.hp+99,true)}
   for(const c of CHESTS)if(c.open&&time-c.open>420)c.open=0;for(const f of FLOWERS)if(f.got&&time-f.got>90)f.got=0;if(CATSPOT.got&&time-CATSPOT.got>120)CATSPOT.got=0;
   if(me.buff.xp<=0&&me.buff.xp>-1){}}
- lobbyStep(dt);typeDlg(dt);gs.gT=(gs.gT||0)-dt;if(gs.gT<=0&&gs.mode!=='title'){gs.gT=.25;try{updGuide();giftHorse()}catch(e){}}
+ lobbyStep(dt);tradeStep();typeDlg(dt);gs.gT=(gs.gT||0)-dt;if(gs.gT<=0&&gs.mode!=='title'){gs.gT=.25;try{updGuide();giftHorse()}catch(e){}}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;if(p.t<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.vx*=.98}
  for(let i=vfx.length-1;i>=0;i--){vfx[i].t-=dt;if(vfx[i].t<=0)vfx.splice(i,1)}
  for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t-=dt;f.y-=26*dt;if(f.t<=0)floats.splice(i,1)}
